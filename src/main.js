@@ -282,6 +282,24 @@ ipcMain.handle("mods:open-archive", async () => {
   return result ? { ok: false, message: result } : { ok: true, path: MOD_ARCHIVE_DIR() };
 });
 
+function archivePreviousOrchestraMods(keepName = null) {
+  fs.mkdirSync(MOD_ARCHIVE_DIR(), { recursive: true });
+  const sourceDir = MODS_DIR();
+  if (!fs.existsSync(sourceDir)) return 0;
+  const previous = fs.readdirSync(sourceDir).filter(name =>
+    /^ORCHESTRA-Fabric-1\\.21\\.11-.*\\.jar$/i.test(name) && name !== keepName
+  );
+  for (const name of previous) {
+    const source = path.join(sourceDir, name);
+    let archivedName = `${Date.now()}-${name}`;
+    let suffix = 1;
+    while (fs.existsSync(path.join(MOD_ARCHIVE_DIR(), archivedName))) {
+      archivedName = `${Date.now()}-${suffix++}-${name}`;
+    }
+    fs.renameSync(source, path.join(MOD_ARCHIVE_DIR(), archivedName));
+  }
+  return previous.length;
+}
 async function ensureOrchestraClientMod() {
   fs.mkdirSync(MODS_DIR(), { recursive: true });
   const installed = fs.readdirSync(MODS_DIR()).filter(name =>
