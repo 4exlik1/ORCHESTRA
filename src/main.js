@@ -131,7 +131,7 @@ async function fetchModrinthJson(url) {
 function archivePreviousOrchestraMods(keepName = null) {
   fs.mkdirSync(MOD_ARCHIVE_DIR(), { recursive: true });
   const previous = fs.readdirSync(MODS_DIR()).filter(name =>
-    /^ORCHESTRA-Fabric-1\\.21\\.11-.*\\.jar$/i.test(name) && name !== keepName
+    /^ORCHESTRA-Fabric-1\.21\.11-.*\.jar$/i.test(name) && name !== keepName
   );
   for (const name of previous) {
     const source = path.join(MODS_DIR(), name);
@@ -261,7 +261,7 @@ ipcMain.handle("mods:save-curseforge-key", async (_event, key) => {
 async function ensureOrchestraClientMod() {
   fs.mkdirSync(MODS_DIR(), { recursive: true });
   const installed = fs.readdirSync(MODS_DIR()).filter(name =>
-    /^ORCHESTRA-Fabric-1\\.21\\.11-\\d+\\.\\d+\\.\\d+\\.jar$/i.test(name)
+    /^ORCHESTRA-Fabric-1\.21\.11-\d+\.\d+\.\d+\.jar$/i.test(name)
   );
   const response = await fetch("https://api.github.com/repos/4exlik1/ORCHESTRA/releases/latest", {
     headers: { "Accept": "application/vnd.github+json", "User-Agent": "ORCHESTRA-Launcher/0.2.1" },
@@ -278,7 +278,7 @@ async function ensureOrchestraClientMod() {
   // Deliberately accept only the runtime JAR. The old loose pattern also matched
   // *-sources.jar, which contains source files but no loadable .class files.
   const asset = (release.assets || []).find(item =>
-    /^ORCHESTRA-Fabric-1\\.21\\.11-\\d+\\.\\d+\\.\\d+\\.jar$/i.test(item.name)
+    /^ORCHESTRA-Fabric-1\.21\.11-\d+\.\d+\.\d+\.jar$/i.test(item.name)
   );
   if (!asset) {
     if (installed.length) {
