@@ -1,0 +1,20 @@
+{
+  "name": "orchestra-launcher",
+  "version": "0.1.0",
+  "description": "ORCHESTRA — Minecraft launcher shell",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "35.7.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.orchestra.launcher",
+    "productName": "ORCHESTRA",
+    "files": ["src/**/*", "package.json"],
+    "win": { "target": "nsis" }
+  }
+}
