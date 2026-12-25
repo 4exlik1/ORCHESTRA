@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090b12">
+  <meta name="theme-color" content="#090d12">
   <title>ORCHESTRA</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="catalog.css">
@@ -12,63 +12,76 @@
   <div class="app-shell">
     <aside class="sidebar">
       <a class="brand" href="#" aria-label="ORCHESTRA home"><span class="brand-mark">O</span><span class="brand-name">ORCHESTRA<span class="brand-dot">.</span></span></a>
-      <div class="side-label">WORKSPACE</div>
+      <div class="side-label">ТВОЁ ПРОСТРАНСТВО</div>
       <nav class="nav">
-        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span> Главная</button>
-        <button class="nav-item" data-page="instances"><span class="nav-icon">▦</span> Версии Minecraft</button>
-        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span> Настройки</button>
+        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Главная</span></button>
+        <button class="nav-item" data-page="instances"><span class="nav-icon">▦</span><span>Версии игры</span></button>
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span>Настройки</span></button>
       </nav>
-      <div class="sidebar-bottom"><div class="profile-avatar">G</div><div class="profile-copy"><strong>Гость</strong><span>Аккаунт не подключён</span></div></div>
+      <div class="sidebar-bottom">
+        <div class="profile-avatar">G</div>
+        <div class="profile-copy"><strong>Гость</strong><span>Войди, чтобы играть</span></div>
+        <span class="profile-more">···</span>
+      </div>
+      <div class="sidebar-foot">MADE FOR YOUR NEXT WORLD <b>✳</b></div>
     </aside>
     <main class="main">
-      <header class="topbar"><div class="breadcrumb">ORCHESTRA <span>/</span> <b id="page-name">Главная</b></div><div class="top-actions"><span class="build-tag">EARLY ACCESS</span><span class="window-status"><i></i> Каталог Mojang</span></div></header>
+      <header class="topbar">
+        <div class="breadcrumb"><span class="crumb-brand">ORCHESTRA</span><span class="crumb-sep">/</span><b id="page-name">Главная</b></div>
+        <div class="top-actions"><span class="build-tag"><i></i> EARLY ACCESS</span><span class="window-status"><i></i> СЕРВЕР MOJANG</span></div>
+      </header>
 
       <section class="page active" id="page-home">
-        <div class="hero">
-          <div class="hero-content">
-            <div class="eyebrow"><span class="eyebrow-line"></span> YOUR MINECRAFT SPACE</div>
-            <h1>Твоя игра.<br><span>Твои правила.</span></h1>
-            <p class="hero-description">Самостоятельный лаунчер Minecraft.<br>Выбирай версии и собирай собственные игровые профили.</p>
-            <button class="primary-button" id="open-instances">КАТАЛОГ ВЕРСИЙ <span>↗</span></button>
+        <div class="welcome-row"><div><div class="eyebrow"><span class="eyebrow-line"></span> ТВОЯ ИГРОВАЯ СРЕДА</div><h1>Время создать<br><span>что-то великое.</span></h1></div><div class="welcome-side">ОДИН ЛАУНЧЕР.<br>БЕСКОНЕЧНО МИРОВ.</div></div>
+        <div class="game-hero">
+          <div class="scene-grid"></div><div class="scene-sun"></div><div class="scene-mountain mountain-back"></div><div class="scene-mountain mountain-front"></div>
+          <div class="scene-island"><i class="tree tree-one"></i><i class="tree tree-two"></i><i class="block-house"></i></div>
+          <div class="scene-vignette"></div>
+          <div class="hero-copy">
+            <div class="hero-chip"><span class="live-dot"></span> MINECRAFT • JAVA EDITION</div>
+            <div class="hero-title">Твой следующий<br>мир начинается здесь.</div>
+            <p>Выбери версию, настрой игровой профиль<br>и приготовься к приключению.</p>
+            <button class="primary-button" id="open-instances">ВЫБРАТЬ ВЕРСИЮ <span>↗</span></button>
           </div>
-          <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="cube"><div class="cube-top"></div><div class="cube-front"></div><div class="cube-side"></div></div><div class="art-glow"></div><div class="art-caption">CREATE<br>YOUR WORLD</div></div>
-          <div class="hero-index">01 <span>/</span> 03</div>
+          <div class="hero-stamp"><span>O</span><small>BUILD<br>YOUR<br>WORLD</small></div>
+          <div class="hero-bottomline"><span>01 — PLAY YOUR WAY</span><span>JAVA EDITION</span></div>
         </div>
-        <div class="section-heading"><div><div class="eyebrow muted">QUICK ACCESS</div><h2>Твоя ORCHESTRA</h2></div><span class="section-note">ПЕРВЫЙ ЭТАП РАЗРАБОТКИ</span></div>
+
+        <div class="section-heading"><div><div class="eyebrow muted">БЫСТРЫЙ ДОСТУП</div><h2>Твоя игра</h2></div><span class="section-note">НАСТРОЙ СВОЙ ЗАПУСК</span></div>
         <div class="dashboard-grid">
           <article class="panel version-panel">
-            <div class="panel-top"><span class="panel-icon purple">◇</span><span class="panel-kicker">ВЫБРАННАЯ ВЕРСИЯ</span><span class="status-pill">КАТАЛОГ</span></div>
+            <div class="panel-top"><span class="panel-icon purple">◈</span><span class="panel-kicker">ВЫБРАННАЯ ВЕРСИЯ</span><span class="status-pill">MOJANG</span></div>
             <div class="version-name">Minecraft <strong id="version-value">Загрузка…</strong></div>
-            <div class="version-meta"><span class="dot"></span> Последний релиз: <span id="latest-release">—</span></div>
-            <div class="panel-divider"></div><div class="panel-bottom"><span>ВЕРСИЯ ИГРЫ</span><button class="text-button" data-page="instances">Открыть каталог →</button></div>
+            <div class="version-meta"><span class="dot"></span> Последний релиз <b id="latest-release">—</b></div>
+            <div class="panel-divider"></div><div class="panel-bottom"><span>ВЕРСИЯ ИГРЫ</span><button class="text-button" data-page="instances">Все версии <span>→</span></button></div>
           </article>
           <article class="panel account-panel">
-            <div class="panel-top"><span class="panel-icon blue">◎</span><span class="panel-kicker">MICROSOFT ACCOUNT</span></div>
-            <div class="account-title">Официальный вход</div>
-            <p>Подключение Microsoft будет добавлено отдельным безопасным этапом. Пароли лаунчер запрашивать не будет.</p>
-            <div class="panel-bottom"><span>СТАТУС: ГОСТЬ</span><span class="lock-label">OAUTH В ПЛАНАХ</span></div>
+            <div class="panel-top"><span class="panel-icon blue">◎</span><span class="panel-kicker">MICROSOFT ACCOUNT</span><span class="account-state">НЕ ПОДКЛЮЧЁН</span></div>
+            <div class="account-title">Твой аккаунт</div>
+            <p>Подключение через официальный Microsoft-вход появится в следующем этапе. Пароль останется у Microsoft.</p>
+            <div class="panel-bottom"><span>АВТОРИЗАЦИЯ</span><span class="lock-label">OAUTH</span></div>
           </article>
         </div>
-        <div class="notice"><span class="notice-icon">✳</span><div><strong>ORCHESTRA становится самостоятельной</strong><p>Каталог версий уже берётся с официального сервера Mojang. Установка и запуск игры — следующие этапы.</p></div><span class="notice-count">BUILD 002</span></div>
+        <div class="next-step"><div class="next-icon">✦</div><div><strong>ORCHESTRA становится самостоятельной</strong><p>Каталог уже подключён к Mojang. Сейчас готовим установку игры, авторизацию и настоящий запуск.</p></div><span class="next-tag">IN DEVELOPMENT</span></div>
       </section>
 
       <section class="page" id="page-instances">
-        <div class="page-heading"><div class="eyebrow muted">OFFICIAL MOJANG CATALOG</div><h1>Версии Minecraft</h1><p>Релизы и снапшоты из официального каталога. Выбор сохраняется в профиле лаунчера.</p></div>
-        <div class="catalog-toolbar"><input id="version-search" type="search" placeholder="Найти версию, например 1.20.1" autocomplete="off"><select id="version-filter"><option value="all">Все версии</option><option value="release">Релизы</option><option value="snapshot">Снапшоты</option></select><button class="outline-button" id="refresh-versions">ОБНОВИТЬ</button></div>
+        <div class="page-heading"><div class="eyebrow muted">ОФИЦИАЛЬНЫЙ КАТАЛОГ MOJANG</div><h1>Версии игры</h1><p>Выбери релиз или снапшот для своего игрового профиля.</p></div>
+        <div class="catalog-toolbar"><input id="version-search" type="search" placeholder="Поиск версии, например 1.21.4" autocomplete="off"><select id="version-filter"><option value="all">Все версии</option><option value="release">Релизы</option><option value="snapshot">Снапшоты</option></select><button class="outline-button" id="refresh-versions">↻ ОБНОВИТЬ</button></div>
         <div class="catalog-status" id="version-status" role="status">Подготовка каталога…</div>
         <div class="version-list" id="version-list"><div class="catalog-loading">Загружаем список версий…</div></div>
       </section>
 
       <section class="page" id="page-settings">
-        <div class="page-heading"><div class="eyebrow muted">PREFERENCES</div><h1>Настройки</h1><p>Базовые параметры ORCHESTRA.</p></div>
+        <div class="page-heading"><div class="eyebrow muted">ПЕРСОНАЛИЗАЦИЯ</div><h1>Настройки</h1><p>Параметры приложения и обновления.</p></div>
         <div class="settings-list">
-          <div class="setting-row"><div><strong>Каталог версий</strong><p>Источник — официальный сервер метаданных Mojang.</p></div><span class="setting-value">MOJANG</span></div>
-          <div class="setting-row"><div><strong>Оформление</strong><p>Тёмная тема лаунчера.</p></div><span class="setting-value">DARK</span></div>
+          <div class="setting-row"><div><strong>Каталог версий</strong><p>Официальный сервер метаданных Mojang.</p></div><span class="setting-value">CONNECTED</span></div>
+          <div class="setting-row"><div><strong>Оформление</strong><p>Тёмная тема ORCHESTRA.</p></div><span class="setting-value">DARK</span></div>
           <div class="setting-row"><div><strong>Обновления ORCHESTRA</strong><p id="update-status">Проверка обновлений доступна в установленной версии.</p></div><button class="outline-button" id="check-updates">ПРОВЕРИТЬ</button></div>
-          <div class="setting-row"><div><strong>Версия ORCHESTRA</strong><p>Текущая версия приложения.</p></div><span class="setting-value">0.1.0 · EARLY ACCESS</span></div>
+          <div class="setting-row"><div><strong>Версия приложения</strong><p>Текущая версия ORCHESTRA.</p></div><span class="setting-value">0.1.0 · EARLY ACCESS</span></div>
         </div>
       </section>
-      <footer class="footer"><span>ORCHESTRA © 2026</span><span>MADE FOR YOUR NEXT WORLD <b>✳</b></span></footer>
+      <footer class="footer"><span>ORCHESTRA © 2026</span><span>CRAFTED FOR THE NEXT ADVENTURE <b>✳</b></span></footer>
     </main>
   </div>
   <script src="renderer.js"></script>
