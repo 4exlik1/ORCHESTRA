@@ -13,6 +13,8 @@ public final class OrchestraScreen extends Screen {
     private String search = "";
     private int left, top;
     private float open = 0f;
+    private boolean searchFocused = false, draggingHud = false;
+    private double dragOffsetX, dragOffsetY;
     private int selectedAccent = 0;
     private static final int TEXT=0xFFF4EFFA, MUTED=0xFFB8ADC8, BG=0xF5100D19, CARD=0xE91D1729;
 
@@ -72,7 +74,7 @@ public final class OrchestraScreen extends Screen {
             text(g,"HUD / INFORMATION",cx+105,y+49,a);
             OrchestraRender.roundedRect(g,cx,y+70,428,28,6,0xFF211A2C);
             OrchestraRender.outline(g,cx,y+70,428,28,0xFF514064);
-            text(g,"⌕  "+(search.isEmpty()?"Search modules...":search),cx+10,y+80,search.isEmpty()?MUTED:TEXT);
+            text(g,(searchFocused?"| ":"⌕  ")+(search.isEmpty()?"Search modules...":search),cx+10,y+80,search.isEmpty()?MUTED:TEXT);
             String[] names={"Watermark","Coordinates","FPS Counter","Sprint Status"};
             String[] desc={"ORCHESTRA client branding","Player XYZ position","Live frames per second","Shows sprint state"};
             boolean[] enabled={OrchestraConfig.watermark,OrchestraConfig.coordinates,OrchestraConfig.fps,OrchestraConfig.sprintStatus};
@@ -92,17 +94,20 @@ public final class OrchestraScreen extends Screen {
             text(g,"Click a card to toggle its HUD feature.",cx,y+334,MUTED);
         } else if(page==Page.HUD) {
             text(g,"HUD EDITOR",cx,y+48,TEXT);
-            text(g,"Position of the complete HUD stack",cx,y+76,MUTED);
-            panel(g,cx,y+101,428,62,CARD);
-            text(g,"X   "+OrchestraConfig.hudX,cx+18,y+117,TEXT);
-            text(g,"Y   "+OrchestraConfig.hudY,cx+220,y+117,TEXT);
-            String[] labels={"X −","X +","Y −","Y +","RESET"};
-            for(int i=0;i<labels.length;i++){
-                int bx=cx+(i%3)*145,by=y+183+(i/3)*40;
-                panel(g,bx,by,135,29,inside(mx,my,bx,by,135,29)?0xFF342744:CARD);
-                text(g,labels[i],bx+12,by+10,TEXT);
-            }
-            text(g,"HUD position is saved automatically.",cx,y+300,MUTED);
+            text(g,"Drag the preview to position the live HUD",cx,y+76,MUTED);
+            int px=cx, py=y+94, pw=428, ph=172;
+            panel(g,px,py,pw,ph,0xFF17121F);
+            text(g,"SCREEN PREVIEW",px+10,py+9,0xFF8F829F);
+            double sx=pw/(double)Math.max(1,width), sy=(ph-28)/(double)Math.max(1,height);
+            int hx=px+8+(int)(OrchestraConfig.hudX*sx), hy=py+25+(int)(OrchestraConfig.hudY*sy);
+            hx=Math.max(px+5,Math.min(px+pw-116,hx)); hy=Math.max(py+22,Math.min(py+ph-40,hy));
+            boolean hoverHud=inside(mx,my,hx,hy,108,25);
+            OrchestraRender.roundedRect(g,hx,hy,108,25,5,hoverHud?a:0xFF342744);
+            OrchestraRender.rect(g,hx,hy,3,25,a);
+            text(g,"ORCHESTRA HUD",hx+10,hy+9,TEXT);
+            text(g,"X  "+OrchestraConfig.hudX+"     Y  "+OrchestraConfig.hudY,cx+8,y+282,TEXT);
+            text(g,"Drag the preview; release to save.",cx+8,y+305,MUTED);
+            text(g,"RESET POSITION",cx+8,y+337,a);
         } else {
             text(g,"VISUAL STYLE",cx,y+48,TEXT);
             text(g,"Choose the main interface accent",cx,y+76,MUTED);
@@ -123,12 +128,13 @@ public final class OrchestraScreen extends Screen {
     @Override public boolean mouseClicked(double mx,double my,int button) {
         if(button!=0) return super.mouseClicked(mx,my,button);
         int x=left,y=top;
-        if(inside(mx,my,x+9,y+75,132,30)){page=Page.MODULES;search="";return true;}
-        if(inside(mx,my,x+9,y+114,132,30)){page=Page.HUD;return true;}
-        if(inside(mx,my,x+9,y+153,132,30)){page=Page.VISUALS;return true;}
+        if(inside(mx,my,x+9,y+75,132,30)){page=Page.MODULES;searchFocused=false;return true;}
+        if(inside(mx,my,x+9,y+114,132,30)){page=Page.HUD;searchFocused=false;return true;}
+        if(inside(mx,my,x+9,y+153,132,30)){page=Page.VISUALS;searchFocused=false;return true;}
         int cx=x+166;
         if(page==Page.MODULES){
-            if(inside(mx,my,cx,y+70,428,28)){search="";return true;}
+            searchFocused=inside(mx,my,cx,y+70,428,28);
+            if(searchFocused) return true;
             String[] names={"Watermark","Coordinates","FPS Counter","Sprint Status"};
             for(int i=0;i<4;i++){
                 if(!search.isEmpty()&&!names[i].toLowerCase().contains(search.toLowerCase())) continue;
@@ -140,14 +146,12 @@ public final class OrchestraScreen extends Screen {
                 }
             }
         } else if(page==Page.HUD){
-            for(int i=0;i<5;i++){
-                int bx=cx+(i%3)*145,by=y+183+(i/3)*40;
-                if(inside(mx,my,bx,by,135,29)){
-                    final int n=i;
-                    save(()->{switch(n){case 0->OrchestraConfig.hudX=Math.max(0,OrchestraConfig.hudX-5);case 1->OrchestraConfig.hudX=Math.min(5000,OrchestraConfig.hudX+5);case 2->OrchestraConfig.hudY=Math.max(0,OrchestraConfig.hudY-5);case 3->OrchestraConfig.hudY=Math.min(5000,OrchestraConfig.hudY+5);default->{OrchestraConfig.hudX=12;OrchestraConfig.hudY=12;}}});
-                    return true;
-                }
-            }
+            int px=cx, py=y+94, pw=428, ph=172;
+            double sx=pw/(double)Math.max(1,width), sy=(ph-28)/(double)Math.max(1,height);
+            int hx=px+8+(int)(OrchestraConfig.hudX*sx), hy=py+25+(int)(OrchestraConfig.hudY*sy);
+            hx=Math.max(px+5,Math.min(px+pw-116,hx)); hy=Math.max(py+22,Math.min(py+ph-40,hy));
+            if(inside(mx,my,hx,hy,108,25)){draggingHud=true;dragOffsetX=mx-hx;dragOffsetY=my-hy;return true;}
+            if(inside(mx,my,cx+8,y+325,150,28)){save(()->{OrchestraConfig.hudX=12;OrchestraConfig.hudY=12;});return true;}
         } else {
             for(int i=0;i<3;i++) if(inside(mx,my,cx+i*145,y+112,132,90)){
                 final int n=i; save(()->OrchestraConfig.accent=n); return true;
@@ -157,15 +161,30 @@ public final class OrchestraScreen extends Screen {
     }
 
     @Override public boolean charTyped(char c,int modifiers) {
-        if(page==Page.MODULES && !Character.isISOControl(c) && search.length()<24){search+=c;return true;}
+        if(page==Page.MODULES && searchFocused && !Character.isISOControl(c) && search.length()<24){search+=c;return true;}
         return super.charTyped(c,modifiers);
     }
     @Override public boolean keyPressed(int key,int scan,int modifiers) {
         if(key==GLFW.GLFW_KEY_ESCAPE){onClose();return true;}
-        if(page==Page.MODULES && key==GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()){
+        if(page==Page.MODULES && searchFocused && key==GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()){
             search=search.substring(0,search.length()-1);return true;
         }
         return super.keyPressed(key,scan,modifiers);
     }
-    @Override public void onClose(){OrchestraConfig.save();Minecraft.getInstance().setScreen(null);}
+    @Override public boolean mouseDragged(double mx,double my,int button,double dragX,double dragY) {
+        if(draggingHud && button==0) {
+            int px=left+166, py=top+94, pw=428, ph=172;
+            double sx=pw/(double)Math.max(1,width), sy=(ph-28)/(double)Math.max(1,height);
+            int previewX=(int)(mx-dragOffsetX), previewY=(int)(my-dragOffsetY);
+            OrchestraConfig.hudX=Math.max(0,Math.min(5000,(int)((previewX-px-8)/Math.max(0.0001,sx))));
+            OrchestraConfig.hudY=Math.max(0,Math.min(5000,(int)((previewY-py-25)/Math.max(0.0001,sy))));
+            return true;
+        }
+        return super.mouseDragged(mx,my,button,dragX,dragY);
+    }
+    @Override public boolean mouseReleased(double mx,double my,int button) {
+        if(button==0 && draggingHud){draggingHud=false;OrchestraConfig.save();return true;}
+        return super.mouseReleased(mx,my,button);
+    }
+    @Override public void onClose(){draggingHud=false;OrchestraConfig.save();Minecraft.getInstance().setScreen(null);}
 }
