@@ -11,7 +11,7 @@ public final class OrchestraScreen extends Screen {
     private enum Page { MODULES, HUD, THEME }
     private Page page = Page.MODULES;
     private String search = "";
-    private int left, top, ticks;
+    private int left, top, ticks, slideOffset;
     private float open = 0f;
     private boolean searchFocused, draggingHud;
     private double dragOffsetX, dragOffsetY;
@@ -77,8 +77,8 @@ public final class OrchestraScreen extends Screen {
     @Override public void render(GuiGraphics g,int mx,int my,float delta) {
         int a=accent();
         g.fill(0,0,width,height,0xB9080710);
-        int slide=(int)((1f-open)*22);
-        int x=left, y=top+slide;
+        slideOffset=(int)((1f-open)*22);
+        int x=left, y=top+slideOffset;
         OrchestraRender.shadow(g,x,y,760,450,14,0xCC000000);
         OrchestraRender.roundedRect(g,x,y,760,450,12,BG);
         OrchestraRender.outline(g,x,y,760,450,0xFF59436E);
@@ -201,7 +201,7 @@ public final class OrchestraScreen extends Screen {
 
     @Override public boolean mouseClicked(double mx,double my,int button) {
         if(button!=0) return super.mouseClicked(mx,my,button);
-        int x=left,y=top;
+        int x=left,y=top+slideOffset;
         if(inside(mx,my,x+12,y+98,150,34)){page=Page.MODULES;searchFocused=false;return true;}
         if(inside(mx,my,x+12,y+141,150,34)){page=Page.HUD;searchFocused=false;return true;}
         if(inside(mx,my,x+12,y+184,150,34)){page=Page.THEME;searchFocused=false;return true;}
@@ -243,7 +243,7 @@ public final class OrchestraScreen extends Screen {
     }
     @Override public boolean mouseDragged(double mx,double my,int button,double dragX,double dragY) {
         if(draggingHud&&button==0) {
-            int px=left+190,py=top+112,pw=548,ph=235;
+            int px=left+190,py=top+slideOffset+112,pw=548,ph=235;
             double sx=(pw-32)/(double)Math.max(1,width),sy=(ph-62)/(double)Math.max(1,height);
             int previewX=(int)(mx-dragOffsetX),previewY=(int)(my-dragOffsetY);
             OrchestraConfig.hudX=Math.max(0,Math.min(5000,(int)((previewX-px-16)/Math.max(0.0001,sx))));
