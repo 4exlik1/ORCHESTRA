@@ -138,7 +138,7 @@ public final class OrchestraScreen extends Screen {
         my=(int)uiY(my);
         slideOffset=0;
         int x=left, y=top+slideOffset;
-        shadow(g,x,y,760,450,6,0x88000000);
+        shadow(g,x,y,760,450);
         rr(g,x,y,760,450,12,BG);
         ol(g,x,y,760,450,0xFF59436E);
         hg(g,x,y,760,3,0xFF7950D8,a);
