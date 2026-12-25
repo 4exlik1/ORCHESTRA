@@ -349,8 +349,17 @@ function ensureProfileOrchestraClientMod(version, loader, modsDir) {
     throw new Error("В этой сборке лаунчера нет внутриигрового GUI для Minecraft 1.21.1. Обнови ORCHESTRA до сборки с Fabric Client.");
   }
   fs.mkdirSync(modsDir, { recursive: true });
+  // Remove older ORCHESTRA builds from this instance so Fabric cannot load
+  // an outdated duplicate alongside the current client.
+  for (const oldName of fs.readdirSync(modsDir)) {
+    if (/^ORCHESTRA-Fabric-.*\\.jar$/i.test(oldName) && oldName !== filename) {
+      fs.rmSync(path.join(modsDir, oldName), { force: true });
+    }
+  }
   const target = path.join(modsDir, filename);
-  if (!fs.existsSync(target) || fs.statSync(target).size !== fs.statSync(bundledJar).size) {
+  const crypto = require("node:crypto");
+  const fileHash = file => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+  if (!fs.existsSync(target) || fileHash(target) !== fileHash(bundledJar)) {
     fs.copyFileSync(bundledJar, target);
   }
 }
