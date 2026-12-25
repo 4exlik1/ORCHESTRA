@@ -23,6 +23,10 @@ npm run dist
 
 The installer output is created in the `dist` directory.
 
+## Publish an update
+
+Create and push a version tag such as `v0.1.1`. The GitHub Actions workflow builds the Windows installer and publishes a GitHub Release. Installed builds can then check for updates and download published releases automatically. Update checks are disabled in development mode.
+
 ## Current status
 
 Version 0.1.0 is an early development build:
@@ -37,6 +41,8 @@ Not implemented yet:
 - Java runtime detection and management.
 - Launching vanilla Minecraft and managing independent instances.
 - Fabric, Forge, and NeoForge installers.
+
+The GitHub Releases auto-updater is wired into packaged builds, but it is not verified until the first tagged release is built and tested. No release has been published by this change.
 
 The version catalog is a read-only first milestone; selecting a version does not download or launch the game yet.
 
