@@ -9,6 +9,7 @@ let manifestFetchedAt = 0;
 let mainWindow = null;
 let gameLauncher = null;
 let gameStarting = false;
+let gameRunning = false;
 let account = null;
 
 const accountFile = () => path.join(app.getPath("userData"), "account.bin");
@@ -101,12 +102,13 @@ ipcMain.handle("account:logout", async () => {
 });
 
 ipcMain.handle("minecraft:launch", async (_event, version) => {
-  if (gameStarting) return { ok: false, message: "Minecraft уже запускается." };
+  if (gameStarting || gameRunning) return { ok: false, message: gameRunning ? "Minecraft уже запущена." : "Minecraft уже запускается." };
   if (!account) return { ok: false, message: "Сначала войди через Microsoft." };
   if (typeof version !== "string" || !/^[0-9A-Za-z._-]{1,40}$/.test(version)) {
     return { ok: false, message: "Выбери корректную версию Minecraft." };
   }
   gameStarting = true;
+  gameRunning = false;
   sendGameStatus("preparing", `Подготавливаем Minecraft ${version}…`, 0);
   try {
     const EMLLib = await import("eml-lib");
@@ -147,6 +149,7 @@ ipcMain.handle("minecraft:launch", async (_event, version) => {
     }
     gameLauncher.on("launch_close", code => {
       gameStarting = false;
+      gameRunning = false;
       gameLauncher = null;
       sendGameStatus("closed", code === 0 ? "Minecraft закрыта." : `Minecraft завершилась с кодом ${code}.`);
     });
@@ -156,11 +159,17 @@ ipcMain.handle("minecraft:launch", async (_event, version) => {
     gameLauncher.on("download_error", data => {
       sendGameStatus("error", data?.message || "Не удалось скачать файл игры.");
     });
-    await gameLauncher.launch();
-    sendGameStatus("launched", "Minecraft запущена.");
+    const activeLauncher = gameLauncher;
+    await activeLauncher.launch();
+    if (gameLauncher === activeLauncher) {
+      gameStarting = false;
+      gameRunning = true;
+      sendGameStatus("launched", "Minecraft запущена.");
+    }
     return { ok: true };
   } catch (error) {
     gameStarting = false;
+    gameRunning = false;
     gameLauncher = null;
     const message = error.message || "Не удалось установить или запустить Minecraft.";
     sendGameStatus("error", message);
