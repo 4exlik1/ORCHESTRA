@@ -123,7 +123,7 @@ function renderVersions() {
     const item = document.createElement("article"); item.className = "version-item";
     const info = document.createElement("div"); info.className = "version-item-info";
     const name = document.createElement("strong"); name.textContent = version.id;
-    const meta = document.createElement("span"); meta.textContent = version.type === "release" ? "Официальный релиз" : "Снапшот";
+    const meta = document.createElement("span"); meta.textContent = version.type === "release" ? "Официальный релиз" : version.type === "snapshot" ? "Снапшот" : version.type === "old_alpha" ? "Старая Alpha-версия" : "Старая Beta-версия";
     info.append(name, meta);
     const action = document.createElement("button");
     action.className = selectedVersion === version.id ? "outline-button selected" : "outline-button";
