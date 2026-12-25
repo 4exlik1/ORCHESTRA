@@ -124,25 +124,16 @@ ipcMain.handle("account:logout", async () => {
 });
 
 async function fetchModrinthJson(url) {
-  const response = await fetch(url, { headers: { "User-Agent": "ORCHESTRA/0.2.1 (https://github.com/4exlik1/ORCHESTRA)" }, signal: AbortSignal.timeout(20000) });
-  if (!response.ok) throw new Error("Modrinth вернул HTTP " + response.status);
-  return response.json();
-}
-function archivePreviousOrchestraMods(keepName = null) {
-  fs.mkdirSync(MOD_ARCHIVE_DIR(), { recursive: true });
-  const previous = fs.readdirSync(MODS_DIR()).filter(name =>
-    /^ORCHESTRA-Fabric-1\.21\.11-.*\.jar$/i.test(name) && name !== keepName
-  );
-  for (const name of previous) {
-    const source = path.join(MODS_DIR(), name);
-    let archivedName = `${Date.now()}-${name}`;
-    let suffix = 1;
-    while (fs.existsSync(path.join(MOD_ARCHIVE_DIR(), archivedName))) {
-      archivedName = `${Date.now()}-${suffix++}-${name}`;
-    }
-    fs.renameSync(source, path.join(MOD_ARCHIVE_DIR(), archivedName));
+  const response = await fetch(url, {
+    headers: { "User-Agent": "ORCHESTRA/0.2.5 (https://github.com/4exlik1/ORCHESTRA)" },
+    signal: AbortSignal.timeout(25000)
+  });
+  if (!response.ok) {
+    let detail = "";
+    try { detail = (await response.json()).description || ""; } catch {}
+    throw new Error(detail || "Modrinth вернул HTTP " + response.status);
   }
-  return previous.length;
+  return response.json();
 }
 function safeModFilename(name) {
   const clean = path.basename(String(name || "mod.jar")).replace(/[^a-zA-Z0-9._+-]/g, "_");
@@ -151,7 +142,9 @@ function safeModFilename(name) {
 }
 async function downloadModFile(url, filename, expectedHash, hashAlgorithm = "sha512", targetDirectory = MODS_DIR()) {
   const parsed = new URL(url);
-  if (parsed.protocol !== "https:" || !["cdn.modrinth.com", "mediafilez.forgecdn.net", "edge.forgecdn.net", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"].includes(parsed.hostname)) throw new Error("Источник файла не прошёл проверку безопасности.");
+  if (parsed.protocol !== "https:" || !["cdn.modrinth.com", "mediafilez.forgecdn.net", "edge.forgecdn.net", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"].includes(parsed.hostname)) {
+    throw new Error("Источник файла не прошёл проверку безопасности.");
+  }
   const response = await fetch(parsed, { signal: AbortSignal.timeout(60000) });
   if (!response.ok) throw new Error("Не удалось скачать мод (HTTP " + response.status + ").");
   const buffer = Buffer.from(await response.arrayBuffer());
@@ -171,91 +164,122 @@ async function downloadModFile(url, filename, expectedHash, hashAlgorithm = "sha
     throw error;
   }
 }
-async function installModrinthVersion(versionId, visited = new Set()) {
+function validateModProfile(version, loader) {
+  if (typeof version !== "string" || !/^[0-9A-Za-z._-]{1,40}$/.test(version)) throw new Error("Выбери корректную версию Minecraft.");
+  if (!["fabric", "forge"].includes(loader)) throw new Error("Каталог модов доступен для Fabric и Forge. Выбери загрузчик в разделе «Версии игры».");
+}
+function modrinthFacets(version, loader) {
+  return encodeURIComponent(JSON.stringify([["project_type:mod"], ["versions:" + version], ["categories:" + loader]]));
+}
+async function installModrinthVersion(versionId, targetDirectory, gameVersion, loader, visited = new Set()) {
   if (visited.has(versionId)) return;
   visited.add(versionId);
   const version = await fetchModrinthJson("https://api.modrinth.com/v2/version/" + encodeURIComponent(versionId));
-  if (!version.game_versions?.includes(TARGET_MINECRAFT_VERSION) || !version.loaders?.includes("fabric")) throw new Error("Эта версия мода несовместима с Fabric для Minecraft 1.21.11.");
+  if (!version.game_versions?.includes(gameVersion) || !version.loaders?.includes(loader)) {
+    throw new Error("Одна из зависимостей несовместима с выбранным профилем.");
+  }
   for (const dep of (version.dependencies || []).filter(item => item.dependency_type === "required")) {
     let dependencyVersion = dep.version_id;
     if (!dependencyVersion && dep.project_id) {
-      const versions = await fetchModrinthJson("https://api.modrinth.com/v2/project/" + encodeURIComponent(dep.project_id) + "/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22" + TARGET_MINECRAFT_VERSION + "%22%5D");
-      dependencyVersion = versions[0]?.id;
+      const url = "https://api.modrinth.com/v2/project/" + encodeURIComponent(dep.project_id) +
+        "/version?loaders=" + encodeURIComponent(JSON.stringify([loader])) +
+        "&game_versions=" + encodeURIComponent(JSON.stringify([gameVersion]));
+      const versions = await fetchModrinthJson(url);
+      const compatible = versions.find(item => item.version_type === "release") || versions[0];
+      dependencyVersion = compatible?.id;
     }
-    if (dependencyVersion) await installModrinthVersion(dependencyVersion, visited);
+    if (dependencyVersion) await installModrinthVersion(dependencyVersion, targetDirectory, gameVersion, loader, visited);
   }
   const file = (version.files || []).find(item => item.primary) || version.files?.[0];
   if (!file?.url) throw new Error("У этой версии мода нет доступного файла.");
-  await downloadModFile(file.url, file.filename, file.hashes?.sha512);
+  await downloadModFile(file.url, file.filename, file.hashes?.sha512, "sha512", targetDirectory);
 }
-ipcMain.handle("mods:search", async (_event, source, query) => {
+ipcMain.handle("mods:search", async (_event, request = {}) => {
   try {
-    const q = String(query || "").trim().slice(0, 100);
-    if (!q) return { ok: true, items: [] };
-    if (source === "modrinth") {
-      const facets = encodeURIComponent(JSON.stringify([["project_type:mod"], ["versions:" + TARGET_MINECRAFT_VERSION], ["categories:fabric"]]));
-      const data = await fetchModrinthJson("https://api.modrinth.com/v2/search?query=" + encodeURIComponent(q) + "&facets=" + facets + "&limit=20");
-      return { ok: true, items: (data.hits || []).map(item => ({ id: item.project_id, title: item.title, description: item.description, downloads: item.downloads, icon: item.icon_url, source: "modrinth" })) };
-    }
-    if (source === "curseforge") {
-      if (!curseForgeApiKey) return { ok: false, message: "Для поиска через CurseForge нужен API-ключ. Его можно сохранить в настройках ORCHESTRA." };
-      const url = "https://api.curseforge.com/v1/mods/search?gameId=432&classId=6&searchFilter=" + encodeURIComponent(q) + "&gameVersion=" + TARGET_MINECRAFT_VERSION + "&modLoaderType=4&pageSize=20";
-      const response = await fetch(url, { headers: { "x-api-key": curseForgeApiKey, "Accept": "application/json" }, signal: AbortSignal.timeout(20000) });
-      if (!response.ok) throw new Error("CurseForge вернул HTTP " + response.status);
-      const data = await response.json();
-      return { ok: true, items: (data.data || []).map(item => ({ id: String(item.id), title: item.name, description: item.summary, downloads: item.downloadCount, icon: item.logo?.url, source: "curseforge" })) };
-    }
-    return { ok: false, message: "Неизвестный источник модов." };
-  } catch (error) { return { ok: false, message: error.message || "Не удалось выполнить поиск модов." }; }
+    const query = String(request.query || "").trim().slice(0, 100);
+    const version = String(request.version || "");
+    const loader = String(request.loader || "");
+    validateModProfile(version, loader);
+    const facets = modrinthFacets(version, loader);
+    const url = "https://api.modrinth.com/v2/search?query=" + encodeURIComponent(query) +
+      "&facets=" + facets + "&index=" + (query ? "relevance" : "downloads") + "&limit=24";
+    const data = await fetchModrinthJson(url);
+    return {
+      ok: true, total: Number(data.total_hits || 0),
+      items: (data.hits || []).map(item => ({
+        id: item.project_id, slug: item.slug, title: item.title,
+        description: item.description, downloads: item.downloads,
+        icon: item.icon_url, author: item.author,
+        categories: item.categories || [], versions: item.versions || [],
+        url: "https://modrinth.com/mod/" + encodeURIComponent(item.slug || item.project_id)
+      }))
+    };
+  } catch (error) { return { ok: false, message: error.message || "Не удалось выполнить поиск Modrinth." }; }
 });
-ipcMain.handle("mods:install", async (_event, source, projectId) => {
+ipcMain.handle("mods:install", async (_event, request = {}) => {
   try {
-    if (source === "modrinth") {
-      const versions = await fetchModrinthJson("https://api.modrinth.com/v2/project/" + encodeURIComponent(projectId) + "/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22" + TARGET_MINECRAFT_VERSION + "%22%5D");
-      const latest = versions[0];
-      if (!latest) throw new Error("Для Minecraft 1.21.11 и Fabric совместимая версия не найдена.");
-      await installModrinthVersion(latest.id);
-    } else if (source === "curseforge") {
-      if (!curseForgeApiKey) throw new Error("Сначала добавь API-ключ CurseForge в настройках.");
-      const modId = Number(projectId);
-      const headers = { "x-api-key": curseForgeApiKey, "Accept": "application/json" };
-      const search = await fetch("https://api.curseforge.com/v1/mods/" + modId + "/files?gameVersion=" + TARGET_MINECRAFT_VERSION + "&modLoaderType=4&pageSize=1", { headers, signal: AbortSignal.timeout(20000) });
-      if (!search.ok) throw new Error("CurseForge вернул HTTP " + search.status);
-      const data = await search.json();
-      const file = data.data?.[0];
-      if (!file) throw new Error("Совместимый файл для Minecraft 1.21.11 (Fabric) не найден.");
-      const detail = await fetch("https://api.curseforge.com/v1/mods/" + modId + "/files/" + file.id, { headers, signal: AbortSignal.timeout(20000) });
-      if (!detail.ok) throw new Error("Не удалось получить сведения о файле CurseForge.");
-      const fileData = (await detail.json()).data;
-      if (!fileData.downloadUrl) throw new Error("CurseForge не предоставил прямую ссылку на скачивание этого файла.");
-      await downloadModFile(fileData.downloadUrl, fileData.fileName);
-    } else throw new Error("Неизвестный источник модов.");
-    return { ok: true, message: "Мод установлен в папку mods." };
+    const projectId = String(request.projectId || "");
+    const version = String(request.version || "");
+    const loader = String(request.loader || "");
+    validateModProfile(version, loader);
+    if (!/^[A-Za-z0-9_-]{2,64}$/.test(projectId)) throw new Error("Некорректный ID проекта Modrinth.");
+    const versionsUrl = "https://api.modrinth.com/v2/project/" + encodeURIComponent(projectId) +
+      "/version?loaders=" + encodeURIComponent(JSON.stringify([loader])) +
+      "&game_versions=" + encodeURIComponent(JSON.stringify([version]));
+    const versions = await fetchModrinthJson(versionsUrl);
+    const compatible = versions.find(item => item.version_type === "release") || versions[0];
+    if (!compatible) throw new Error("Для Minecraft " + version + " и " + loader.toUpperCase() + " совместимая версия не найдена.");
+    const targetDirectory = profileModsDir(version, loader);
+    await installModrinthVersion(compatible.id, targetDirectory, version, loader);
+    return { ok: true, message: "Мод и обязательные зависимости установлены в профиль " + version + " · " + loader.toUpperCase() + "." };
   } catch (error) { return { ok: false, message: error.message || "Не удалось установить мод." }; }
 });
-ipcMain.handle("mods:list", async () => {
+ipcMain.handle("mods:list", async (_event, request = {}) => {
   try {
-    fs.mkdirSync(MODS_DIR(), { recursive: true });
-    return { ok: true, files: fs.readdirSync(MODS_DIR()).filter(name => name.toLowerCase().endsWith(".jar")) };
+    const version = String(request.version || "");
+    const loader = String(request.loader || "");
+    validateModProfile(version, loader);
+    const directory = profileModsDir(version, loader);
+    fs.mkdirSync(directory, { recursive: true });
+    const files = fs.readdirSync(directory, { withFileTypes: true })
+      .filter(entry => entry.isFile() && entry.name.toLowerCase().endsWith(".jar"))
+      .map(entry => {
+        const fullPath = path.join(directory, entry.name);
+        return { name: entry.name, size: fs.statSync(fullPath).size, internal: /^ORCHESTRA-Fabric-/i.test(entry.name) };
+      });
+    return { ok: true, files, directory };
   } catch (error) { return { ok: false, message: error.message, files: [] }; }
 });
-ipcMain.handle("mods:open-folder", async () => {
-  fs.mkdirSync(MODS_DIR(), { recursive: true });
-  const result = await shell.openPath(MODS_DIR());
-  return result ? { ok: false, message: result } : { ok: true };
+ipcMain.handle("mods:remove", async (_event, request = {}) => {
+  try {
+    const version = String(request.version || "");
+    const loader = String(request.loader || "");
+    const filename = String(request.filename || "");
+    validateModProfile(version, loader);
+    if (!filename || path.basename(filename) !== filename || !filename.toLowerCase().endsWith(".jar")) throw new Error("Некорректное имя файла.");
+    if (/^ORCHESTRA-Fabric-/i.test(filename)) throw new Error("Встроенный ORCHESTRA Client нельзя удалить из этого списка.");
+    const directory = profileModsDir(version, loader);
+    const target = path.join(directory, filename);
+    if (!fs.existsSync(target)) throw new Error("Файл уже отсутствует в профиле.");
+    fs.rmSync(target, { force: true });
+    return { ok: true, message: "Мод удалён из выбранного профиля." };
+  } catch (error) { return { ok: false, message: error.message || "Не удалось удалить мод." }; }
+});
+ipcMain.handle("mods:open-folder", async (_event, request = {}) => {
+  try {
+    const version = String(request.version || "");
+    const loader = String(request.loader || "");
+    validateModProfile(version, loader);
+    const directory = profileModsDir(version, loader);
+    fs.mkdirSync(directory, { recursive: true });
+    const result = await shell.openPath(directory);
+    return result ? { ok: false, message: result } : { ok: true };
+  } catch (error) { return { ok: false, message: error.message }; }
 });
 ipcMain.handle("mods:open-archive", async () => {
   fs.mkdirSync(MOD_ARCHIVE_DIR(), { recursive: true });
   const result = await shell.openPath(MOD_ARCHIVE_DIR());
   return result ? { ok: false, message: result } : { ok: true, path: MOD_ARCHIVE_DIR() };
-});
-ipcMain.handle("mods:save-curseforge-key", async (_event, key) => {
-  try {
-    const value = String(key || "").trim();
-    if (value.length < 20 || value.length > 200) throw new Error("Проверь API-ключ CurseForge.");
-    saveCurseForgeKey(value);
-    return { ok: true };
-  } catch (error) { return { ok: false, message: error.message }; }
 });
 
 async function ensureOrchestraClientMod() {
