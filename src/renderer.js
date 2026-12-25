@@ -13,6 +13,7 @@ const accountState = document.getElementById("account-state");
 const accountDescription = document.getElementById("account-description");
 const accountLogin = document.getElementById("account-login");
 const accountLogout = document.getElementById("account-logout");
+const profileClientVersion = document.getElementById("profile-client-version");
 const progressPanel = document.getElementById("launch-progress");
 const progressTitle = document.getElementById("launch-status");
 const progressDetail = document.getElementById("launch-detail");
@@ -38,6 +39,9 @@ function syncPlayButton() {
   playButton.disabled = !connected || !selectedVersion || launching || gameRunning;
   playButton.innerHTML = gameRunning ? 'ИГРА ЗАПУЩЕНА <span>●</span>' : launching ? 'ЗАПУСК… <span>◌</span>' : 'ИГРАТЬ <span>▶</span>';
 }
+function updateProfileVersion() {
+  if (profileClientVersion) profileClientVersion.textContent = `ORCHESTRA v${window.orchestra?.version || "—"} · MC ${selectedVersion || "—"}`;
+}
 function setAccountState(state) {
   connected = Boolean(state.connected);
   accountState.textContent = connected ? "ПОДКЛЮЧЁН" : "НЕ ПОДКЛЮЧЁН";
@@ -48,12 +52,24 @@ function setAccountState(state) {
   accountLogin.textContent = connected ? "АККАУНТ ПОДКЛЮЧЁН" : "ВОЙТИ ЧЕРЕЗ MICROSOFT";
   accountLogin.disabled = connected;
   accountLogout.hidden = !connected;
-  const avatar = document.querySelector(".profile-avatar");
+  const avatar = document.getElementById("profile-avatar");
   const profileName = document.querySelector(".profile-copy strong");
   const profileHint = document.querySelector(".profile-copy span");
-  if (avatar) avatar.textContent = connected ? (state.username || "M").slice(0,1).toUpperCase() : "G";
+  const initial = connected ? (state.username || "M").slice(0,1).toUpperCase() : "G";
+  if (avatar) {
+    avatar.textContent = initial;
+    if (connected && state.avatarUrl) {
+      const image = document.createElement("img");
+      image.alt = "";
+      image.referrerPolicy = "no-referrer";
+      image.src = state.avatarUrl;
+      image.onerror = () => { image.remove(); avatar.textContent = initial; };
+      avatar.replaceChildren(image);
+    }
+  }
   if (profileName) profileName.textContent = connected ? (state.username || "Игрок") : "Гость";
-  if (profileHint) profileHint.textContent = connected ? "Microsoft account" : "Войди, чтобы играть";
+  if (profileHint) profileHint.textContent = connected ? "Microsoft · Minecraft" : "Войди, чтобы играть";
+  updateProfileVersion();
   syncPlayButton();
 }
 function renderVersions() {
@@ -77,6 +93,7 @@ function renderVersions() {
     action.addEventListener("click", () => {
       selectedVersion = version.id; localStorage.setItem("orchestra.minecraftVersion", selectedVersion);
       selectedVersionLabel.textContent = selectedVersion; installState.textContent = "Будет установлена при запуске";
+      updateProfileVersion();
       syncPlayButton(); renderVersions(); showPage("home");
     });
     item.append(info, action); versionList.append(item);
@@ -97,6 +114,7 @@ async function loadVersions(forceRefresh = false) {
   if (selectedVersion) {
     selectedVersionLabel.textContent = selectedVersion; localStorage.setItem("orchestra.minecraftVersion", selectedVersion);
     installState.textContent = "Будет установлена при запуске";
+    updateProfileVersion();
   }
   latestLabel.textContent = result.latest?.release || "—";
   versionStatus.textContent = result.cached ? "Каталог загружен из кэша." : "Каталог получен с официального сервера Mojang.";
@@ -190,6 +208,19 @@ document.getElementById("reset-settings").addEventListener("click",() => {
   }
   applyVisualSettings();
 });
+const archiveButton = document.getElementById("open-version-archive");
+const archiveStatus = document.getElementById("version-archive-status");
+if (archiveButton && window.orchestra?.mods) {
+  archiveButton.addEventListener("click", async () => {
+    archiveButton.disabled = true;
+    if (archiveStatus) archiveStatus.textContent = "Открываем архив прошлых версий…";
+    const result = await window.orchestra.mods.openArchive();
+    if (archiveStatus) archiveStatus.textContent = result.ok
+      ? "Папка архива открыта. Старые JAR можно удалить вручную."
+      : (result.message || "Не удалось открыть папку архива.");
+    archiveButton.disabled = false;
+  });
+}
 const updateStatus = document.getElementById("update-status");
 const updateButton = document.getElementById("check-updates");
 if (updateButton && window.orchestra?.updater) {
@@ -202,7 +233,11 @@ if (updateButton && window.orchestra?.updater) {
   window.orchestra.updater.onStatus(({status,detail}) => { updateStatus.textContent = detail || status; });
 }
 (async () => {
-  if (window.orchestra) document.title = window.orchestra.appName;
+  if (window.orchestra) {
+    document.title = window.orchestra.appName;
+    const appVersionLabel = document.getElementById("app-version-label");
+    if (appVersionLabel) appVersionLabel.textContent = `v${window.orchestra.version} · FABRIC CLIENT`;
+  }
   setAccountState(await window.orchestra.account.status());
   await loadVersions();
 })();
