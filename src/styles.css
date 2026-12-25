@@ -216,3 +216,32 @@ body:after{opacity:.75;background:radial-gradient(ellipse at 22% 30%,#00cfff16,t
 .profile-copy strong,.profile-copy span,.profile-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profile-copy small{margin-top:4px;color:#a8eaff;font:9px var(--mono);letter-spacing:.15px;opacity:.86}
 #open-version-archive{white-space:nowrap}
+
+/* Discord-inspired player profile popover */
+.profile-wrap{position:relative;margin-top:auto;z-index:20}
+.profile-trigger{width:100%;font:inherit;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.profile-trigger:hover,.profile-trigger[aria-expanded="true"]{background:#1b2038;border-color:#51458a}
+.profile-trigger:focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
+.profile-avatar{position:relative;overflow:hidden;flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,#a78bfa,#5b4acb);box-shadow:0 0 0 2px #24213b;color:#fff}
+.profile-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+.profile-copy small{font-size:9px;color:#7782a0;white-space:nowrap}
+.profile-more{transition:transform .2s ease}
+.profile-trigger[aria-expanded="true"] .profile-more{transform:rotate(180deg)}
+.profile-popover{position:absolute;left:0;bottom:calc(100% + 10px);width:min(280px,calc(100vw - 42px));padding:0 12px 12px;border:1px solid #39345d;border-radius:12px;background:linear-gradient(155deg,#19172b,#101522 75%);box-shadow:0 18px 55px #0009,0 0 28px #8b5cf622;animation:profile-pop-in .18s ease-out;overflow:hidden}
+.profile-popover[hidden]{display:none}
+@keyframes profile-pop-in{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.profile-popover-banner{height:58px;margin:0 -12px;background:radial-gradient(ellipse at 75% 20%,#b49aff88,transparent 45%),linear-gradient(110deg,#35266a,#5c3bb0 55%,#202c57)}
+.profile-popover-head{display:flex;align-items:end;gap:11px;margin-top:-22px;padding:0 2px 12px}
+.profile-avatar-large{width:58px;height:58px;flex-basis:58px;border:5px solid #171629;font-size:20px}
+.profile-popover-identity{display:grid;gap:4px;padding-bottom:5px;min-width:0}
+.profile-popover-identity strong{font-size:15px;color:#f5f2ff;overflow:hidden;text-overflow:ellipsis}
+.profile-popover-identity span{font-size:10px;color:#a8a2c2}
+.profile-popover-meta{display:grid;grid-template-columns:1fr auto;gap:7px;padding:10px 4px;border-top:1px solid #ffffff13;border-bottom:1px solid #ffffff13}
+.profile-popover-meta span{font:9px var(--mono);letter-spacing:1px;color:#85809f}
+.profile-popover-meta strong{font-size:10px;color:#ddd5ff;text-align:right}
+.profile-popover-actions{display:grid;gap:5px;padding-top:10px}
+.profile-popover-actions button{width:100%;padding:9px 10px;border:0;border-radius:7px;background:#ffffff09;color:#e8e4f7;text-align:left;font:600 11px var(--body);cursor:pointer;transition:background .16s ease,color .16s ease}
+.profile-popover-actions button:hover{background:#8b5cf633;color:#fff}
+.profile-popover-actions button[hidden]{display:none}
+.profile-popover-actions .profile-logout:hover{background:#a33c5940;color:#ff9eae}
+@media(prefers-reduced-motion:reduce){.profile-popover{animation:none}.profile-trigger,.profile-more,.profile-popover-actions button{transition:none}}
