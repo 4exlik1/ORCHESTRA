@@ -32,11 +32,12 @@ public final class OrchestraScreen extends Screen {
         return mx>=x && mx<=x+w && my>=y && my<=y+h;
     }
     private void panel(GuiGraphics g,int x,int y,int w,int h,int color) {
-        g.fill(x,y,x+w,y+h,color);
-        g.renderOutline(x,y,w,h,0x805B496F);
+        OrchestraRender.shadow(g,x,y,w,h,5,0x88000000);
+        OrchestraRender.roundedRect(g,x,y,w,h,7,color);
+        OrchestraRender.outline(g,x,y,w,h,0x805B496F);
     }
     private void text(GuiGraphics g,String s,int x,int y,int color) {
-        g.drawString(font,s,x,y,color,false);
+        OrchestraRender.text(g,font,s,x,y,color);
     }
 
     @Override public void render(GuiGraphics g,int mx,int my,float delta) {
@@ -44,9 +45,10 @@ public final class OrchestraScreen extends Screen {
         g.fill(0,0,width,height,0xB9080710);
         int slide=(int)((1f-open)*24);
         int x=left, y=top+slide;
-        g.fill(x,y,x+610,y+390,BG);
-        g.renderOutline(x,y,610,390,0xFF59436E);
-        g.fill(x,y,x+610,y+3,a);
+        OrchestraRender.shadow(g,x,y,610,390,12,0xCC000000);
+        OrchestraRender.roundedRect(g,x,y,610,390,10,BG);
+        OrchestraRender.outline(g,x,y,610,390,0xFF59436E);
+        OrchestraRender.horizontalGradient(g,x,y,610,3,0xFF7950D8,a);
         g.fill(x,y+3,x+150,y+390,0xF4191423);
         text(g,"ORCHESTRA",x+18,y+15,TEXT);
         text(g,"1.21.1  /  CLIENT",x+475,y+16,MUTED);
@@ -57,7 +59,7 @@ public final class OrchestraScreen extends Screen {
         for(int i=0;i<nav.length;i++){
             int ny=y+75+i*39;
             boolean active=page==pages[i];
-            g.fill(x+9,ny,x+141,ny+30,active?0xFF302341:0x70221B2D);
+            OrchestraRender.roundedRect(g,x+9,ny,132,30,5,active?0xFF302341:0x70221B2D);
             if(active) g.fill(x+9,ny,x+12,ny+30,a);
             text(g,nav[i],x+21,ny+11,active?TEXT:MUTED);
         }
@@ -68,8 +70,8 @@ public final class OrchestraScreen extends Screen {
         if(page==Page.MODULES){
             text(g,"MODULES",cx,y+48,TEXT);
             text(g,"HUD / INFORMATION",cx+105,y+49,a);
-            g.fill(cx,y+70,cx+428,y+98,0xFF211A2C);
-            g.renderOutline(cx,y+70,428,28,0xFF514064);
+            OrchestraRender.roundedRect(g,cx,y+70,428,28,6,0xFF211A2C);
+            OrchestraRender.outline(g,cx,y+70,428,28,0xFF514064);
             text(g,"⌕  "+(search.isEmpty()?"Search modules...":search),cx+10,y+80,search.isEmpty()?MUTED:TEXT);
             String[] names={"Watermark","Coordinates","FPS Counter","Sprint Status"};
             String[] desc={"ORCHESTRA client branding","Player XYZ position","Live frames per second","Shows sprint state"};
