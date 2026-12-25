@@ -389,13 +389,7 @@ ipcMain.handle("minecraft:launch", async (_event, request) => {
     const Launcher = EMLLib.Launcher || EMLLib.default?.Launcher;
     if (!Launcher) throw new Error("Не удалось загрузить игровой движок.");
     const profileRoot = profileRootName(version, loader);
-    const modsDir = profileModsDir(version, loader);
     let loaderConfig = await resolveLoader(version, loader);
-    if (loader === "fabric") {
-      sendGameStatus("preparing", "Подготавливаем Fabric API для выбранной версии…", 0);
-      await ensureProfileFabricApi(version, modsDir);
-      ensureProfileOrchestraClientMod(version, loader, modsDir);
-    }
     sendGameStatus("preparing", loader === "vanilla" ? "Устанавливаем чистую Minecraft…" : "Устанавливаем " + loader.toUpperCase() + "…", 0);
     gameLauncher = new Launcher({
       root: profileRoot,
@@ -407,6 +401,15 @@ ipcMain.handle("minecraft:launch", async (_event, request) => {
       memory: { min: 1024, max: 4096 },
       window: { width: 1280, height: 720, fullscreen: false }
     });
+    if (loader === "fabric") {
+      // Use EML-Lib's resolved absolute game root instead of reconstructing it.
+      // This guarantees the bundled mods are installed into the exact instance
+      // directory from which this Launcher object starts Minecraft.
+      const modsDir = path.join(gameLauncher.config.root, "mods");
+      sendGameStatus("preparing", "Устанавливаем ORCHESTRA Client и Fabric API в активный профиль…", 0);
+      await ensureProfileFabricApi(version, modsDir);
+      ensureProfileOrchestraClientMod(version, loader, modsDir);
+    }
     const steps = {
       launch_compute_download: "Проверяем файлы игры…",
       launch_download: "Скачиваем файлы Minecraft…",
