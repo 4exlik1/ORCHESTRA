@@ -9,7 +9,7 @@ function subscribe(channel, callback) {
 
 contextBridge.exposeInMainWorld("orchestra", Object.freeze({
   appName: "ORCHESTRA",
-  version: "0.2.3",
+  version: "0.2.5",
   minecraft: Object.freeze({
     listVersions: forceRefresh => ipcRenderer.invoke("minecraft:list-versions", Boolean(forceRefresh)),
     launch: (version, loader = "vanilla") => ipcRenderer.invoke("minecraft:launch", { version, loader }),
@@ -22,6 +22,11 @@ contextBridge.exposeInMainWorld("orchestra", Object.freeze({
     onStatus: callback => subscribe("account:status", callback)
   }),
   mods: Object.freeze({
+    search: options => ipcRenderer.invoke("mods:search", options || {}),
+    install: options => ipcRenderer.invoke("mods:install", options || {}),
+    list: options => ipcRenderer.invoke("mods:list", options || {}),
+    remove: options => ipcRenderer.invoke("mods:remove", options || {}),
+    openFolder: options => ipcRenderer.invoke("mods:open-folder", options || {}),
     openArchive: () => ipcRenderer.invoke("mods:open-archive")
   }),
   updater: Object.freeze({
