@@ -8,6 +8,7 @@ const versionStatus = document.getElementById("version-status");
 const selectedVersionLabel = document.getElementById("version-value");
 const latestLabel = document.getElementById("latest-release");
 const playButton = document.getElementById("play-game");
+const loaderSelect = document.getElementById("loader-select");
 const installState = document.getElementById("install-state");
 const accountState = document.getElementById("account-state");
 const accountDescription = document.getElementById("account-description");
@@ -21,6 +22,7 @@ const progressPercent = document.getElementById("launch-percent");
 const progressBar = document.getElementById("launch-progress-bar");
 let allVersions = [];
 let selectedVersion = localStorage.getItem("orchestra.minecraftVersion") || "1.21.11";
+let selectedLoader = localStorage.getItem("orchestra.minecraftLoader") || "vanilla";
 let connected = false;
 let launching = false;
 let gameRunning = false;
@@ -35,6 +37,10 @@ function showPage(name) {
 navButtons.forEach(button => button.addEventListener("click", () => showPage(button.dataset.page)));
 document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.page)));
 
+if (loaderSelect) {
+  loaderSelect.value = selectedLoader;
+  loaderSelect.addEventListener("change", () => { selectedLoader = loaderSelect.value; localStorage.setItem("orchestra.minecraftLoader", selectedLoader); });
+}
 function syncPlayButton() {
   playButton.disabled = !connected || !selectedVersion || launching || gameRunning;
   playButton.innerHTML = gameRunning ? 'ИГРА ЗАПУЩЕНА <span>●</span>' : launching ? 'ЗАПУСК… <span>◌</span>' : 'ИГРАТЬ <span>▶</span>';
@@ -140,9 +146,8 @@ async function loadVersions(forceRefresh = false) {
     versionStatus.textContent = result.message;
     versionList.innerHTML = '<div class="catalog-empty">Не удалось загрузить каталог. Нажми «Обновить».</div>'; return;
   }
-  allVersions = result.versions.filter(version => version.id === "1.21.11");
-  selectedVersion = "1.21.11";
-  if (!selectedVersion && result.latest?.release) selectedVersion = result.latest.release;
+  allVersions = result.versions || [];
+  if (!allVersions.some(version => version.id === selectedVersion)) selectedVersion = result.latest?.release || allVersions[0]?.id || "";
   if (selectedVersion) {
     selectedVersionLabel.textContent = selectedVersion; localStorage.setItem("orchestra.minecraftVersion", selectedVersion);
     installState.textContent = "Будет установлена при запуске";
@@ -204,7 +209,7 @@ playButton.addEventListener("click", async () => {
   launching = true; progressPanel.hidden = false;
   progressTitle.textContent = "Подготовка Minecraft…"; progressDetail.textContent = "Проверяем файлы игры и Java.";
   progressPercent.textContent = "0%"; progressBar.style.width = "0%"; syncPlayButton();
-  const result = await window.orchestra.minecraft.launch(selectedVersion);
+  const result = await window.orchestra.minecraft.launch(selectedVersion, selectedLoader);
   if (!result.ok) {
     launching = false; gameRunning = false; progressTitle.textContent = "Не удалось запустить игру";
     progressDetail.textContent = result.message; installState.textContent = "Ошибка запуска"; syncPlayButton();
