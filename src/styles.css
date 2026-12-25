@@ -188,3 +188,22 @@ body:after{opacity:.75;background:radial-gradient(ellipse at 22% 30%,#00cfff16,t
 .visual-swatch{box-shadow:0 0 22px #57dfff33}
 @media(max-width:760px){.game-hero:after{width:190px;height:190px;right:-5%;top:5%;opacity:.48}.game-hero{min-height:430px}.scene-grid{left:0}}
 @media(prefers-reduced-motion:reduce){.scene-grid,.scene-sun{animation:none!important}}
+
+
+/* ORCHESTRA MOD LIBRARY */
+.mods-toolbar{display:grid;grid-template-columns:150px minmax(180px,1fr) auto auto;gap:10px;margin:22px 0 14px}
+.mods-toolbar input,.mods-toolbar select{min-width:0;background:rgba(17,14,34,.88);border:1px solid rgba(177,145,255,.2);border-radius:10px;color:#f4efff;padding:12px 14px;font:inherit}
+.mods-status{color:#b7a9d2;font-size:12px;min-height:22px;margin:10px 0 16px}
+.mods-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mod-result-card,.installed-mod-row{background:linear-gradient(145deg,rgba(31,23,56,.9),rgba(14,15,32,.92));border:1px solid rgba(171,133,255,.2);border-radius:14px;padding:16px}
+.mod-result-heading{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.mod-result-heading img{width:38px;height:38px;border-radius:9px;object-fit:cover}
+.mod-result-heading strong{color:#f5efff;font-size:15px}
+.mod-result-card p{color:#b6abc9;font-size:12px;line-height:1.5;min-height:36px}
+.mod-result-card small{display:block;color:#9c8bbd;font-size:10px;margin:10px 0}
+.mod-result-card button{margin-top:5px}
+.installed-mods{display:grid;gap:8px;margin:12px 0 24px;color:#b8adca;font-size:12px}
+.installed-mod-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px}
+.installed-mod-row small{color:#b79cff;font-size:9px;letter-spacing:1px}
+#save-curseforge-key{white-space:nowrap}
+@media(max-width:900px){.mods-toolbar{grid-template-columns:1fr 1fr}.mods-toolbar input{grid-column:span 2}.mods-results{grid-template-columns:1fr}}

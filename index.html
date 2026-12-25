@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090711">
+  <title>ORCHESTRA</title>
+  <link rel="stylesheet" href="catalog.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="ORCHESTRA home"><span class="brand-mark">O</span><span class="brand-name">ORCHESTRA<span class="brand-dot">.</span></span></a>
+    <div class="side-label">YOUR CLIENT</div>
+    <nav class="nav">
+      <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Главная</span></button>
+      <button class="nav-item" data-page="modules"><span class="nav-icon">◈</span><span>Модули</span></button>
+      <button class="nav-item" data-page="hud"><span class="nav-icon">▣</span><span>HUD editor</span></button>
+      <button class="nav-item" data-page="visuals"><span class="nav-icon">✧</span><span>Визуалы</span></button>
+      <button class="nav-item" data-page="instances"><span class="nav-icon">▦</span><span>Версии</span></button>
+      <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span>Настройки</span></button>
+    </nav>
+    <div class="sidebar-bottom"><div class="profile-avatar">G</div><div class="profile-copy"><strong>Гость</strong><span>Microsoft account</span></div><span class="profile-more">●</span></div>
+    <div class="sidebar-foot">BUILT DIFFERENT <b>✳</b></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="breadcrumb"><span class="crumb-brand">ORCHESTRA</span><span class="crumb-sep">/</span><b id="page-name">Главная</b></div>
+      <div class="top-actions"><span class="build-tag"><i></i> CLIENT PREVIEW</span><span class="window-status"><i></i> PURPLE CORE</span></div>
+    </header>
+
+    <section class="page active" id="page-home">
+      <div class="welcome-row"><div><div class="eyebrow"><span class="eyebrow-line"></span> PERSONAL MINECRAFT CLIENT</div><h1>MAKE YOUR<br><span>OWN REALITY.</span></h1></div><div class="welcome-side">ORCHESTRA CLIENT<br>DESIGNED TO STAND OUT</div></div>
+      <div class="game-hero">
+        <div class="scene-grid"></div><div class="scene-sun"></div><div class="scene-mountain mountain-back"></div><div class="scene-mountain mountain-front"></div>
+        <div class="scene-island"><i class="tree tree-one"></i><i class="tree tree-two"></i><i class="block-house"></i></div><div class="scene-vignette"></div>
+        <div class="hero-copy">
+          <div class="hero-chip"><span class="live-dot"></span> ORCHESTRA • MINECRAFT JAVA</div>
+          <div class="hero-title">YOUR GAME.<br>YOUR RULESET.</div>
+          <p>Настрой модули, собери собственный HUD<br>и запускай выбранную версию Minecraft.</p>
+          <div class="hero-actions"><button class="primary-button" id="play-game" disabled>ИГРАТЬ <span>▶</span></button><button class="hero-secondary" data-page="modules">НАСТРОИТЬ КЛИЕНТ <span>↗</span></button></div>
+        </div>
+        <div class="hero-stamp"><span>O</span><small>CREATE<br>YOUR<br>STYLE</small></div>
+        <div class="hero-bottomline"><span>01 — CLIENT EXPERIENCE</span><span>JAVA EDITION</span></div>
+      </div>
+      <div class="section-heading"><div><div class="eyebrow muted">QUICK OVERVIEW</div><h2>Твоя конфигурация</h2></div><span class="section-note">PERSONAL CLIENT PROFILE</span></div>
+      <div class="dashboard-grid">
+        <article class="panel"><div class="panel-top"><span class="panel-icon purple">◈</span><span class="panel-kicker">ВЫБРАННАЯ ВЕРСИЯ</span><span class="status-pill">MOJANG</span></div><div class="version-name">Minecraft <strong id="version-value">Загрузка…</strong></div><div class="version-meta">Последний релиз <b id="latest-release">—</b></div><div class="version-meta">Статус: <b id="install-state">Не установлена</b></div><div class="panel-divider"></div><div class="panel-bottom"><span>GAME PROFILE</span><button class="text-button" data-page="instances">Версии →</button></div></article>
+        <article class="panel account-panel"><div class="panel-top"><span class="panel-icon blue">◎</span><span class="panel-kicker">MICROSOFT ACCOUNT</span><span class="account-state" id="account-state">НЕ ПОДКЛЮЧЁН</span></div><div class="account-title">Твой аккаунт</div><p id="account-description">Войди через официальное окно Microsoft. ORCHESTRA не получает и не хранит твой пароль.</p><div class="account-actions"><button class="outline-button" id="account-login">ВОЙТИ ЧЕРЕЗ MICROSOFT</button><button class="text-button" id="account-logout" hidden>Выйти</button></div></article>
+      </div>
+      <div class="launch-progress" id="launch-progress" hidden><div class="progress-top"><strong id="launch-status">Подготовка игры…</strong><span id="launch-percent">0%</span></div><div class="progress-track"><span id="launch-progress-bar"></span></div><p id="launch-detail">Подключаемся к официальным серверам Minecraft.</p></div>
+    </section>
+
+    <section class="page" id="page-modules">
+      <div class="page-heading"><div class="eyebrow muted">CLIENT CUSTOMIZATION</div><h1>Модули</h1><p>Собери собственный набор функций. Переключатели сохраняют конфигурацию клиента.</p></div>
+      <div class="notice-strip"><b>ВАЖНО</b><span>Сейчас это интерфейс и сохранение профиля. Реальные игровые функции появятся после подключения совместимого Fabric-модульного ядра.</span></div>
+      <div class="module-toolbar"><input id="module-search" type="search" placeholder="Поиск модулей…"><select id="module-category"><option value="all">Все категории</option><option value="combat">Combat</option><option value="utility">Utility</option><option value="movement">Movement</option><option value="render">Render</option></select></div>
+      <div class="module-grid" id="module-grid">
+        <article class="module-card" data-module="sprint" data-category="movement"><div class="module-card-head"><span class="module-glyph">↗</span><label class="switch"><input type="checkbox" data-setting="module.sprint"><span></span></label></div><h3>Sprint</h3><p>Автоматический спринт.</p><small>MOVEMENT · CLIENT</small></article>
+        <article class="module-card" data-module="fullbright" data-category="render"><div class="module-card-head"><span class="module-glyph">☼</span><label class="switch"><input type="checkbox" data-setting="module.fullbright"><span></span></label></div><h3>Fullbright</h3><p>Повышенная яркость мира.</p><small>RENDER · CLIENT</small></article>
+        <article class="module-card" data-module="keystrokes" data-category="render"><div class="module-card-head"><span class="module-glyph">⌨</span><label class="switch"><input type="checkbox" data-setting="module.keystrokes"><span></span></label></div><h3>Keystrokes</h3><p>Отображение нажатий клавиш.</p><small>RENDER · HUD</small></article>
+        <article class="module-card" data-module="coordinates" data-category="utility"><div class="module-card-head"><span class="module-glyph">⌖</span><label class="switch"><input type="checkbox" data-setting="module.coordinates"><span></span></label></div><h3>Coordinates</h3><p>Координаты игрока на экране.</p><small>UTILITY · HUD</small></article>
+        <article class="module-card" data-module="armor" data-category="utility"><div class="module-card-head"><span class="module-glyph">⬡</span><label class="switch"><input type="checkbox" data-setting="module.armor"><span></span></label></div><h3>Armor Status</h3><p>Состояние экипировки.</p><small>UTILITY · HUD</small></article>
+        <article class="module-card" data-module="hitcolor" data-category="combat"><div class="module-card-head"><span class="module-glyph">✣</span><label class="switch"><input type="checkbox" data-setting="module.hitcolor"><span></span></label></div><h3>Hit Color</h3><p>Цветовой индикатор попадания.</p><small>COMBAT · VISUAL</small></article>
+        <article class="module-card" data-module="totem" data-category="utility"><div class="module-card-head"><span class="module-glyph">◇</span><label class="switch"><input type="checkbox" data-setting="module.totem"><span></span></label></div><h3>Totem Counter</h3><p>Счётчик тотемов в HUD.</p><small>UTILITY · HUD</small></article>
+        <article class="module-card" data-module="particles" data-category="render"><div class="module-card-head"><span class="module-glyph">✧</span><label class="switch"><input type="checkbox" data-setting="module.particles"><span></span></label></div><h3>Particles</h3><p>Настройки визуальных частиц.</p><small>RENDER · VISUAL</small></article>
+      </div>
+    </section>
+
+    <section class="page" id="page-hud">
+      <div class="page-heading"><div class="eyebrow muted">ON-SCREEN INTERFACE</div><h1>HUD editor</h1><p>Собери расположение экранных элементов. Предпросмотр демонстрационный.</p></div>
+      <div class="hud-layout"><div class="hud-preview"><div class="hud-corner">ORCHESTRA <span>1.0</span></div><div class="hud-cross">+</div><div class="hud-keystrokes" id="hud-keystrokes">W<br><span>A&nbsp; S&nbsp; D</span></div><div class="hud-coords" id="hud-coords">XYZ 120.5 / 64 / -32.2</div><div class="hud-fps" id="hud-fps">FPS 240</div><div class="hud-watermark">PREVIEW ONLY</div></div>
+      <div class="hud-controls"><div class="settings-list">
+        <div class="setting-row"><div><strong>Keystrokes</strong><p>Клавиши движения</p></div><label class="switch"><input type="checkbox" data-setting="hud.keystrokes" checked><span></span></label></div>
+        <div class="setting-row"><div><strong>Координаты</strong><p>XYZ в углу экрана</p></div><label class="switch"><input type="checkbox" data-setting="hud.coordinates" checked><span></span></label></div>
+        <div class="setting-row"><div><strong>FPS counter</strong><p>Счётчик кадров</p></div><label class="switch"><input type="checkbox" data-setting="hud.fps" checked><span></span></label></div>
+        <div class="setting-row"><div><strong>Водяной знак</strong><p>Название клиента</p></div><label class="switch"><input type="checkbox" data-setting="hud.watermark" checked><span></span></label></div>
+      </div></div></div>
+    </section>
+
+    <section class="page" id="page-visuals">
+      <div class="page-heading"><div class="eyebrow muted">LOOK & FEEL</div><h1>Визуалы</h1><p>Настрой внешний вид интерфейса и будущие игровые визуальные эффекты.</p></div>
+      <div class="visual-grid">
+        <article class="visual-card"><div class="visual-swatch purple-swatch"></div><div><h3>Purple Core</h3><p>Основная палитра ORCHESTRA.</p></div><span class="setting-value">ACTIVE</span></article>
+        <article class="visual-card"><div class="visual-swatch aurora-swatch"></div><div><h3>Aurora</h3><p>Мягкие градиенты и свечение.</p></div><label class="switch"><input type="checkbox" data-setting="visual.aurora" checked><span></span></label></article>
+        <article class="visual-card"><div class="visual-swatch particles-swatch"></div><div><h3>Ambient particles</h3><p>Анимированные фоновые частицы.</p></div><label class="switch"><input type="checkbox" data-setting="visual.particles" checked><span></span></label></article>
+        <article class="visual-card"><div class="visual-swatch glow-swatch"></div><div><h3>Neon glow</h3><p>Подсветка активных панелей.</p></div><label class="switch"><input type="checkbox" data-setting="visual.glow" checked><span></span></label></article>
+      </div>
+    </section>
+
+    <section class="page" id="page-instances">
+      <div class="page-heading"><div class="eyebrow muted">OFFICIAL MOJANG CATALOG</div><h1>Версии игры</h1><p>Выбери официальный релиз или снапшот Minecraft.</p></div>
+      <div class="catalog-toolbar"><input id="version-search" type="search" placeholder="Поиск версии, например 1.21.4" autocomplete="off"><select id="version-filter"><option value="all">Все версии</option><option value="release">Релизы</option><option value="snapshot">Снапшоты</option></select><button class="outline-button" id="refresh-versions">↻ ОБНОВИТЬ</button></div>
+      <div class="catalog-status" id="version-status" role="status">Подготовка каталога…</div><div class="version-list" id="version-list"><div class="catalog-loading">Загружаем список версий…</div></div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="page-heading"><div class="eyebrow muted">CLIENT PREFERENCES</div><h1>Настройки</h1><p>Параметры приложения, профиля и обновлений.</p></div>
+      <div class="settings-list">
+        <div class="setting-row"><div><strong>Анимации интерфейса</strong><p>Плавные переходы и эффекты наведения.</p></div><label class="switch"><input type="checkbox" data-setting="settings.animations" checked><span></span></label></div>
+        <div class="setting-row"><div><strong>Компактный интерфейс</strong><p>Уменьшенные отступы панелей.</p></div><label class="switch"><input type="checkbox" data-setting="settings.compact"><span></span></label></div>
+        <div class="setting-row"><div><strong>Звуки интерфейса</strong><p>Мягкие короткие звуки при наведении и нажатии.</p></div><label class="switch"><input type="checkbox" data-setting="settings.sounds" checked><span></span></label></div>
+        <div class="setting-row"><div><strong>Автообновление</strong><p id="update-status">Проверка обновлений доступна в установленной версии.</p></div><button class="outline-button" id="check-updates">ПРОВЕРИТЬ</button></div>
+        <div class="setting-row"><div><strong>Версия приложения</strong><p>Текущая версия ORCHESTRA.</p></div><span class="setting-value">0.1.2 · CLIENT PREVIEW</span></div>
+        <div class="setting-row"><div><strong>Сбросить конфигурацию</strong><p>Вернуть переключатели к стандартным значениям.</p></div><button class="outline-button" id="reset-settings">СБРОСИТЬ</button></div>
+      </div>
+    </section>
+    <footer class="footer"><span>ORCHESTRA © 2026</span><span>OWN YOUR EXPERIENCE <b>✳</b></span></footer>
+  </main>
+</div>
+<script src="renderer.js"></script>
+</body>
+</html>

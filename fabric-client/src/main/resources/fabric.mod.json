@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "orchestra",
+  "version": "${version}",
+  "name": "ORCHESTRA Client",
+  "description": "Purple Cosmic Cyberpunk in-game client interface.",
+  "environment": "client",
+  "entrypoints": { "client": ["app.orchestra.client.OrchestraClient"] },
+  "mixins": ["orchestra.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

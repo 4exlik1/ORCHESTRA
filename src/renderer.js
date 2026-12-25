@@ -19,7 +19,7 @@ const progressDetail = document.getElementById("launch-detail");
 const progressPercent = document.getElementById("launch-percent");
 const progressBar = document.getElementById("launch-progress-bar");
 let allVersions = [];
-let selectedVersion = localStorage.getItem("orchestra.minecraftVersion") || "";
+let selectedVersion = localStorage.getItem("orchestra.minecraftVersion") || "1.21.11";
 let connected = false;
 let launching = false;
 let gameRunning = false;
@@ -91,7 +91,8 @@ async function loadVersions(forceRefresh = false) {
     versionStatus.textContent = result.message;
     versionList.innerHTML = '<div class="catalog-empty">Не удалось загрузить каталог. Нажми «Обновить».</div>'; return;
   }
-  allVersions = result.versions;
+  allVersions = result.versions.filter(version => version.id === "1.21.11");
+  selectedVersion = "1.21.11";
   if (!selectedVersion && result.latest?.release) selectedVersion = result.latest.release;
   if (selectedVersion) {
     selectedVersionLabel.textContent = selectedVersion; localStorage.setItem("orchestra.minecraftVersion", selectedVersion);

@@ -1,9 +1,14 @@
-const { app, BrowserWindow, dialog, ipcMain, safeStorage } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 const { autoUpdater } = require("electron-updater");
 
 const VERSION_MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+const TARGET_MINECRAFT_VERSION = "1.21.11";
+const GAME_ROOT = () => path.join(app.getPath("appData"), ".orchestra");
+const MODS_DIR = () => path.join(GAME_ROOT(), "mods");
+const curseForgeKeyFile = () => path.join(app.getPath("userData"), "curseforge-key.bin");
+let curseForgeApiKey = null;
 let manifestCache = null;
 let manifestFetchedAt = 0;
 let mainWindow = null;
@@ -33,6 +38,15 @@ function saveAccount(value) {
 function clearAccount() {
   account = null;
   try { fs.rmSync(accountFile(), { force: true }); } catch {}
+}
+function loadCurseForgeKey() {
+  try { if (safeStorage.isEncryptionAvailable() && fs.existsSync(curseForgeKeyFile())) return safeStorage.decryptString(fs.readFileSync(curseForgeKeyFile())); } catch {}
+  return null;
+}
+function saveCurseForgeKey(value) {
+  if (!safeStorage.isEncryptionAvailable()) throw new Error("Защищённое хранилище Windows недоступно.");
+  fs.writeFileSync(curseForgeKeyFile(), safeStorage.encryptString(value));
+  curseForgeApiKey = value;
 }
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -101,9 +115,137 @@ ipcMain.handle("account:logout", async () => {
   return { ok: true };
 });
 
+async function fetchModrinthJson(url) {
+  const response = await fetch(url, { headers: { "User-Agent": "ORCHESTRA/0.2.0 (https://github.com/4exlik1/ORCHESTRA)" }, signal: AbortSignal.timeout(20000) });
+  if (!response.ok) throw new Error("Modrinth вернул HTTP " + response.status);
+  return response.json();
+}
+function safeModFilename(name) {
+  const clean = path.basename(String(name || "mod.jar")).replace(/[^a-zA-Z0-9._+-]/g, "_");
+  if (!clean.toLowerCase().endsWith(".jar")) throw new Error("Сервер вернул файл, который не является JAR-модом.");
+  return clean;
+}
+async function downloadModFile(url, filename, expectedSha512) {
+  const parsed = new URL(url);
+  if (parsed.protocol !== "https:" || !["cdn.modrinth.com", "mediafilez.forgecdn.net", "edge.forgecdn.net", "github.com", "release-assets.githubusercontent.com"].includes(parsed.hostname)) throw new Error("Источник файла не прошёл проверку безопасности.");
+  const response = await fetch(parsed, { signal: AbortSignal.timeout(60000) });
+  if (!response.ok) throw new Error("Не удалось скачать мод (HTTP " + response.status + ").");
+  const buffer = Buffer.from(await response.arrayBuffer());
+  if (buffer.length > 200 * 1024 * 1024) throw new Error("Файл слишком большой (лимит 200 МБ).");
+  if (expectedSha512) {
+    const actual = require("node:crypto").createHash("sha512").update(buffer).digest("hex");
+    if (actual.toLowerCase() !== expectedSha512.toLowerCase()) throw new Error("Контрольная сумма мода не совпала. Файл не установлен.");
+  }
+  fs.mkdirSync(MODS_DIR(), { recursive: true });
+  fs.writeFileSync(path.join(MODS_DIR(), safeModFilename(filename)), buffer);
+}
+async function installModrinthVersion(versionId, visited = new Set()) {
+  if (visited.has(versionId)) return;
+  visited.add(versionId);
+  const version = await fetchModrinthJson("https://api.modrinth.com/v2/version/" + encodeURIComponent(versionId));
+  if (!version.game_versions?.includes(TARGET_MINECRAFT_VERSION) || !version.loaders?.includes("fabric")) throw new Error("Эта версия мода несовместима с Fabric для Minecraft 1.21.11.");
+  for (const dep of (version.dependencies || []).filter(item => item.dependency_type === "required")) {
+    let dependencyVersion = dep.version_id;
+    if (!dependencyVersion && dep.project_id) {
+      const versions = await fetchModrinthJson("https://api.modrinth.com/v2/project/" + encodeURIComponent(dep.project_id) + "/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22" + TARGET_MINECRAFT_VERSION + "%22%5D");
+      dependencyVersion = versions[0]?.id;
+    }
+    if (dependencyVersion) await installModrinthVersion(dependencyVersion, visited);
+  }
+  const file = (version.files || []).find(item => item.primary) || version.files?.[0];
+  if (!file?.url) throw new Error("У этой версии мода нет доступного файла.");
+  await downloadModFile(file.url, file.filename, file.hashes?.sha512);
+}
+ipcMain.handle("mods:search", async (_event, source, query) => {
+  try {
+    const q = String(query || "").trim().slice(0, 100);
+    if (!q) return { ok: true, items: [] };
+    if (source === "modrinth") {
+      const facets = encodeURIComponent(JSON.stringify([["project_type:mod"], ["versions:" + TARGET_MINECRAFT_VERSION], ["categories:fabric"]]));
+      const data = await fetchModrinthJson("https://api.modrinth.com/v2/search?query=" + encodeURIComponent(q) + "&facets=" + facets + "&limit=20");
+      return { ok: true, items: (data.hits || []).map(item => ({ id: item.project_id, title: item.title, description: item.description, downloads: item.downloads, icon: item.icon_url, source: "modrinth" })) };
+    }
+    if (source === "curseforge") {
+      if (!curseForgeApiKey) return { ok: false, message: "Для поиска через CurseForge нужен API-ключ. Его можно сохранить в настройках ORCHESTRA." };
+      const url = "https://api.curseforge.com/v1/mods/search?gameId=432&classId=6&searchFilter=" + encodeURIComponent(q) + "&gameVersion=" + TARGET_MINECRAFT_VERSION + "&modLoaderType=4&pageSize=20";
+      const response = await fetch(url, { headers: { "x-api-key": curseForgeApiKey, "Accept": "application/json" }, signal: AbortSignal.timeout(20000) });
+      if (!response.ok) throw new Error("CurseForge вернул HTTP " + response.status);
+      const data = await response.json();
+      return { ok: true, items: (data.data || []).map(item => ({ id: String(item.id), title: item.name, description: item.summary, downloads: item.downloadCount, icon: item.logo?.url, source: "curseforge" })) };
+    }
+    return { ok: false, message: "Неизвестный источник модов." };
+  } catch (error) { return { ok: false, message: error.message || "Не удалось выполнить поиск модов." }; }
+});
+ipcMain.handle("mods:install", async (_event, source, projectId) => {
+  try {
+    if (source === "modrinth") {
+      const versions = await fetchModrinthJson("https://api.modrinth.com/v2/project/" + encodeURIComponent(projectId) + "/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22" + TARGET_MINECRAFT_VERSION + "%22%5D");
+      const latest = versions[0];
+      if (!latest) throw new Error("Для Minecraft 1.21.11 и Fabric совместимая версия не найдена.");
+      await installModrinthVersion(latest.id);
+    } else if (source === "curseforge") {
+      if (!curseForgeApiKey) throw new Error("Сначала добавь API-ключ CurseForge в настройках.");
+      const modId = Number(projectId);
+      const headers = { "x-api-key": curseForgeApiKey, "Accept": "application/json" };
+      const search = await fetch("https://api.curseforge.com/v1/mods/" + modId + "/files?gameVersion=" + TARGET_MINECRAFT_VERSION + "&modLoaderType=4&pageSize=1", { headers, signal: AbortSignal.timeout(20000) });
+      if (!search.ok) throw new Error("CurseForge вернул HTTP " + search.status);
+      const data = await search.json();
+      const file = data.data?.[0];
+      if (!file) throw new Error("Совместимый файл для Minecraft 1.21.11 (Fabric) не найден.");
+      const detail = await fetch("https://api.curseforge.com/v1/mods/" + modId + "/files/" + file.id, { headers, signal: AbortSignal.timeout(20000) });
+      if (!detail.ok) throw new Error("Не удалось получить сведения о файле CurseForge.");
+      const fileData = (await detail.json()).data;
+      if (!fileData.downloadUrl) throw new Error("CurseForge не предоставил прямую ссылку на скачивание этого файла.");
+      await downloadModFile(fileData.downloadUrl, fileData.fileName);
+    } else throw new Error("Неизвестный источник модов.");
+    return { ok: true, message: "Мод установлен в папку mods." };
+  } catch (error) { return { ok: false, message: error.message || "Не удалось установить мод." }; }
+});
+ipcMain.handle("mods:list", async () => {
+  try {
+    fs.mkdirSync(MODS_DIR(), { recursive: true });
+    return { ok: true, files: fs.readdirSync(MODS_DIR()).filter(name => name.toLowerCase().endsWith(".jar")) };
+  } catch (error) { return { ok: false, message: error.message, files: [] }; }
+});
+ipcMain.handle("mods:open-folder", async () => {
+  fs.mkdirSync(MODS_DIR(), { recursive: true });
+  const result = await shell.openPath(MODS_DIR());
+  return result ? { ok: false, message: result } : { ok: true };
+});
+ipcMain.handle("mods:save-curseforge-key", async (_event, key) => {
+  try {
+    const value = String(key || "").trim();
+    if (value.length < 20 || value.length > 200) throw new Error("Проверь API-ключ CurseForge.");
+    saveCurseForgeKey(value);
+    return { ok: true };
+  } catch (error) { return { ok: false, message: error.message }; }
+});
+
+async function ensureOrchestraClientMod() {
+  fs.mkdirSync(MODS_DIR(), { recursive: true });
+  const existing = fs.readdirSync(MODS_DIR()).some(name => /^ORCHESTRA-Fabric-1\.21\.11.*\.jar$/i.test(name));
+  if (existing) return;
+  const response = await fetch("https://api.github.com/repos/4exlik1/ORCHESTRA/releases/latest", {
+    headers: { "Accept": "application/vnd.github+json", "User-Agent": "ORCHESTRA-Launcher" },
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!response.ok) throw new Error("ORCHESTRA Fabric-мод ещё не опубликован. Дождись релиза клиента с Fabric JAR.");
+  const release = await response.json();
+  const asset = (release.assets || []).find(item => /^ORCHESTRA-Fabric-1\.21\.11.*\.jar$/i.test(item.name));
+  if (!asset) throw new Error("В последнем релизе пока нет ORCHESTRA Fabric-мода. Дождись публикации релиза 0.2.0.");
+  await downloadModFile(asset.browser_download_url, asset.name);
+}
+async function ensureFabricApiMod() {
+  const hasApi = fs.existsSync(MODS_DIR()) && fs.readdirSync(MODS_DIR()).some(name => /^fabric-api-.*1\.21\.11.*\.jar$/i.test(name));
+  if (hasApi) return;
+  const versions = await fetchModrinthJson("https://api.modrinth.com/v2/project/P7dR8mSH/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22" + TARGET_MINECRAFT_VERSION + "%22%5D");
+  if (!versions[0]) throw new Error("Совместимая Fabric API для Minecraft 1.21.11 не найдена.");
+  await installModrinthVersion(versions[0].id);
+}
 ipcMain.handle("minecraft:launch", async (_event, version) => {
   if (gameStarting || gameRunning) return { ok: false, message: gameRunning ? "Minecraft уже запущена." : "Minecraft уже запускается." };
   if (!account) return { ok: false, message: "Сначала войди через Microsoft." };
+  if (version !== TARGET_MINECRAFT_VERSION) return { ok: false, message: "ORCHESTRA Client пока поддерживает только Minecraft " + TARGET_MINECRAFT_VERSION + "." };
   if (typeof version !== "string" || !/^[0-9A-Za-z._-]{1,40}$/.test(version)) {
     return { ok: false, message: "Выбери корректную версию Minecraft." };
   }
@@ -114,10 +256,18 @@ ipcMain.handle("minecraft:launch", async (_event, version) => {
     const EMLLib = await import("eml-lib");
     const Launcher = EMLLib.Launcher || EMLLib.default?.Launcher;
     if (!Launcher) throw new Error("Не удалось загрузить игровой движок.");
+    sendGameStatus("preparing", "Устанавливаем Fabric и компоненты ORCHESTRA…", 0);
+    await ensureOrchestraClientMod();
+    await ensureFabricApiMod();
+    const loaderResponse = await fetch("https://meta.fabricmc.net/v2/versions/loader/" + TARGET_MINECRAFT_VERSION, { signal: AbortSignal.timeout(15000) });
+    if (!loaderResponse.ok) throw new Error("Не удалось получить совместимую версию Fabric Loader.");
+    const loaderList = await loaderResponse.json();
+    const fabricLoaderVersion = loaderList.find(item => item.loader && item.loader.stable)?.loader?.version || loaderList[0]?.loader?.version;
+    if (!fabricLoaderVersion) throw new Error("Fabric Loader для Minecraft 1.21.11 пока недоступен.");
     gameLauncher = new Launcher({
       root: "orchestra",
       account,
-      minecraft: { version, loader: { loader: "vanilla" } },
+      minecraft: { version, loader: { loader: "fabric", version: fabricLoaderVersion } },
       java: { install: "auto" },
       storage: "shared",
       cleaning: { enabled: false },
@@ -215,6 +365,7 @@ function setupUpdater() {
 
 app.whenReady().then(() => {
   account = loadSavedAccount();
+  curseForgeApiKey = loadCurseForgeKey();
   createWindow();
   setupUpdater();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
