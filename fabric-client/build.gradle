@@ -11,6 +11,12 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    annotationProcessor "net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7"
+}
+loom {
+    mixin {
+        defaultRefmapName = "orchestra-refmap.json"
+    }
 }
 processResources {
     inputs.property "version", project.version
@@ -19,18 +25,21 @@ processResources {
 tasks.withType(JavaCompile).configureEach { options.release = 21 }
 java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
 
-
 tasks.register("verifyClientJar") {
     dependsOn tasks.named("remapJar")
     doLast {
         def remappedJar = tasks.named("remapJar").get().archiveFile.get().asFile
-        def mixinClass = zipTree(remappedJar).matching {
-            include "app/orchestra/client/mixin/TitleScreenMixin.class"
-        }.files
-        if (mixinClass.isEmpty()) {
-            throw new GradleException("ORCHESTRA JAR is missing app/orchestra/client/mixin/TitleScreenMixin.class")
+        def zip = new java.util.zip.ZipFile(remappedJar)
+        try {
+            ["app/orchestra/client/mixin/TitleScreenMixin.class", "orchestra-refmap.json"].each { entryName ->
+                if (zip.getEntry(entryName) == null) {
+                    throw new GradleException("ORCHESTRA runtime JAR is missing " + entryName)
+                }
+            }
+        } finally {
+            zip.close()
         }
-        println("Verified ORCHESTRA runtime JAR contains TitleScreenMixin.class")
+        println("Verified ORCHESTRA runtime JAR contains TitleScreenMixin.class and orchestra-refmap.json")
     }
 }
 tasks.named("build") {
