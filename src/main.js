@@ -83,7 +83,7 @@ ipcMain.handle("minecraft:list-versions", async (_event, forceRefresh = false) =
     const data = await response.json();
     if (!Array.isArray(data.versions)) throw new Error("Сервер вернул неизвестный формат списка версий.");
     const versions = data.versions.filter(item => ["release", "snapshot"].includes(item.type))
-      .slice(0, 100).map(item => ({ id: item.id, type: item.type, releaseTime: item.releaseTime }));
+      .map(item => ({ id: item.id, type: item.type, releaseTime: item.releaseTime }));
     manifestCache = { latest: data.latest || {}, versions, total: data.versions.length };
     manifestFetchedAt = Date.now();
     return { ok: true, ...manifestCache, cached: false };
@@ -149,7 +149,7 @@ function safeModFilename(name) {
   if (!clean.toLowerCase().endsWith(".jar")) throw new Error("Сервер вернул файл, который не является JAR-модом.");
   return clean;
 }
-async function downloadModFile(url, filename, expectedHash, hashAlgorithm = "sha512") {
+async function downloadModFile(url, filename, expectedHash, hashAlgorithm = "sha512", targetDirectory = MODS_DIR()) {
   const parsed = new URL(url);
   if (parsed.protocol !== "https:" || !["cdn.modrinth.com", "mediafilez.forgecdn.net", "edge.forgecdn.net", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"].includes(parsed.hostname)) throw new Error("Источник файла не прошёл проверку безопасности.");
   const response = await fetch(parsed, { signal: AbortSignal.timeout(60000) });
@@ -160,8 +160,8 @@ async function downloadModFile(url, filename, expectedHash, hashAlgorithm = "sha
     const actual = require("node:crypto").createHash(hashAlgorithm).update(buffer).digest("hex");
     if (actual.toLowerCase() !== expectedHash.toLowerCase()) throw new Error("Контрольная сумма мода не совпала. Файл не установлен.");
   }
-  fs.mkdirSync(MODS_DIR(), { recursive: true });
-  const target = path.join(MODS_DIR(), safeModFilename(filename));
+  fs.mkdirSync(targetDirectory, { recursive: true });
+  const target = path.join(targetDirectory, safeModFilename(filename));
   const temporary = target + ".download";
   try {
     fs.writeFileSync(temporary, buffer);
@@ -307,32 +307,69 @@ async function ensureFabricApiMod() {
   if (!versions[0]) throw new Error("Совместимая Fabric API для Minecraft 1.21.11 не найдена.");
   await installModrinthVersion(versions[0].id);
 }
-ipcMain.handle("minecraft:launch", async (_event, version) => {
+function profileRootName(version, loader) {
+  return `orchestra-${version}-${loader}`.replace(/[^0-9A-Za-z._-]/g, "_");
+}
+function profileModsDir(version, loader) {
+  return path.join(app.getPath("appData"), "." + profileRootName(version, loader), "mods");
+}
+async function resolveLoader(version, loader) {
+  if (loader === "vanilla") return null;
+  if (loader === "fabric") {
+    const response = await fetch("https://meta.fabricmc.net/v2/versions/loader/" + encodeURIComponent(version), { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error("Для Minecraft " + version + " не удалось получить Fabric Loader.");
+    const items = await response.json();
+    const found = items.find(item => item.loader?.stable) || items[0];
+    if (!found?.loader?.version) throw new Error("Fabric пока не поддерживает Minecraft " + version + ".");
+    return { loader: "fabric", version: found.loader.version };
+  }
+  if (loader === "forge") {
+    const response = await fetch("https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json", { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error("Не удалось получить каталог Forge.");
+    const data = await response.json();
+    const forgeVersion = data.promos?.[version + "-recommended"] || data.promos?.[version + "-latest"];
+    if (!forgeVersion) throw new Error("Для Minecraft " + version + " совместимая сборка Forge не найдена.");
+    return { loader: "forge", version: forgeVersion };
+  }
+  throw new Error("Этот загрузчик пока не поддерживается.");
+}
+async function ensureProfileFabricApi(version, modsDir) {
+  fs.mkdirSync(modsDir, { recursive: true });
+  const existing = fs.readdirSync(modsDir).some(name => /^fabric-api-.*\.jar$/i.test(name));
+  if (existing) return;
+  const url = "https://api.modrinth.com/v2/project/P7dR8mSH/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22" + encodeURIComponent(version) + "%22%5D";
+  const versions = await fetchModrinthJson(url);
+  const compatible = versions.find(item => item.files?.some(file => file.primary)) || versions[0];
+  const file = compatible?.files?.find(item => item.primary) || compatible?.files?.[0];
+  if (!file?.url) throw new Error("Для Minecraft " + version + " совместимая Fabric API не найдена.");
+  await downloadModFile(file.url, file.filename, file.hashes?.sha512, "sha512", modsDir);
+}
+ipcMain.handle("minecraft:launch", async (_event, request) => {
+  const version = typeof request === "string" ? request : request?.version;
+  const loader = typeof request === "object" && request?.loader ? request.loader : "vanilla";
   if (gameStarting || gameRunning) return { ok: false, message: gameRunning ? "Minecraft уже запущена." : "Minecraft уже запускается." };
   if (!account) return { ok: false, message: "Сначала войди через Microsoft." };
-  if (version !== TARGET_MINECRAFT_VERSION) return { ok: false, message: "ORCHESTRA Client пока поддерживает только Minecraft " + TARGET_MINECRAFT_VERSION + "." };
-  if (typeof version !== "string" || !/^[0-9A-Za-z._-]{1,40}$/.test(version)) {
-    return { ok: false, message: "Выбери корректную версию Minecraft." };
-  }
+  if (typeof version !== "string" || !/^[0-9A-Za-z._-]{1,40}$/.test(version)) return { ok: false, message: "Выбери корректную версию Minecraft." };
+  if (!["vanilla", "fabric", "forge"].includes(loader)) return { ok: false, message: "Выбранный загрузчик пока недоступен." };
   gameStarting = true;
   gameRunning = false;
-  sendGameStatus("preparing", `Подготавливаем Minecraft ${version}…`, 0);
+  sendGameStatus("preparing", `Подготавливаем Minecraft ${version} (${loader})…`, 0);
   try {
     const EMLLib = await import("eml-lib");
     const Launcher = EMLLib.Launcher || EMLLib.default?.Launcher;
     if (!Launcher) throw new Error("Не удалось загрузить игровой движок.");
-    sendGameStatus("preparing", "Устанавливаем Fabric и компоненты ORCHESTRA…", 0);
-    await ensureOrchestraClientMod();
-    await ensureFabricApiMod();
-    const loaderResponse = await fetch("https://meta.fabricmc.net/v2/versions/loader/" + TARGET_MINECRAFT_VERSION, { signal: AbortSignal.timeout(15000) });
-    if (!loaderResponse.ok) throw new Error("Не удалось получить совместимую версию Fabric Loader.");
-    const loaderList = await loaderResponse.json();
-    const fabricLoaderVersion = loaderList.find(item => item.loader && item.loader.stable)?.loader?.version || loaderList[0]?.loader?.version;
-    if (!fabricLoaderVersion) throw new Error("Fabric Loader для Minecraft 1.21.11 пока недоступен.");
+    const profileRoot = profileRootName(version, loader);
+    const modsDir = profileModsDir(version, loader);
+    let loaderConfig = await resolveLoader(version, loader);
+    if (loader === "fabric") {
+      sendGameStatus("preparing", "Подготавливаем Fabric API для выбранной версии…", 0);
+      await ensureProfileFabricApi(version, modsDir);
+    }
+    sendGameStatus("preparing", loader === "vanilla" ? "Устанавливаем чистую Minecraft…" : "Устанавливаем " + loader.toUpperCase() + "…", 0);
     gameLauncher = new Launcher({
-      root: "orchestra",
+      root: profileRoot,
       account,
-      minecraft: { version, loader: { loader: "fabric", version: fabricLoaderVersion } },
+      minecraft: { version, ...(loaderConfig ? { loader: loaderConfig } : {}) },
       java: { install: "auto" },
       storage: "shared",
       cleaning: { enabled: false },
@@ -347,7 +384,7 @@ ipcMain.handle("minecraft:launch", async (_event, version) => {
       launch_extract_natives: "Подготавливаем библиотеки…",
       launch_check_java: "Проверяем Java…",
       launch_launch: "Запускаем Minecraft…",
-      launch_crash: "Minecraft завершил работу с ошибкой."
+      launch_crash: "Minecraft завершила работу с ошибкой."
     };
     for (const [event, detail] of Object.entries(steps)) {
       gameLauncher.on(event, data => {
@@ -355,37 +392,26 @@ ipcMain.handle("minecraft:launch", async (_event, version) => {
         if (event === "launch_download") {
           const downloaded = Number(data?.downloaded?.amount);
           const total = Number(data?.total?.amount);
-          if (Number.isFinite(downloaded) && Number.isFinite(total) && total > 0) {
-            progress = Math.max(0, Math.min(100, Math.round(downloaded / total * 100)));
-          }
+          if (Number.isFinite(downloaded) && Number.isFinite(total) && total > 0) progress = Math.max(0, Math.min(100, Math.round(downloaded / total * 100)));
         }
         sendGameStatus(event, detail, progress);
       });
     }
     gameLauncher.on("launch_close", code => {
-      gameStarting = false;
-      gameRunning = false;
-      gameLauncher = null;
+      gameStarting = false; gameRunning = false; gameLauncher = null;
       sendGameStatus("closed", code === 0 ? "Minecraft закрыта." : `Minecraft завершилась с кодом ${code}.`);
     });
-    gameLauncher.on("launch_crash", data => {
-      sendGameStatus("error", data?.crashData || "Minecraft завершилась с ошибкой.");
-    });
-    gameLauncher.on("download_error", data => {
-      sendGameStatus("error", data?.message || "Не удалось скачать файл игры.");
-    });
+    gameLauncher.on("launch_crash", data => sendGameStatus("error", data?.crashData || "Minecraft завершилась с ошибкой."));
+    gameLauncher.on("download_error", data => sendGameStatus("error", data?.message || "Не удалось скачать файл игры."));
     const activeLauncher = gameLauncher;
     await activeLauncher.launch();
     if (gameLauncher === activeLauncher) {
-      gameStarting = false;
-      gameRunning = true;
+      gameStarting = false; gameRunning = true;
       sendGameStatus("launched", "Minecraft запущена.");
     }
     return { ok: true };
   } catch (error) {
-    gameStarting = false;
-    gameRunning = false;
-    gameLauncher = null;
+    gameStarting = false; gameRunning = false; gameLauncher = null;
     const message = error.message || "Не удалось установить или запустить Minecraft.";
     sendGameStatus("error", message);
     return { ok: false, message };
