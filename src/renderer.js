@@ -84,7 +84,10 @@ async function loadVersions(forceRefresh = false) {
 
 versionSearch.addEventListener("input", renderVersions);
 versionFilter.addEventListener("change", renderVersions);
-document.getElementById("refresh-versions").addEventListener("click", () => {\n  versionSearch.value = "";\n  loadVersions(true);\n});
+document.getElementById("refresh-versions").addEventListener("click", () => {
+  versionSearch.value = "";
+  loadVersions(true);
+});
 
 if (window.orchestra) document.title = window.orchestra.appName;
 loadVersions();
