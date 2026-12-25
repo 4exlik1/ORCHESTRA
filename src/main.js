@@ -82,7 +82,7 @@ ipcMain.handle("minecraft:list-versions", async (_event, forceRefresh = false) =
     if (!response.ok) throw new Error(`Официальный сервер вернул HTTP ${response.status}`);
     const data = await response.json();
     if (!Array.isArray(data.versions)) throw new Error("Сервер вернул неизвестный формат списка версий.");
-    const versions = data.versions.filter(item => ["release", "snapshot"].includes(item.type))
+    const versions = data.versions.filter(item => ["release", "snapshot", "old_alpha", "old_beta"].includes(item.type))
       .map(item => ({ id: item.id, type: item.type, releaseTime: item.releaseTime }));
     manifestCache = { latest: data.latest || {}, versions, total: data.versions.length };
     manifestFetchedAt = Date.now();
