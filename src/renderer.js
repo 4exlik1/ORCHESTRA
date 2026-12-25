@@ -28,4 +28,39 @@ versionSelect.addEventListener("change", () => {
   localStorage.setItem("orchestra.minecraftVersion", versionSelect.value);
 });
 
+const legacyPathLabel = document.getElementById("legacy-path-label");
+const updateStatus = document.getElementById("update-status");
+
+async function refreshLegacyPath() {
+  if (!window.orchestra?.legacy) return;
+  const savedPath = await window.orchestra.legacy.getPath();
+  legacyPathLabel.textContent = savedPath || "Путь к лаунчеру не выбран.";
+}
+
+document.getElementById("choose-legacy").addEventListener("click", async () => {
+  const result = await window.orchestra.legacy.choosePath();
+  if (!result.canceled) {
+    legacyPathLabel.textContent = result.path;
+  }
+});
+
+document.getElementById("launch-legacy").addEventListener("click", async () => {
+  const result = await window.orchestra.legacy.launch(versionSelect.value);
+  if (!result.ok) {
+    updateStatus.textContent = result.message;
+    showPage("settings");
+  }
+});
+
+document.getElementById("check-updates").addEventListener("click", async () => {
+  updateStatus.textContent = "Проверяем обновления…";
+  const result = await window.orchestra.updater.check();
+  if (!result.ok) updateStatus.textContent = result.message;
+});
+
+window.orchestra?.updater?.onStatus(({ status, detail }) => {
+  updateStatus.textContent = detail || status;
+});
+
+refreshLegacyPath();
 if (window.orchestra) document.title = window.orchestra.appName;
