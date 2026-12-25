@@ -311,7 +311,13 @@ function profileRootName(version, loader) {
   return `orchestra-${version}-${loader}`.replace(/[^0-9A-Za-z._-]/g, "_");
 }
 function profileModsDir(version, loader) {
-  return path.join(app.getPath("appData"), "." + profileRootName(version, loader), "mods");
+  // EML-Lib sanitizes root names before creating the instance folder:
+  // every non-alphanumeric character becomes "_" and the result is lowercase.
+  // Match that exact rule or the client JAR ends up in a different, unused folder.
+  const emlRootName = profileRootName(version, loader)
+    .replace(/[^a-z0-9]/gi, "_")
+    .toLowerCase();
+  return path.join(app.getPath("appData"), "." + emlRootName, "mods");
 }
 async function resolveLoader(version, loader) {
   if (loader === "vanilla") return null;
