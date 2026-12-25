@@ -4,6 +4,6 @@ contextBridge.exposeInMainWorld("orchestra", Object.freeze({
   appName: "ORCHESTRA",
   version: "0.1.0",
   minecraft: Object.freeze({
-    listVersions: () => ipcRenderer.invoke("minecraft:list-versions")
+    listVersions: forceRefresh => ipcRenderer.invoke("minecraft:list-versions", Boolean(forceRefresh))
   })
 }));
