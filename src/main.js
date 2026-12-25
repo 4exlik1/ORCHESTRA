@@ -27,7 +27,7 @@ function sendGameStatus(status, detail = "", progress = null) { send("minecraft:
 
 function accountStatus() {
   const username = account?.name || account?.username || account?.profile?.name || "Игрок";
-  const rawId = account?.uuid || account?.profile?.id || account?.profile?.uuid || account?.id || "";
+  const rawId = account?.uuid || account?.profile?.id || account?.profile?.uuid || "";
   const uuid = String(rawId).replace(/-/g, "");
   const avatarUrl = /^[0-9a-f]{32}$/i.test(uuid)
     ? `https://mc-heads.net/avatar/${uuid}/64`
@@ -124,7 +124,7 @@ ipcMain.handle("account:logout", async () => {
 });
 
 async function fetchModrinthJson(url) {
-  const response = await fetch(url, { headers: { "User-Agent": "ORCHESTRA/0.2.0 (https://github.com/4exlik1/ORCHESTRA)" }, signal: AbortSignal.timeout(20000) });
+  const response = await fetch(url, { headers: { "User-Agent": "ORCHESTRA/0.2.1 (https://github.com/4exlik1/ORCHESTRA)" }, signal: AbortSignal.timeout(20000) });
   if (!response.ok) throw new Error("Modrinth вернул HTTP " + response.status);
   return response.json();
 }
