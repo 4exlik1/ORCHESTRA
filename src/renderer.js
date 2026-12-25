@@ -7,8 +7,21 @@ const versionFilter = document.getElementById("version-filter");
 const versionStatus = document.getElementById("version-status");
 const selectedVersionLabel = document.getElementById("version-value");
 const latestLabel = document.getElementById("latest-release");
+const playButton = document.getElementById("play-game");
+const installState = document.getElementById("install-state");
+const accountState = document.getElementById("account-state");
+const accountDescription = document.getElementById("account-description");
+const accountLogin = document.getElementById("account-login");
+const accountLogout = document.getElementById("account-logout");
+const progressPanel = document.getElementById("launch-progress");
+const progressTitle = document.getElementById("launch-status");
+const progressDetail = document.getElementById("launch-detail");
+const progressPercent = document.getElementById("launch-percent");
+const progressBar = document.getElementById("launch-progress-bar");
 let allVersions = [];
 let selectedVersion = localStorage.getItem("orchestra.minecraftVersion") || "";
+let connected = false;
+let launching = false;
 
 function showPage(name) {
   pages.forEach(page => page.classList.toggle("active", page.id === `page-${name}`));
@@ -19,6 +32,28 @@ function showPage(name) {
 navButtons.forEach(button => button.addEventListener("click", () => showPage(button.dataset.page)));
 document.getElementById("open-instances").addEventListener("click", () => showPage("instances"));
 
+function syncPlayButton() {
+  playButton.disabled = !connected || !selectedVersion || launching;
+  playButton.innerHTML = launching ? "ЗАПУСК… <span>◌</span>" : "ИГРАТЬ <span>▶</span>";
+}
+function setAccountState(state) {
+  connected = Boolean(state.connected);
+  accountState.textContent = connected ? "ПОДКЛЮЧЁН" : "НЕ ПОДКЛЮЧЁН";
+  accountState.classList.toggle("connected", connected);
+  accountDescription.textContent = connected
+    ? `Аккаунт ${state.username || "Minecraft"} подключён. Данные входа хранятся в защищённом хранилище Windows.`
+    : "Войди через официальное окно Microsoft. ORCHESTRA не получает и не хранит твой пароль.";
+  accountLogin.textContent = connected ? "АККАУНТ ПОДКЛЮЧЁН" : "ВОЙТИ ЧЕРЕЗ MICROSOFT";
+  accountLogin.disabled = connected;
+  accountLogout.hidden = !connected;
+  const avatar = document.querySelector(".profile-avatar");
+  const profileName = document.querySelector(".profile-copy strong");
+  const profileHint = document.querySelector(".profile-copy span");
+  if (avatar) avatar.textContent = connected ? (state.username || "M").slice(0,1).toUpperCase() : "G";
+  if (profileName) profileName.textContent = connected ? (state.username || "Игрок") : "Гость";
+  if (profileHint) profileHint.textContent = connected ? "Microsoft account" : "Войди, чтобы играть";
+  syncPlayButton();
+}
 function renderVersions() {
   const query = versionSearch.value.trim().toLowerCase();
   const type = versionFilter.value;
@@ -27,7 +62,6 @@ function renderVersions() {
     (type === "all" || version.type === type)
   );
   versionList.replaceChildren();
-
   if (!filtered.length) {
     const empty = document.createElement("div");
     empty.className = "catalog-empty";
@@ -35,7 +69,6 @@ function renderVersions() {
     versionList.append(empty);
     return;
   }
-
   for (const version of filtered) {
     const item = document.createElement("article");
     item.className = "version-item";
@@ -46,7 +79,6 @@ function renderVersions() {
     const meta = document.createElement("span");
     meta.textContent = version.type === "release" ? "Официальный релиз" : "Снапшот";
     info.append(name, meta);
-
     const action = document.createElement("button");
     action.className = selectedVersion === version.id ? "outline-button selected" : "outline-button";
     action.textContent = selectedVersion === version.id ? "ВЫБРАНА" : "ВЫБРАТЬ";
@@ -54,14 +86,16 @@ function renderVersions() {
       selectedVersion = version.id;
       localStorage.setItem("orchestra.minecraftVersion", selectedVersion);
       selectedVersionLabel.textContent = selectedVersion;
+      installState.textContent = "Будет установлена при запуске";
+      syncPlayButton();
       renderVersions();
+      showPage("home");
     });
     item.append(info, action);
     versionList.append(item);
   }
   versionStatus.textContent = `Показано ${filtered.length} из ${allVersions.length} версий`;
 }
-
 async function loadVersions(forceRefresh = false) {
   versionStatus.textContent = "Подключаемся к официальному каталогу Mojang…";
   versionList.innerHTML = '<div class="catalog-loading">Загружаем список версий…</div>';
@@ -76,12 +110,13 @@ async function loadVersions(forceRefresh = false) {
   if (selectedVersion) {
     selectedVersionLabel.textContent = selectedVersion;
     localStorage.setItem("orchestra.minecraftVersion", selectedVersion);
+    installState.textContent = "Будет установлена при запуске";
   }
   latestLabel.textContent = result.latest?.release || "—";
   versionStatus.textContent = result.cached ? "Каталог загружен из кэша." : "Каталог получен с официального сервера Mojang.";
+  syncPlayButton();
   renderVersions();
 }
-
 versionSearch.addEventListener("input", renderVersions);
 versionFilter.addEventListener("change", renderVersions);
 document.getElementById("refresh-versions").addEventListener("click", () => {
@@ -89,9 +124,71 @@ document.getElementById("refresh-versions").addEventListener("click", () => {
   loadVersions(true);
 });
 
+accountLogin.addEventListener("click", async () => {
+  accountLogin.disabled = true;
+  accountDescription.textContent = "Открой окно Microsoft и заверши вход там.";
+  const result = await window.orchestra.account.login();
+  if (!result.ok) accountDescription.textContent = result.message;
+  const state = await window.orchestra.account.status();
+  setAccountState(state);
+});
+accountLogout.addEventListener("click", async () => {
+  await window.orchestra.account.logout();
+  setAccountState({ connected: false });
+});
+window.orchestra.account.onStatus(setAccountState);
+
+playButton.addEventListener("click", async () => {
+  if (!selectedVersion || !connected || launching) return;
+  launching = true;
+  progressPanel.hidden = false;
+  progressTitle.textContent = "Подготовка Minecraft…";
+  progressDetail.textContent = "Проверяем файлы игры и Java.";
+  progressPercent.textContent = "0%";
+  progressBar.style.width = "0%";
+  syncPlayButton();
+  const result = await window.orchestra.minecraft.launch(selectedVersion);
+  if (!result.ok) {
+    launching = false;
+    progressTitle.textContent = "Не удалось запустить игру";
+    progressDetail.textContent = result.message;
+    syncPlayButton();
+  }
+});
+window.orchestra.minecraft.onStatus(({ status, detail, progress }) => {
+  if (detail) progressDetail.textContent = detail;
+  if (status === "preparing" || status === "launch_download" || status === "launch_compute_download" ||
+      status === "launch_check_java" || status === "launch_install_loader" || status === "launch_copy_assets" ||
+      status === "launch_extract_natives" || status === "launch_launch") {
+    progressPanel.hidden = false;
+    progressTitle.textContent = status === "launch_launch" ? "Запускаем игру" : "Установка и запуск";
+    installState.textContent = status === "launched" ? "Установлена" : "Подготовка…";
+  }
+  if (Number.isFinite(progress)) {
+    progressPercent.textContent = `${progress}%`;
+    progressBar.style.width = `${progress}%`;
+  }
+  if (status === "launched") {
+    installState.textContent = "Установлена";
+    progressTitle.textContent = "Minecraft запущена";
+    progressPercent.textContent = "100%";
+    progressBar.style.width = "100%";
+  }
+  if (status === "closed") {
+    launching = false;
+    progressTitle.textContent = "Игра закрыта";
+    installState.textContent = "Установлена";
+    syncPlayButton();
+  }
+  if (status === "error") {
+    launching = false;
+    progressTitle.textContent = "Возникла ошибка";
+    syncPlayButton();
+  }
+});
+
 const updateStatus = document.getElementById("update-status");
 const updateButton = document.getElementById("check-updates");
-
 if (updateButton && window.orchestra?.updater) {
   updateButton.addEventListener("click", async () => {
     updateButton.disabled = true;
@@ -100,11 +197,11 @@ if (updateButton && window.orchestra?.updater) {
     if (!result.ok) updateStatus.textContent = result.message;
     updateButton.disabled = false;
   });
-
-  window.orchestra.updater.onStatus(({ status, detail }) => {
-    updateStatus.textContent = detail || status;
-  });
+  window.orchestra.updater.onStatus(({ status, detail }) => { updateStatus.textContent = detail || status; });
 }
-
-if (window.orchestra) document.title = window.orchestra.appName;
-loadVersions();
+(async () => {
+  if (window.orchestra) document.title = window.orchestra.appName;
+  const accountStatus = await window.orchestra.account.status();
+  setAccountState(accountStatus);
+  await loadVersions();
+})();
