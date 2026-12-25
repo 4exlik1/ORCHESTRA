@@ -54,6 +54,9 @@ public final class OrchestraClient implements ClientModInitializer {
         }
     }
     private static void panel(GuiGraphics g,int x,int y,int w,int h,int accent) {
-        g.fill(x,y,x+w,y+h,0xD9141020); g.fill(x,y,x+2,y+h,accent); g.renderOutline(x,y,w,h,0x805E477A);
+        OrchestraRender.shadow(g,x,y,w,h,3,0x66000000);
+        OrchestraRender.roundedRect(g,x,y,w,h,4,0xD9141020);
+        OrchestraRender.rect(g,x,y,2,h,accent);
+        OrchestraRender.outline(g,x,y,w,h,0x805E477A);
     }
 }
