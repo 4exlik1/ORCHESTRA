@@ -1,16 +1,28 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
+function subscribe(channel, callback) {
+  if (typeof callback !== "function") return () => {};
+  const listener = (_event, payload) => callback(payload);
+  ipcRenderer.on(channel, listener);
+  return () => ipcRenderer.removeListener(channel, listener);
+}
+
 contextBridge.exposeInMainWorld("orchestra", Object.freeze({
   appName: "ORCHESTRA",
   version: "0.1.0",
   minecraft: Object.freeze({
-    listVersions: forceRefresh => ipcRenderer.invoke("minecraft:list-versions", Boolean(forceRefresh))
+    listVersions: forceRefresh => ipcRenderer.invoke("minecraft:list-versions", Boolean(forceRefresh)),
+    launch: version => ipcRenderer.invoke("minecraft:launch", version),
+    onStatus: callback => subscribe("minecraft:status", callback)
+  }),
+  account: Object.freeze({
+    status: () => ipcRenderer.invoke("account:status"),
+    login: () => ipcRenderer.invoke("account:login"),
+    logout: () => ipcRenderer.invoke("account:logout"),
+    onStatus: callback => subscribe("account:status", callback)
   }),
   updater: Object.freeze({
     check: () => ipcRenderer.invoke("updater:check"),
-    onStatus: callback => {
-      if (typeof callback !== "function") return;
-      ipcRenderer.on("updater:status", (_event, payload) => callback(payload));
-    }
+    onStatus: callback => subscribe("updater:status", callback)
   })
 }));
