@@ -12,7 +12,7 @@ contextBridge.exposeInMainWorld("orchestra", Object.freeze({
   version: "0.2.2",
   minecraft: Object.freeze({
     listVersions: forceRefresh => ipcRenderer.invoke("minecraft:list-versions", Boolean(forceRefresh)),
-    launch: version => ipcRenderer.invoke("minecraft:launch", version),
+    launch: (version, loader = "vanilla") => ipcRenderer.invoke("minecraft:launch", { version, loader }),
     onStatus: callback => subscribe("minecraft:status", callback)
   }),
   account: Object.freeze({
