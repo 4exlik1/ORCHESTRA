@@ -333,6 +333,21 @@ async function resolveLoader(version, loader) {
   }
   throw new Error("Этот загрузчик пока не поддерживается.");
 }
+function ensureProfileOrchestraClientMod(version, loader, modsDir) {
+  // The current in-game client is built specifically for Minecraft 1.21.1.
+  // Never inject it into Vanilla or into a different Minecraft version.
+  if (loader !== "fabric" || version !== "1.21.1") return;
+  const filename = "ORCHESTRA-Fabric-1.21.1-0.2.3.jar";
+  const bundledJar = path.join(__dirname, "assets", filename);
+  if (!fs.existsSync(bundledJar)) {
+    throw new Error("В этой сборке лаунчера нет внутриигрового GUI для Minecraft 1.21.1. Обнови ORCHESTRA до сборки с Fabric Client.");
+  }
+  fs.mkdirSync(modsDir, { recursive: true });
+  const target = path.join(modsDir, filename);
+  if (!fs.existsSync(target) || fs.statSync(target).size !== fs.statSync(bundledJar).size) {
+    fs.copyFileSync(bundledJar, target);
+  }
+}
 async function ensureProfileFabricApi(version, modsDir) {
   fs.mkdirSync(modsDir, { recursive: true });
   const existing = fs.readdirSync(modsDir).some(name => /^fabric-api-.*\.jar$/i.test(name));
@@ -364,6 +379,7 @@ ipcMain.handle("minecraft:launch", async (_event, request) => {
     if (loader === "fabric") {
       sendGameStatus("preparing", "Подготавливаем Fabric API для выбранной версии…", 0);
       await ensureProfileFabricApi(version, modsDir);
+      ensureProfileOrchestraClientMod(version, loader, modsDir);
     }
     sendGameStatus("preparing", loader === "vanilla" ? "Устанавливаем чистую Minecraft…" : "Устанавливаем " + loader.toUpperCase() + "…", 0);
     gameLauncher = new Launcher({
