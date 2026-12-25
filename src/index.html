@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090711">
   <title>ORCHESTRA</title>
-  <link rel="stylesheet" href="catalog.css">
-  <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="app-shell">
@@ -25,7 +24,7 @@
       <section class="profile-popover" id="profile-popover" aria-label="Меню профиля" hidden>
         <div class="profile-popover-banner"></div>
         <div class="profile-popover-head"><div class="profile-avatar profile-avatar-large" id="profile-avatar-large">G</div><div class="profile-popover-identity"><strong id="profile-menu-name">Гость</strong><span id="profile-menu-status">Не авторизован</span></div></div>
-        <div class="profile-popover-meta"><span>ORCHESTRA</span><strong id="profile-menu-client-version">v0.2.2</strong><span>MINECRAFT</span><strong id="profile-menu-game-version">1.21.11</strong></div>
+        <div class="profile-popover-meta"><span>ORCHESTRA</span><strong id="profile-menu-client-version">v0.2.3</strong><span>MINECRAFT</span><strong id="profile-menu-game-version">1.21.1</strong></div>
         <div class="profile-popover-actions">
           <button type="button" id="profile-account-action">Войти через Microsoft</button>
           <button type="button" id="profile-switch-account" hidden>Сменить аккаунт</button>
@@ -86,7 +85,7 @@
 
     <section class="page" id="page-hud">
       <div class="page-heading"><div class="eyebrow muted">ON-SCREEN INTERFACE</div><h1>HUD editor</h1><p>Собери расположение экранных элементов. Предпросмотр демонстрационный.</p></div>
-      <div class="hud-layout"><div class="hud-preview"><div class="hud-corner">ORCHESTRA <span>1.0</span></div><div class="hud-cross">+</div><div class="hud-keystrokes" id="hud-keystrokes">W<br><span>A&nbsp; S&nbsp; D</span></div><div class="hud-coords" id="hud-coords">XYZ 120.5 / 64 / -32.2</div><div class="hud-fps" id="hud-fps">FPS 240</div><div class="hud-watermark">PREVIEW ONLY</div></div>
+      <div class="hud-layout"><div class="hud-preview"><div class="hud-corner">ORCHESTRA <span>0.2.3</span></div><div class="hud-cross">+</div><div class="hud-keystrokes" id="hud-keystrokes">W<br><span>A&nbsp; S&nbsp; D</span></div><div class="hud-coords" id="hud-coords">XYZ 120.5 / 64 / -32.2</div><div class="hud-fps" id="hud-fps">FPS 240</div><div class="hud-watermark">PREVIEW ONLY</div></div>
       <div class="hud-controls"><div class="settings-list">
         <div class="setting-row"><div><strong>Keystrokes</strong><p>Клавиши движения</p></div><label class="switch"><input type="checkbox" data-setting="hud.keystrokes" checked><span></span></label></div>
         <div class="setting-row"><div><strong>Координаты</strong><p>XYZ в углу экрана</p></div><label class="switch"><input type="checkbox" data-setting="hud.coordinates" checked><span></span></label></div>
@@ -118,7 +117,7 @@
         <div class="setting-row"><div><strong>Компактный интерфейс</strong><p>Уменьшенные отступы панелей.</p></div><label class="switch"><input type="checkbox" data-setting="settings.compact"><span></span></label></div>
         <div class="setting-row"><div><strong>Звуки интерфейса</strong><p>Мягкие короткие звуки при наведении и нажатии.</p></div><label class="switch"><input type="checkbox" data-setting="settings.sounds" checked><span></span></label></div>
         <div class="setting-row"><div><strong>Автообновление</strong><p id="update-status">Проверка обновлений доступна в установленной версии.</p></div><button class="outline-button" id="check-updates">ПРОВЕРИТЬ</button></div>
-        <div class="setting-row"><div><strong>Версия приложения</strong><p>Текущая версия ORCHESTRA.</p></div><span class="setting-value" id="app-version-label">v0.2.1 · FABRIC CLIENT</span></div>
+        <div class="setting-row"><div><strong>Версия приложения</strong><p>Текущая версия ORCHESTRA.</p></div><span class="setting-value" id="app-version-label">v0.2.3 · FABRIC CLIENT</span></div>
         <div class="setting-row"><div><strong>Архив прошлых версий клиента</strong><p id="version-archive-status">Старые ORCHESTRA JAR будут переноситься сюда перед заменой.</p></div><button class="outline-button" id="open-version-archive">ОТКРЫТЬ ПАПКУ</button></div>
         <div class="setting-row"><div><strong>Сбросить конфигурацию</strong><p>Вернуть переключатели к стандартным значениям.</p></div><button class="outline-button" id="reset-settings">СБРОСИТЬ</button></div>
       </div>
