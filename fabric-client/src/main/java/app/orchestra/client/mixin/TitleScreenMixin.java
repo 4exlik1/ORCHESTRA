@@ -36,7 +36,7 @@ public abstract class TitleScreenMixin extends Screen {
             .bounds(center - 105, y, 210, 24).build());
         addRenderableWidget(Button.builder(Component.literal("СЕТЕВАЯ ИГРА"), b -> client.setScreen(new JoinMultiplayerScreen(self)))
             .bounds(center - 105, y + 31, 210, 24).build());
-        addRenderableWidget(Button.builder(Component.literal("НАСТРОЙКИ"), b -> client.setScreen(new OptionsScreen(self, client)))
+        addRenderableWidget(Button.builder(Component.literal("НАСТРОЙКИ"), b -> client.setScreen(new OptionsScreen(self, client.options)))
             .bounds(center - 105, y + 62, 210, 24).build());
         addRenderableWidget(Button.builder(Component.literal("ВЫХОД"), b -> client.stop())
             .bounds(center - 105, y + 93, 210, 24).build());
