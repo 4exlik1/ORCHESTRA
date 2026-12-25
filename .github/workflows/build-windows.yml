@@ -3,7 +3,7 @@ name: Build ORCHESTRA for Windows
 on:
   push:
     branches:
-      - main
+      - feature/standalone-launcher-core
   workflow_dispatch:
 
 permissions:
