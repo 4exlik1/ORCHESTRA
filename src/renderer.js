@@ -62,10 +62,10 @@ function renderVersions() {
   versionStatus.textContent = `Показано ${filtered.length} из ${allVersions.length} версий`;
 }
 
-async function loadVersions() {
+async function loadVersions(forceRefresh = false) {
   versionStatus.textContent = "Подключаемся к официальному каталогу Mojang…";
   versionList.innerHTML = '<div class="catalog-loading">Загружаем список версий…</div>';
-  const result = await window.orchestra.minecraft.listVersions();
+  const result = await window.orchestra.minecraft.listVersions(forceRefresh);
   if (!result.ok) {
     versionStatus.textContent = result.message;
     versionList.innerHTML = '<div class="catalog-empty">Не удалось загрузить каталог. Нажми «Обновить».</div>';
@@ -84,7 +84,7 @@ async function loadVersions() {
 
 versionSearch.addEventListener("input", renderVersions);
 versionFilter.addEventListener("change", renderVersions);
-document.getElementById("refresh-versions").addEventListener("click", loadVersions);
+document.getElementById("refresh-versions").addEventListener("click", () => {\n  versionSearch.value = "";\n  loadVersions(true);\n});
 
 if (window.orchestra) document.title = window.orchestra.appName;
 loadVersions();
