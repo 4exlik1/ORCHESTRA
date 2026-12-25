@@ -18,3 +18,21 @@ processResources {
 }
 tasks.withType(JavaCompile).configureEach { options.release = 21 }
 java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
+
+
+tasks.register("verifyClientJar") {
+    dependsOn tasks.named("remapJar")
+    doLast {
+        def remappedJar = tasks.named("remapJar").get().archiveFile.get().asFile
+        def mixinClass = zipTree(remappedJar).matching {
+            include "app/orchestra/client/mixin/TitleScreenMixin.class"
+        }.files
+        if (mixinClass.isEmpty()) {
+            throw new GradleException("ORCHESTRA JAR is missing app/orchestra/client/mixin/TitleScreenMixin.class")
+        }
+        println("Verified ORCHESTRA runtime JAR contains TitleScreenMixin.class")
+    }
+}
+tasks.named("build") {
+    finalizedBy tasks.named("verifyClientJar")
+}
