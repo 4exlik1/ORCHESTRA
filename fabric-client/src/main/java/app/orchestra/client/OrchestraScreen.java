@@ -66,12 +66,11 @@ public final class OrchestraScreen extends Screen {
 
     @Override protected void init() {
         updateLayout();
-        open=0f;
+        open=1f;
     }
 
     @Override public void tick() {
-        ticks++;
-        if(open<1f) open=Math.min(1f,open+0.16f);
+        // No frame-by-frame entrance animation: keep input and rendering immediate.
     }
 
     private int accent() { return OrchestraConfig.accentColor(); }
@@ -79,19 +78,33 @@ public final class OrchestraScreen extends Screen {
     private boolean inside(double mx,double my,int x,int y,int w,int h) {
         return mx>=x && mx<=x+w && my>=y && my<=y+h;
     }
+    private int sx(int x) { return (int)Math.round(uiOffsetX + x * uiScale); }
+    private int sy(int y) { return (int)Math.round(uiOffsetY + y * uiScale); }
+    private int sw(int value) { return Math.max(1, (int)Math.round(value * uiScale)); }
+    private void fill(GuiGraphics g,int x1,int y1,int x2,int y2,int color) {
+        g.fill(sx(x1),sy(y1),sx(x2),sy(y2),color);
+    }
+    private void rr(GuiGraphics g,int x,int y,int w,int h,int radius,int color) {
+        OrchestraRender.roundedRect(g,sx(x),sy(y),sw(w),sw(h),Math.max(1,sw(radius)),color);
+    }
+    private void ol(GuiGraphics g,int x,int y,int w,int h,int color) {
+        OrchestraRender.outline(g,sx(x),sy(y),sw(w),sw(h),color);
+    }
+    private void hg(GuiGraphics g,int x,int y,int w,int h,int left,int right) {
+        // A crisp, inexpensive two-tone accent instead of hundreds of per-pixel fills.
+        int split = Math.max(1, sw(w) / 2);
+        g.fill(sx(x),sy(y),sx(x)+split,sy(y+h),left);
+        g.fill(sx(x)+split,sy(y),sx(x+w),sy(y+h),right);
+    }
+    private void shadow(GuiGraphics g,int x,int y,int w,int h) {
+        // Intentionally omitted: large multi-layer shadows were redrawn every frame.
+    }
     private void panel(GuiGraphics g,int x,int y,int w,int h,int color) {
-        OrchestraRender.shadow(g,x,y,w,h,3,0x66000000);
-        OrchestraRender.roundedRect(g,x,y,w,h,8,color);
-        OrchestraRender.outline(g,x,y,w,h,0x805B496F);
+        rr(g,x,y,w,h,8,color);
+        ol(g,x,y,w,h,0x805B496F);
     }
     private void text(GuiGraphics g,String value,int x,int y,int color) {
-        // Keep Minecraft's bitmap font at native resolution. Scaling the whole
-        // pose makes glyphs land between pixels at common GUI scales and look blurred.
-        g.pose().popPose();
-        OrchestraRender.text(g,font,value,
-            (int)Math.round(uiOffsetX + x * uiScale),
-            (int)Math.round(uiOffsetY + y * uiScale),color);
-        g.pose().pushPose();
+        OrchestraRender.text(g,font,value,sx(x),sy(y),color);
     }
     private boolean enabled(int index) {
         return switch(index) {
@@ -119,13 +132,11 @@ public final class OrchestraScreen extends Screen {
     @Override public void render(GuiGraphics g,int mx,int my,float delta) {
         int a=accent();
         updateLayout();
+        int screenMx=mx, screenMy=my;
         g.fill(0,0,width,height,0x88080710);
-        g.pose().pushPose();
-        g.pose().translate(uiOffsetX, uiOffsetY, 0);
-        g.pose().scale(uiScale, uiScale, 1f);
         mx=(int)uiX(mx);
         my=(int)uiY(my);
-        slideOffset=(int)((1f-open)*22);
+        slideOffset=0;
         int x=left, y=top+slideOffset;
         OrchestraRender.shadow(g,x,y,760,450,6,0x88000000);
         OrchestraRender.roundedRect(g,x,y,760,450,12,BG);
@@ -255,8 +266,7 @@ public final class OrchestraScreen extends Screen {
             text(g,"ACTIVE",cx+468,y+336,a);
             text(g,"Theme selection is saved automatically.",cx,y+405,MUTED);
         }
-        g.pose().popPose();
-        super.render(g,(int)(mx*uiScale+uiOffsetX),(int)(my*uiScale+uiOffsetY),delta);
+        super.render(g,screenMx,screenMy,delta);
     }
 
     @Override public boolean mouseClicked(double mx,double my,int button) {
