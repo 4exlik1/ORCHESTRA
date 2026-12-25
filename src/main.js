@@ -125,7 +125,7 @@ ipcMain.handle("account:logout", async () => {
 
 async function fetchModrinthJson(url) {
   const response = await fetch(url, {
-    headers: { "User-Agent": "ORCHESTRA/0.2.6 (https://github.com/4exlik1/ORCHESTRA)" },
+    headers: { "User-Agent": "ORCHESTRA/0.2.7 (https://github.com/4exlik1/ORCHESTRA)" },
     signal: AbortSignal.timeout(25000)
   });
   if (!response.ok) {
@@ -385,7 +385,7 @@ function ensureProfileOrchestraClientMod(version, loader, modsDir) {
   // The current in-game client is built specifically for Minecraft 1.21.1.
   // Never inject it into Vanilla or into a different Minecraft version.
   if (loader !== "fabric" || version !== "1.21.1") return;
-  const filename = "ORCHESTRA-Fabric-1.21.1-0.2.6.jar";
+  const filename = "ORCHESTRA-Fabric-1.21.1-0.2.7.jar";
   const bundledJar = path.join(__dirname, "assets", filename);
   if (!fs.existsSync(bundledJar)) {
     throw new Error("В этой сборке лаунчера нет внутриигрового GUI для Minecraft 1.21.1. Обнови ORCHESTRA до сборки с Fabric Client.");
