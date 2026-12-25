@@ -385,7 +385,7 @@ function ensureProfileOrchestraClientMod(version, loader, modsDir) {
   // The current in-game client is built specifically for Minecraft 1.21.1.
   // Never inject it into Vanilla or into a different Minecraft version.
   if (loader !== "fabric" || version !== "1.21.1") return;
-  const filename = "ORCHESTRA-Fabric-1.21.1-0.2.4.jar";
+  const filename = "ORCHESTRA-Fabric-1.21.1-0.2.5.jar";
   const bundledJar = path.join(__dirname, "assets", filename);
   if (!fs.existsSync(bundledJar)) {
     throw new Error("В этой сборке лаунчера нет внутриигрового GUI для Minecraft 1.21.1. Обнови ORCHESTRA до сборки с Fabric Client.");
