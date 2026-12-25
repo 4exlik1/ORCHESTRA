@@ -19,7 +19,7 @@ public final class OrchestraScreen extends Screen {
     private double dragOffsetX, dragOffsetY;
 
     private static final int TEXT=0xFFF5F0FC, MUTED=0xFFB7ADC6;
-    private static final int BG=0xF5100D19, CARD=0xF01D1728, CARD_HOVER=0xF52A2039;
+    private static final int BG=0xFF100D19, CARD=0xFF1D1728, CARD_HOVER=0xFF292035;
     private static final String[] MODULES={"Watermark","Coordinates","FPS Counter","Sprint Status"};
     private static final String[] DESCRIPTIONS={
         "ORCHESTRA client branding","Player XYZ position","Live frames per second","Sprint activity indicator"
@@ -61,7 +61,7 @@ public final class OrchestraScreen extends Screen {
         return mx>=x && mx<=x+w && my>=y && my<=y+h;
     }
     private void panel(GuiGraphics g,int x,int y,int w,int h,int color) {
-        OrchestraRender.shadow(g,x,y,w,h,7,0x99000000);
+        OrchestraRender.shadow(g,x,y,w,h,3,0x66000000);
         OrchestraRender.roundedRect(g,x,y,w,h,8,color);
         OrchestraRender.outline(g,x,y,w,h,0x805B496F);
     }
@@ -94,7 +94,7 @@ public final class OrchestraScreen extends Screen {
     @Override public void render(GuiGraphics g,int mx,int my,float delta) {
         int a=accent();
         updateLayout();
-        g.fill(0,0,width,height,0x99080710);
+        g.fill(0,0,width,height,0x88080710);
         g.pose().pushPose();
         g.pose().translate(uiOffsetX, uiOffsetY, 0);
         g.pose().scale(uiScale, uiScale, 1f);
@@ -102,7 +102,7 @@ public final class OrchestraScreen extends Screen {
         my=(int)uiY(my);
         slideOffset=(int)((1f-open)*22);
         int x=left, y=top+slideOffset;
-        OrchestraRender.shadow(g,x,y,760,450,14,0xCC000000);
+        OrchestraRender.shadow(g,x,y,760,450,6,0x88000000);
         OrchestraRender.roundedRect(g,x,y,760,450,12,BG);
         OrchestraRender.outline(g,x,y,760,450,0xFF59436E);
         OrchestraRender.horizontalGradient(g,x,y,760,3,0xFF7950D8,a);
@@ -157,6 +157,7 @@ public final class OrchestraScreen extends Screen {
                 int col=i%2,row=i/2,bx=cx+col*280,by=y+155+row*119;
                 boolean on=enabled(i),hover=inside(mx,my,bx,by,264,104);
                 panel(g,bx,by,264,104,hover?CARD_HOVER:CARD);
+                if(on) OrchestraRender.roundedRect(g,bx+1,by+12,2,80,1,a);
                 OrchestraRender.roundedRect(g,bx+14,by+14,32,32,7,on?0x553F2B59:0xFF292231);
                 // Abstract equalizer mark
                 g.fill(bx+22,by+25,bx+25,by+34,on?a:0xFF81758F);
@@ -241,7 +242,7 @@ public final class OrchestraScreen extends Screen {
             }
         } else if(page==Page.HUD) {
             int px=cx,py=y+112,pw=548,ph=235;
-            double sx=(pw-32)/(double)Math.max(1,width),sy=(ph-62)/(double)Math.max(1,height);
+            double sx=(pw-32)/(double)Math.max(1,logicalWidth()),sy=(ph-62)/(double)Math.max(1,logicalHeight());
             int hx=px+16+(int)(OrchestraConfig.hudX*sx),hy=py+43+(int)(OrchestraConfig.hudY*sy);
             hx=Math.max(px+8,Math.min(px+pw-140,hx));hy=Math.max(py+39,Math.min(py+ph-40,hy));
             if(inside(mx,my,hx,hy,124,27)){draggingHud=true;dragOffsetX=mx-hx;dragOffsetY=my-hy;return true;}
@@ -267,6 +268,7 @@ public final class OrchestraScreen extends Screen {
         return super.keyPressed(key,scan,modifiers);
     }
     @Override public boolean mouseDragged(double mx,double my,int button,double dragX,double dragY) {
+        mx=uiX(mx); my=uiY(my);
         if(draggingHud&&button==0) {
             int px=left+190,py=top+slideOffset+112,pw=548,ph=235;
             double sx=(pw-32)/(double)Math.max(1,width),sy=(ph-62)/(double)Math.max(1,height);
