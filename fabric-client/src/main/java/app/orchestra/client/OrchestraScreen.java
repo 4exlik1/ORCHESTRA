@@ -9,6 +9,8 @@ import org.lwjgl.glfw.GLFW;
 /** ORCHESTRA cyber/violet in-game ClickGUI. */
 public final class OrchestraScreen extends Screen {
     private enum Page { MODULES, HUD, THEME }
+    private enum ModuleFilter { ALL, HUD, INFO }
+    private ModuleFilter moduleFilter = ModuleFilter.ALL;
     private Page page = Page.MODULES;
     private String search = "";
     private int left, top, ticks, slideOffset;
@@ -24,6 +26,23 @@ public final class OrchestraScreen extends Screen {
     private static final String[] DESCRIPTIONS={
         "ORCHESTRA client branding","Player XYZ position","Live frames per second","Sprint activity indicator"
     };
+    private static final String[] CATEGORIES={"HUD","INFO","INFO","HUD"};
+    private boolean matchesFilter(int index) {
+        return moduleFilter==ModuleFilter.ALL || CATEGORIES[index].equals(moduleFilter.name());
+    }
+    private int visibleIndexAt(int position) {
+        int found=0;
+        for(int i=0;i<MODULES.length;i++) if(matchesFilter(i)) {
+            if(found==position) return i;
+            found++;
+        }
+        return -1;
+    }
+    private int visibleCount() {
+        int count=0;
+        for(int i=0;i<MODULES.length;i++) if(matchesFilter(i)) count++;
+        return count;
+    }
     private static final String[] THEME_NAMES={"VIOLET","LAVENDER","MAGENTA"};
     private static final int[] THEME_COLORS={0xFF9B68FF,0xFFB36BFF,0xFFE06BFF};
 
@@ -152,9 +171,19 @@ public final class OrchestraScreen extends Screen {
                 search.isEmpty()?MUTED:TEXT);
             text(g,"ACTIVE  "+enabledCount()+" / 4",cx+442,y+119,a);
 
+            String[] filters={"ALL","HUD","INFO"};
+            for(int fi=0;fi<filters.length;fi++) {
+                int fx=cx+fi*83;
+                boolean selected=moduleFilter.name().equals(filters[fi]);
+                OrchestraRender.roundedRect(g,fx,y+146,75,24,6,selected?0xFF3A2A50:0xFF211A2C);
+                if(selected) OrchestraRender.roundedRect(g,fx,y+146,3,24,1,a);
+                text(g,filters[fi],fx+12,y+154,selected?TEXT:MUTED);
+            }
+            int visible=0;
             for(int i=0;i<MODULES.length;i++) {
-                if(!search.isEmpty()&&!MODULES[i].toLowerCase().contains(search.toLowerCase())) continue;
-                int col=i%2,row=i/2,bx=cx+col*280,by=y+155+row*119;
+                if(!matchesFilter(i)||(!search.isEmpty()&&!MODULES[i].toLowerCase().contains(search.toLowerCase()))) continue;
+                int col=visible%2,row=visible/2,bx=cx+col*280,by=y+180+row*119;
+                visible++;
                 boolean on=enabled(i),hover=inside(mx,my,bx,by,264,104);
                 panel(g,bx,by,264,104,hover?CARD_HOVER:CARD);
                 if(on) OrchestraRender.roundedRect(g,bx+1,by+12,2,80,1,a);
@@ -176,7 +205,7 @@ public final class OrchestraScreen extends Screen {
                 for(String name:MODULES) if(name.toLowerCase().contains(search.toLowerCase())) any=true;
                 if(!any) text(g,"No matching modules",cx+4,y+190,MUTED);
             }
-            text(g,"Click a module card to enable or disable it.",cx,y+405,MUTED);
+            text(g,"CLICK CARD TO TOGGLE  ·  "+visibleCount()+" MODULES IN CATEGORY",cx,y+427,MUTED);
         } else if(page==Page.HUD) {
             text(g,"Position your overlay",cx,y+69,TEXT);
             text(g,"Drag the preview widget. The position is saved when you release it.",cx,y+88,MUTED);
@@ -235,9 +264,14 @@ public final class OrchestraScreen extends Screen {
         if(page==Page.MODULES) {
             searchFocused=inside(mx,my,cx,y+108,548,31);
             if(searchFocused) return true;
+            String[] filters={"ALL","HUD","INFO"};
+            for(int fi=0;fi<filters.length;fi++) if(inside(mx,my,cx+fi*83,y+146,75,24)) {
+                moduleFilter=ModuleFilter.valueOf(filters[fi]);return true;
+            }
+            int visible=0;
             for(int i=0;i<MODULES.length;i++) {
-                if(!search.isEmpty()&&!MODULES[i].toLowerCase().contains(search.toLowerCase())) continue;
-                int bx=cx+(i%2)*280,by=y+155+(i/2)*119;
+                if(!matchesFilter(i)||(!search.isEmpty()&&!MODULES[i].toLowerCase().contains(search.toLowerCase()))) continue;
+                int bx=cx+(visible%2)*280,by=y+180+(visible/2)*119; visible++;
                 if(inside(mx,my,bx,by,264,104)){toggle(i);return true;}
             }
         } else if(page==Page.HUD) {
@@ -271,7 +305,7 @@ public final class OrchestraScreen extends Screen {
         mx=uiX(mx); my=uiY(my);
         if(draggingHud&&button==0) {
             int px=left+190,py=top+slideOffset+112,pw=548,ph=235;
-            double sx=(pw-32)/(double)Math.max(1,width),sy=(ph-62)/(double)Math.max(1,height);
+            double sx=(pw-32)/(double)Math.max(1,logicalWidth()),sy=(ph-62)/(double)Math.max(1,logicalHeight());
             int previewX=(int)(mx-dragOffsetX),previewY=(int)(my-dragOffsetY);
             OrchestraConfig.hudX=Math.max(0,Math.min(5000,(int)((previewX-px-16)/Math.max(0.0001,sx))));
             OrchestraConfig.hudY=Math.max(0,Math.min(5000,(int)((previewY-py-43)/Math.max(0.0001,sy))));
