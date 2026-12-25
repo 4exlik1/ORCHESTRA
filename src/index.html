@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b12">
+  <title>ORCHESTRA</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="ORCHESTRA home">
+        <span class="brand-mark">O</span>
+        <span class="brand-name">ORCHESTRA<span class="brand-dot">.</span></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span> Главная</button>
+        <button class="nav-item" data-page="instances"><span class="nav-icon">▦</span> Сборки</button>
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span> Настройки</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="profile-avatar">G</div>
+        <div class="profile-copy"><strong>Гость</strong><span>Не авторизован</span></div>
+        <span class="profile-menu">···</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb">ORCHESTRA <span>/</span> <b id="page-name">Главная</b></div>
+        <div class="top-actions"><span class="build-tag">EARLY ACCESS</span><span class="window-status"><i></i> Локальный режим</span></div>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div class="hero-content">
+            <div class="eyebrow"><span class="eyebrow-line"></span> YOUR MINECRAFT SPACE</div>
+            <h1>Твоя игра.<br><span>Твои правила.</span></h1>
+            <p class="hero-description">Единое пространство для твоих Minecraft-сборок.<br>Настраивай, организуй и готовься к запуску.</p>
+            <button class="primary-button" id="open-instances">МОИ СБОРКИ <span>↗</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="cube"><div class="cube-top"></div><div class="cube-front"></div><div class="cube-side"></div></div>
+            <div class="art-glow"></div><div class="art-caption">CREATE<br>YOUR WORLD</div>
+          </div>
+          <div class="hero-index">01 <span>/</span> 03</div>
+        </div>
+
+        <div class="section-heading"><div><div class="eyebrow muted">QUICK ACCESS</div><h2>Твоя ORCHESTRA</h2></div><span class="section-note">ПРОЕКТ НА СТАДИИ РАЗРАБОТКИ</span></div>
+        <div class="dashboard-grid">
+          <article class="panel version-panel">
+            <div class="panel-top"><span class="panel-icon purple">◇</span><span class="panel-kicker">АКТИВНЫЙ ПРОФИЛЬ</span><span class="status-pill">НАСТРОЙКА</span></div>
+            <div class="version-name">Minecraft <strong id="version-value">1.21.4</strong></div>
+            <div class="version-meta"><span class="dot"></span> Fabric profile · локальная конфигурация</div>
+            <div class="panel-divider"></div>
+            <div class="panel-bottom"><span>ВЕРСИЯ ИГРЫ</span><button class="text-button" data-page="instances">Управлять <b>→</b></button></div>
+          </article>
+          <article class="panel account-panel">
+            <div class="panel-top"><span class="panel-icon blue">◎</span><span class="panel-kicker">MICROSOFT ACCOUNT</span></div>
+            <div class="account-title">Подключи аккаунт</div>
+            <p>Авторизация появится после интеграции официального безопасного OAuth-потока.</p>
+            <div class="panel-bottom"><span>СТАТУС: ГОСТЬ</span><span class="lock-label">ЗАЩИЩЁННЫЙ ВХОД</span></div>
+          </article>
+        </div>
+        <div class="notice"><span class="notice-icon">✳</span><div><strong>ORCHESTRA только начинается</strong><p>Сейчас готова основа приложения и интерфейс. Авторизация и настоящий запуск Minecraft ещё не подключены.</p></div><span class="notice-count">BUILD 001</span></div>
+      </section>
+
+      <section class="page" id="page-instances">
+        <div class="page-heading"><div class="eyebrow muted">YOUR LIBRARY</div><h1>Мои сборки</h1><p>Профили Minecraft будут собраны в одном месте.</p></div>
+        <article class="panel instance-card">
+          <div class="instance-logo">✦</div><div class="instance-info"><span class="panel-kicker">ПО УМОЛЧАНИЮ</span><h2>Vanilla + Fabric</h2><p>Minecraft 1.21.4 · Fabric loader</p></div><span class="status-pill">ЧЕРНОВИК</span>
+          <button class="outline-button" id="select-instance">ВЫБРАТЬ</button>
+        </article>
+        <div class="empty-card"><span>＋</span><strong>Новая сборка</strong><p>Добавление версий и установщика Fabric — следующий этап разработки.</p></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-heading"><div class="eyebrow muted">PREFERENCES</div><h1>Настройки</h1><p>Базовые параметры интерфейса ORCHESTRA.</p></div>
+        <div class="settings-list">
+          <div class="setting-row"><div><strong>Версия Minecraft</strong><p>Версия, отображаемая в активном профиле.</p></div><select id="version-select"><option>1.21.4</option><option>1.21.1</option><option>1.20.1</option><option>1.19.4</option></select></div>
+          <div class="setting-row"><div><strong>Оформление</strong><p>Тёмная тема лаунчера.</p></div><span class="setting-value">DARK</span></div>
+          <div class="setting-row"><div><strong>Версия ORCHESTRA</strong><p>Текущая версия приложения.</p></div><span class="setting-value">0.1.0 · EARLY ACCESS</span></div>
+        </div>
+      </section>
+      <footer class="footer"><span>ORCHESTRA © 2026</span><span>MADE FOR YOUR NEXT WORLD <b>✳</b></span></footer>
+    </main>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>
