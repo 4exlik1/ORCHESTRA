@@ -138,16 +138,16 @@ public final class OrchestraScreen extends Screen {
         my=(int)uiY(my);
         slideOffset=0;
         int x=left, y=top+slideOffset;
-        OrchestraRender.shadow(g,x,y,760,450,6,0x88000000);
-        OrchestraRender.roundedRect(g,x,y,760,450,12,BG);
-        OrchestraRender.outline(g,x,y,760,450,0xFF59436E);
-        OrchestraRender.horizontalGradient(g,x,y,760,3,0xFF7950D8,a);
+        shadow(g,x,y,760,450,6,0x88000000);
+        rr(g,x,y,760,450,12,BG);
+        ol(g,x,y,760,450,0xFF59436E);
+        hg(g,x,y,760,3,0xFF7950D8,a);
 
         // Sidebar
-        g.fill(x+1,y+3,x+174,y+449,0xF4161220);
+        fill(g,x+1,y+3,x+174,y+449,0xF4161220);
         text(g,"ORCHESTRA",x+20,y+19,TEXT);
         text(g,"CLIENT  /  1.21.1",x+20,y+39,MUTED);
-        g.fill(x+18,y+59,x+155,y+60,0xFF453650);
+        fill(g,x+18,y+59,x+155,y+60,0xFF453650);
         text(g,"WORKSPACE",x+20,y+76,0xFF897D99);
 
         String[] nav={"MODULES","HUD EDITOR","APPEARANCE"};
@@ -156,11 +156,11 @@ public final class OrchestraScreen extends Screen {
             int ny=y+98+i*43;
             boolean active=page==pages[i];
             boolean hover=inside(mx,my,x+12,ny,150,34);
-            OrchestraRender.roundedRect(g,x+12,ny,150,34,6,
+            rr(g,x+12,ny,150,34,6,
                 active?0xFF352544:(hover?0xFF241D30:0x70221B2D));
             if(active) {
-                OrchestraRender.roundedRect(g,x+12,ny+5,3,24,1,a);
-                OrchestraRender.horizontalGradient(g,x+18,ny+1,140,32,0x303D2A56,0x083D2A56);
+                rr(g,x+12,ny+5,3,24,1,a);
+                hg(g,x+18,ny+1,140,32,0x303D2A56,0x083D2A56);
             }
             text(g,nav[i],x+27,ny+13,active?TEXT:MUTED);
             if(i==0) text(g,""+enabledCount()+"/4",x+132,ny+13,active?a:MUTED);
@@ -168,7 +168,7 @@ public final class OrchestraScreen extends Screen {
 
         panel(g,x+12,y+300,150,76,0xC51E172A);
         text(g,"CLIENT STATUS",x+23,y+313,0xFF9588A8);
-        OrchestraRender.roundedRect(g,x+23,y+336,7,7,3,0xFF70D99A);
+        rr(g,x+23,y+336,7,7,3,0xFF70D99A);
         text(g,"RUNNING",x+36,y+335,0xFFBFEACD);
         text(g,"RIGHT SHIFT  ·  CLOSE",x+20,y+421,0xFF81758F);
 
@@ -176,14 +176,14 @@ public final class OrchestraScreen extends Screen {
         int cx=x+190;
         text(g,"ORCHESTRA  /  "+(page==Page.MODULES?"MODULES":page==Page.HUD?"HUD EDITOR":"APPEARANCE"),cx,y+22,TEXT);
         text(g,"CYBER INTERFACE",x+610,y+22,a);
-        g.fill(cx,y+45,x+738,y+46,0xFF352A43);
+        fill(g,cx,y+45,x+738,y+46,0xFF352A43);
 
         if(page==Page.MODULES) {
             text(g,"Your visual toolkit",cx,y+69,TEXT);
             text(g,"Manage the client overlay and information widgets.",cx,y+88,MUTED);
 
-            OrchestraRender.roundedRect(g,cx,y+108,548,31,7,0xFF211A2C);
-            OrchestraRender.outline(g,cx,y+108,548,31,0xFF514064);
+            rr(g,cx,y+108,548,31,7,0xFF211A2C);
+            ol(g,cx,y+108,548,31,0xFF514064);
             text(g,(searchFocused?"▏ ":"⌕  ")+(search.isEmpty()?"Search modules":search),cx+12,y+119,
                 search.isEmpty()?MUTED:TEXT);
             text(g,"ACTIVE  "+enabledCount()+" / 4",cx+442,y+119,a);
@@ -192,8 +192,8 @@ public final class OrchestraScreen extends Screen {
             for(int fi=0;fi<filters.length;fi++) {
                 int fx=cx+fi*83;
                 boolean selected=moduleFilter.name().equals(filters[fi]);
-                OrchestraRender.roundedRect(g,fx,y+146,75,24,6,selected?0xFF3A2A50:0xFF211A2C);
-                if(selected) OrchestraRender.roundedRect(g,fx,y+146,3,24,1,a);
+                rr(g,fx,y+146,75,24,6,selected?0xFF3A2A50:0xFF211A2C);
+                if(selected) rr(g,fx,y+146,3,24,1,a);
                 text(g,filters[fi],fx+12,y+154,selected?TEXT:MUTED);
             }
             int visible=0;
@@ -203,19 +203,19 @@ public final class OrchestraScreen extends Screen {
                 visible++;
                 boolean on=enabled(i),hover=inside(mx,my,bx,by,264,104);
                 panel(g,bx,by,264,104,hover?CARD_HOVER:CARD);
-                if(on) OrchestraRender.roundedRect(g,bx+1,by+12,2,80,1,a);
-                OrchestraRender.roundedRect(g,bx+14,by+14,32,32,7,on?0x553F2B59:0xFF292231);
+                if(on) rr(g,bx+1,by+12,2,80,1,a);
+                rr(g,bx+14,by+14,32,32,7,on?0x553F2B59:0xFF292231);
                 // Abstract equalizer mark
-                g.fill(bx+22,by+25,bx+25,by+34,on?a:0xFF81758F);
-                g.fill(bx+28,by+20,bx+31,by+34,on?a:0xFF81758F);
-                g.fill(bx+34,by+28,bx+37,by+34,on?a:0xFF81758F);
+                fill(g,bx+22,by+25,bx+25,by+34,on?a:0xFF81758F);
+                fill(g,bx+28,by+20,bx+31,by+34,on?a:0xFF81758F);
+                fill(g,bx+34,by+28,bx+37,by+34,on?a:0xFF81758F);
                 text(g,MODULES[i],bx+57,by+19,TEXT);
                 text(g,DESCRIPTIONS[i],bx+57,by+38,MUTED);
-                g.fill(bx+14,by+61,bx+250,by+62,0xFF403449);
+                fill(g,bx+14,by+61,bx+250,by+62,0xFF403449);
                 text(g,on?"ENABLED":"DISABLED",bx+15,by+78,on?a:MUTED);
                 int sx=bx+205,sy=by+72;
-                OrchestraRender.roundedRect(g,sx,sy,42,20,10,on?a:0xFF51475B);
-                OrchestraRender.roundedRect(g,sx+(on?23:2),sy+2,16,16,8,0xFFF8F4FC);
+                rr(g,sx,sy,42,20,10,on?a:0xFF51475B);
+                rr(g,sx+(on?23:2),sy+2,16,16,8,0xFFF8F4FC);
             }
             if(!search.isEmpty()) {
                 boolean any=false;
@@ -229,7 +229,7 @@ public final class OrchestraScreen extends Screen {
             int px=cx,py=y+112,pw=548,ph=235;
             panel(g,px,py,pw,ph,0xFF17121F);
             text(g,"GAME VIEW PREVIEW",px+14,py+12,0xFF9588A8);
-            g.fill(px+14,py+34,px+pw-14,py+35,0xFF382D45);
+            fill(g,px+14,py+34,px+pw-14,py+35,0xFF382D45);
             double sx=(pw-32)/(double)Math.max(1,logicalWidth());
             double sy=(ph-62)/(double)Math.max(1,logicalHeight());
             int hx=px+16+(int)(OrchestraConfig.hudX*sx);
@@ -237,8 +237,8 @@ public final class OrchestraScreen extends Screen {
             hx=Math.max(px+8,Math.min(px+pw-140,hx));
             hy=Math.max(py+39,Math.min(py+ph-40,hy));
             boolean hoverHud=inside(mx,my,hx,hy,124,27);
-            OrchestraRender.roundedRect(g,hx,hy,124,27,6,hoverHud?a:0xFF342744);
-            OrchestraRender.roundedRect(g,hx,hy,3,27,1,a);
+            rr(g,hx,hy,124,27,6,hoverHud?a:0xFF342744);
+            rr(g,hx,hy,3,27,1,a);
             text(g,"ORCHESTRA HUD",hx+11,hy+10,TEXT);
             text(g,"X  "+OrchestraConfig.hudX+"     Y  "+OrchestraConfig.hudY,cx+3,y+371,TEXT);
             text(g,"RESET POSITION",cx+405,y+371,a);
@@ -250,18 +250,18 @@ public final class OrchestraScreen extends Screen {
                 int bx=cx+i*185,by=y+126;
                 boolean selected=OrchestraConfig.accent==i,hover=inside(mx,my,bx,by,169,126);
                 panel(g,bx,by,169,126,selected?0xFF302341:(hover?CARD_HOVER:CARD));
-                OrchestraRender.roundedRect(g,bx+13,by+13,143,8,4,0xFF30283A);
-                OrchestraRender.horizontalGradient(g,bx+13,by+13,143,8,THEME_COLORS[i],0xFF392B4B);
-                OrchestraRender.roundedRect(g,bx+13,by+35,143,43,6,0xFF1A1522);
-                OrchestraRender.roundedRect(g,bx+22,by+45,80,5,2,THEME_COLORS[i]);
-                OrchestraRender.roundedRect(g,bx+22,by+57,112,4,2,0xFF6D627A);
+                rr(g,bx+13,by+13,143,8,4,0xFF30283A);
+                hg(g,bx+13,by+13,143,8,THEME_COLORS[i],0xFF392B4B);
+                rr(g,bx+13,by+35,143,43,6,0xFF1A1522);
+                rr(g,bx+22,by+45,80,5,2,THEME_COLORS[i]);
+                rr(g,bx+22,by+57,112,4,2,0xFF6D627A);
                 text(g,THEME_NAMES[i],bx+14,by+91,TEXT);
                 text(g,selected?"CURRENT THEME":"CLICK TO APPLY",bx+14,by+108,selected?THEME_COLORS[i]:MUTED);
             }
             panel(g,cx,y+284,548,86,0xC51E172A);
             text(g,"LIVE ACCENT PREVIEW",cx+16,y+300,0xFF9588A8);
-            OrchestraRender.roundedRect(g,cx+16,y+324,516,28,6,0xFF211A2C);
-            OrchestraRender.horizontalGradient(g,cx+16,y+324,516,3,a,0xFF514064);
+            rr(g,cx+16,y+324,516,28,6,0xFF211A2C);
+            hg(g,cx+16,y+324,516,3,a,0xFF514064);
             text(g,"ORCHESTRA  /  CLIENT",cx+28,y+336,TEXT);
             text(g,"ACTIVE",cx+468,y+336,a);
             text(g,"Theme selection is saved automatically.",cx,y+405,MUTED);
