@@ -27,12 +27,13 @@ let connected = false;
 let launching = false;
 let gameRunning = false;
 
-const pageTitles = {home:"Главная",modules:"Модули",hud:"HUD editor",visuals:"Визуалы",instances:"Версии игры",settings:"Настройки"};
+const pageTitles = {home:"Главная",modrinth:"Modrinth",modules:"Модули",hud:"HUD editor",visuals:"Визуалы",instances:"Версии игры",settings:"Настройки"};
 function showPage(name) {
   if (!pageTitles[name]) return;
   pages.forEach(page => page.classList.toggle("active", page.id === `page-${name}`));
   navButtons.forEach(button => button.classList.toggle("active", button.dataset.page === name));
   pageName.textContent = pageTitles[name];
+  if (name === "modrinth") { loadModrinth(); loadInstalledMods(); }
 }
 navButtons.forEach(button => button.addEventListener("click", () => showPage(button.dataset.page)));
 document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.page)));
@@ -160,6 +161,188 @@ async function loadVersions(forceRefresh = false) {
 versionSearch.addEventListener("input", renderVersions);
 versionFilter.addEventListener("change", renderVersions);
 document.getElementById("refresh-versions").addEventListener("click", () => { versionSearch.value = ""; loadVersions(true); });
+
+const modsSearchInput = document.getElementById("mods-search");
+const modsResults = document.getElementById("mods-results");
+const modsStatus = document.getElementById("mods-result-status");
+const modsNotice = document.getElementById("mods-notice");
+const modsInstalled = document.getElementById("mods-installed");
+let modsRequest = 0;
+function currentModsProfile() {
+  return { version: selectedVersion, loader: selectedLoader };
+}
+function updateModsProfileLabel() {
+  const label = document.getElementById("mods-profile-label");
+  if (label) label.textContent = (selectedVersion || "—") + " · " + (selectedLoader || "vanilla").toUpperCase();
+}
+function renderModrinthResults(items) {
+  modsResults.replaceChildren();
+  if (!items.length) {
+    const empty = document.createElement("div");
+    empty.className = "catalog-empty modrinth-empty";
+    empty.textContent = "Ничего не найдено для этой версии и загрузчика. Попробуй другой запрос или профиль.";
+    modsResults.append(empty);
+    return;
+  }
+  for (const mod of items) {
+    const card = document.createElement("article");
+    card.className = "modrinth-card";
+    const head = document.createElement("div");
+    head.className = "modrinth-card-head";
+    if (mod.icon && /^https:\/\//i.test(mod.icon)) {
+      const icon = document.createElement("img");
+      icon.className = "modrinth-icon";
+      icon.src = mod.icon;
+      icon.alt = "";
+      icon.referrerPolicy = "no-referrer";
+      icon.onerror = () => { icon.remove(); };
+      head.append(icon);
+    } else {
+      const fallback = document.createElement("div");
+      fallback.className = "modrinth-icon modrinth-icon-fallback";
+      fallback.textContent = "⬡";
+      head.append(fallback);
+    }
+    const identity = document.createElement("div");
+    identity.className = "modrinth-identity";
+    const title = document.createElement("h3");
+    title.textContent = mod.title || "Без названия";
+    const author = document.createElement("span");
+    author.textContent = "by " + (mod.author || "Unknown");
+    identity.append(title, author);
+    head.append(identity);
+    const description = document.createElement("p");
+    description.className = "modrinth-description";
+    description.textContent = mod.description || "Описание отсутствует.";
+    const meta = document.createElement("div");
+    meta.className = "modrinth-meta";
+    const downloads = document.createElement("span");
+    downloads.textContent = "↓ " + Number(mod.downloads || 0).toLocaleString("ru-RU");
+    const compatible = document.createElement("span");
+    compatible.textContent = (selectedVersion || "—") + " · " + selectedLoader.toUpperCase();
+    meta.append(downloads, compatible);
+    const footer = document.createElement("div");
+    footer.className = "modrinth-card-footer";
+    const category = document.createElement("span");
+    category.className = "modrinth-category";
+    category.textContent = (mod.categories || []).filter(x => x !== selectedLoader).slice(0, 2).join(" / ") || "MOD";
+    const install = document.createElement("button");
+    install.className = "mod-install-button";
+    install.textContent = "УСТАНОВИТЬ";
+    install.addEventListener("click", async () => {
+      install.disabled = true;
+      install.textContent = "УСТАНОВКА…";
+      modsNotice.textContent = "Скачиваем " + mod.title + " и проверяем обязательные зависимости…";
+      const result = await window.orchestra.mods.install({ projectId: mod.id, ...currentModsProfile() });
+      modsNotice.textContent = result.message || (result.ok ? "Мод установлен." : "Не удалось установить мод.");
+      install.textContent = result.ok ? "УСТАНОВЛЕН" : "ПОВТОРИТЬ";
+      install.classList.toggle("installed", result.ok);
+      install.disabled = result.ok;
+      if (result.ok) await loadInstalledMods();
+    });
+    footer.append(category, install);
+    card.append(head, description, meta, footer);
+    modsResults.append(card);
+  }
+}
+async function loadModrinth() {
+  updateModsProfileLabel();
+  const {version,loader} = currentModsProfile();
+  if (!version || !["fabric","forge"].includes(loader)) {
+    modsStatus.textContent = "Сначала выбери профиль с Fabric или Forge.";
+    modsNotice.textContent = "Vanilla не поддерживает Fabric/Forge-моды. Перейди в «Версии игры» и выбери загрузчик.";
+    modsResults.replaceChildren();
+    const empty = document.createElement("div");
+    empty.className = "catalog-empty modrinth-empty";
+    empty.textContent = "Каталог ожидает профиль Fabric или Forge.";
+    modsResults.append(empty);
+    return;
+  }
+  const requestId = ++modsRequest;
+  modsStatus.textContent = "Подбираем проекты для Minecraft " + version + " · " + loader.toUpperCase() + "…";
+  modsNotice.textContent = "Фильтруем каталог по точной версии Minecraft и выбранному загрузчику.";
+  modsResults.innerHTML = '<div class="catalog-loading">Загружаем Modrinth…</div>';
+  const result = await window.orchestra.mods.search({ query: modsSearchInput.value.trim(), version, loader });
+  if (requestId !== modsRequest) return;
+  if (!result.ok) {
+    modsStatus.textContent = "Ошибка каталога";
+    modsNotice.textContent = result.message || "Не удалось подключиться к Modrinth.";
+    modsResults.replaceChildren();
+    return;
+  }
+  modsStatus.textContent = (result.total || result.items.length) + " проектов · " + version + " · " + loader.toUpperCase();
+  modsNotice.textContent = "Показаны только проекты, для которых Modrinth нашёл совместимые версии.";
+  renderModrinthResults(result.items || []);
+}
+async function loadInstalledMods() {
+  if (!modsInstalled) return;
+  const profile = currentModsProfile();
+  if (!profile.version || !["fabric","forge"].includes(profile.loader)) {
+    modsInstalled.textContent = "Для Vanilla нет папки совместимых модов.";
+    return;
+  }
+  modsInstalled.innerHTML = '<div class="catalog-loading">Проверяем файлы выбранного профиля…</div>';
+  const result = await window.orchestra.mods.list(profile);
+  modsInstalled.replaceChildren();
+  if (!result.ok) {
+    modsInstalled.textContent = result.message || "Не удалось прочитать папку mods.";
+    return;
+  }
+  if (!result.files.length) {
+    const empty = document.createElement("div");
+    empty.className = "installed-empty";
+    empty.textContent = "В этом профиле пока нет пользовательских модов.";
+    modsInstalled.append(empty);
+    return;
+  }
+  for (const file of result.files) {
+    const row = document.createElement("div");
+    row.className = "installed-mod-row";
+    const name = document.createElement("strong");
+    name.textContent = file.name;
+    const size = document.createElement("span");
+    size.textContent = file.size < 1024 * 1024
+      ? Math.max(1, Math.round(file.size / 1024)) + " KB"
+      : (file.size / (1024 * 1024)).toFixed(1) + " MB";
+    row.append(name, size);
+    if (file.internal) {
+      const tag = document.createElement("span");
+      tag.className = "internal-mod-tag";
+      tag.textContent = "CORE";
+      row.append(tag);
+    } else {
+      const remove = document.createElement("button");
+      remove.className = "remove-mod-button";
+      remove.textContent = "УДАЛИТЬ";
+      remove.addEventListener("click", async () => {
+        remove.disabled = true;
+        const response = await window.orchestra.mods.remove({ ...profile, filename: file.name });
+        modsNotice.textContent = response.message || (response.ok ? "Мод удалён." : "Не удалось удалить мод.");
+        await loadInstalledMods();
+      });
+      row.append(remove);
+    }
+    modsInstalled.append(row);
+  }
+}
+async function searchModrinth() { await loadModrinth(); }
+document.getElementById("mods-search-button")?.addEventListener("click", searchModrinth);
+document.getElementById("mods-refresh")?.addEventListener("click", () => {
+  if (modsSearchInput) modsSearchInput.value = "";
+  searchModrinth();
+});
+modsSearchInput?.addEventListener("keydown", event => {
+  if (event.key === "Enter") searchModrinth();
+});
+document.getElementById("mods-open-folder")?.addEventListener("click", async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  const result = await window.orchestra.mods.openFolder(currentModsProfile());
+  modsNotice.textContent = result.ok ? "Папка активного профиля открыта." : (result.message || "Не удалось открыть папку.");
+  button.disabled = false;
+});
+
+
 
 const profileTrigger = document.getElementById("profile-trigger");
 const profilePopover = document.getElementById("profile-popover");
