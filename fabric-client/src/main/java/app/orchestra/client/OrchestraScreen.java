@@ -12,6 +12,8 @@ public final class OrchestraScreen extends Screen {
     private Page page = Page.MODULES;
     private String search = "";
     private int left, top, ticks, slideOffset;
+    private float uiScale = 1f;
+    private double uiOffsetX, uiOffsetY;
     private float open = 0f;
     private boolean searchFocused, draggingHud;
     private double dragOffsetX, dragOffsetY;
@@ -27,9 +29,24 @@ public final class OrchestraScreen extends Screen {
 
     public OrchestraScreen() { super(Component.literal("ORCHESTRA ClickGUI")); }
 
+    private void updateLayout() {
+        // Keep the design in a stable 760x450 logical coordinate space and
+        // scale it uniformly to the available Minecraft GUI viewport.
+        uiScale = Math.min(1f, Math.min((width - 16f) / 760f, (height - 16f) / 450f));
+        uiScale = Math.max(0.35f, uiScale);
+        uiOffsetX = (width - 760f * uiScale) / 2.0;
+        uiOffsetY = (height - 450f * uiScale) / 2.0;
+        left = 0;
+        top = 0;
+    }
+
+    private double uiX(double x) { return (x - uiOffsetX) / uiScale; }
+    private double uiY(double y) { return (y - uiOffsetY) / uiScale; }
+    private int logicalWidth() { return Math.max(1, Math.round(width / uiScale)); }
+    private int logicalHeight() { return Math.max(1, Math.round(height / uiScale)); }
+
     @Override protected void init() {
-        left=Math.max(8,(width-760)/2);
-        top=Math.max(8,(height-450)/2);
+        updateLayout();
         open=0f;
     }
 
@@ -76,7 +93,13 @@ public final class OrchestraScreen extends Screen {
 
     @Override public void render(GuiGraphics g,int mx,int my,float delta) {
         int a=accent();
-        g.fill(0,0,width,height,0xB9080710);
+        updateLayout();
+        g.fill(0,0,width,height,0x99080710);
+        g.pose().pushPose();
+        g.pose().translate(uiOffsetX, uiOffsetY, 0);
+        g.pose().scale(uiScale, uiScale, 1f);
+        mx=(int)uiX(mx);
+        my=(int)uiY(my);
         slideOffset=(int)((1f-open)*22);
         int x=left, y=top+slideOffset;
         OrchestraRender.shadow(g,x,y,760,450,14,0xCC000000);
@@ -160,8 +183,8 @@ public final class OrchestraScreen extends Screen {
             panel(g,px,py,pw,ph,0xFF17121F);
             text(g,"GAME VIEW PREVIEW",px+14,py+12,0xFF9588A8);
             g.fill(px+14,py+34,px+pw-14,py+35,0xFF382D45);
-            double sx=(pw-32)/(double)Math.max(1,width);
-            double sy=(ph-62)/(double)Math.max(1,height);
+            double sx=(pw-32)/(double)Math.max(1,logicalWidth());
+            double sy=(ph-62)/(double)Math.max(1,logicalHeight());
             int hx=px+16+(int)(OrchestraConfig.hudX*sx);
             int hy=py+43+(int)(OrchestraConfig.hudY*sy);
             hx=Math.max(px+8,Math.min(px+pw-140,hx));
@@ -196,10 +219,12 @@ public final class OrchestraScreen extends Screen {
             text(g,"ACTIVE",cx+468,y+336,a);
             text(g,"Theme selection is saved automatically.",cx,y+405,MUTED);
         }
-        super.render(g,mx,my,delta);
+        g.pose().popPose();
+        super.render(g,(int)(mx*uiScale+uiOffsetX),(int)(my*uiScale+uiOffsetY),delta);
     }
 
     @Override public boolean mouseClicked(double mx,double my,int button) {
+        mx=uiX(mx); my=uiY(my);
         if(button!=0) return super.mouseClicked(mx,my,button);
         int x=left,y=top+slideOffset;
         if(inside(mx,my,x+12,y+98,150,34)){page=Page.MODULES;searchFocused=false;return true;}
@@ -253,6 +278,7 @@ public final class OrchestraScreen extends Screen {
         return super.mouseDragged(mx,my,button,dragX,dragY);
     }
     @Override public boolean mouseReleased(double mx,double my,int button) {
+        mx=uiX(mx); my=uiY(my);
         if(button==0&&draggingHud){draggingHud=false;OrchestraConfig.save();return true;}
         return super.mouseReleased(mx,my,button);
     }
