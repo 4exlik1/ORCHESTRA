@@ -55,3 +55,10 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #aa9
 @keyframes status-ping{70%{box-shadow:0 0 0 7px #72d6a100}100%{box-shadow:0 0 0 0 #72d6a100}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:760px){.hero-art{animation:none}.hero:before{display:none}.panel:hover,.instance-card:hover{transform:none}}
+
+
+/* Legacy Launcher + updater controls */
+.launch-button{margin-top:16px;font-size:9px;padding:11px 13px}
+#legacy-path-label{max-width:520px;overflow-wrap:anywhere}
+#update-status{max-width:520px}
+@media(max-width:760px){.launch-button{font-size:8px;letter-spacing:.5px}}
