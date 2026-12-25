@@ -261,13 +261,44 @@ ipcMain.handle("mods:save-curseforge-key", async (_event, key) => {
 async function ensureOrchestraClientMod() {
   fs.mkdirSync(MODS_DIR(), { recursive: true });
   const installed = fs.readdirSync(MODS_DIR()).filter(name =>
-    /^ORCHESTRA-Fabric-1\\.21\\.11-\\d+\\.\\d+\\.\\d+\\.jar$/i.test(name)
+    /^ORCHESTRA-Fabric-1\.21\.11-\d+\.\d+\.\d+\.jar$/i.test(name)
   );
-  if (!installed.length) {
-    throw new Error("ORCHESTRA Client не установлен. Автообновление отключено: установи проверенный ORCHESTRA-Fabric-1.21.11-*.jar вручную в папку mods.");
+  const response = await fetch("https://api.github.com/repos/4exlik1/ORCHESTRA/releases/latest", {
+    headers: { "Accept": "application/vnd.github+json", "User-Agent": "ORCHESTRA-Launcher/0.2.1" },
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!response.ok) {
+    if (installed.length) {
+      archivePreviousOrchestraMods(installed[0]);
+      return { updated: false, version: installed[0] };
+    }
+    throw new Error("Не удалось проверить обновление ORCHESTRA Client. Проверь интернет и повтори запуск.");
   }
-  // Do not fetch, replace or archive the client mod automatically.
-  return { updated: false, version: installed.sort().at(-1) };
+  const release = await response.json();
+  // Deliberately accept only the runtime JAR. The old loose pattern also matched
+  // *-sources.jar, which contains source files but no loadable .class files.
+  const asset = (release.assets || []).find(item =>
+    /^ORCHESTRA-Fabric-1\.21\.11-\d+\.\d+\.\d+\.jar$/i.test(item.name)
+  );
+  if (!asset) {
+    if (installed.length) {
+      archivePreviousOrchestraMods(installed[0]);
+      return { updated: false, version: installed[0] };
+    }
+    throw new Error("В последнем GitHub Release не найден исполняемый Fabric JAR ORCHESTRA.");
+  }
+  const currentName = installed.find(name => name === asset.name);
+  if (currentName) {
+    archivePreviousOrchestraMods(currentName);
+    return { updated: false, version: currentName };
+  }
+  sendGameStatus("preparing", "Найдена новая версия ORCHESTRA Client. Скачиваем…", 0);
+  const digest = typeof asset.digest === "string" && asset.digest.startsWith("sha256:") ? asset.digest.slice(7) : null;
+  await downloadModFile(asset.browser_download_url, asset.name, digest, "sha256");
+  // Move older ORCHESTRA JARs (including accidental sources JARs) out of mods
+  // so Fabric cannot load them. They remain available in versions-archive.
+  archivePreviousOrchestraMods(asset.name);
+  return { updated: true, version: asset.name };
 }
 async function ensureFabricApiMod() {
   const hasApi = fs.existsSync(MODS_DIR()) && fs.readdirSync(MODS_DIR()).some(name => /^fabric-api-.*1\.21\.11.*\.jar$/i.test(name));
@@ -361,19 +392,40 @@ ipcMain.handle("minecraft:launch", async (_event, version) => {
   }
 });
 
-ipcMain.handle("updater:check", async () => ({
-  ok: false,
-  disabled: true,
-  message: "Автообновление временно отключено. Устанавливай обновления ORCHESTRA вручную после проверки."
-}));
+ipcMain.handle("updater:check", async () => {
+  if (!app.isPackaged) return { ok: false, message: "Автообновление работает в установленной сборке, не в режиме разработки." };
+  try { await autoUpdater.checkForUpdates(); return { ok: true }; }
+  catch (error) {
+    const message = error.message || "Не удалось проверить обновления.";
+    sendUpdaterStatus("error", message);
+    return { ok: false, message };
+  }
+});
 
 function setupUpdater() {
-  // Automatic checks, downloads and installs are intentionally disabled while
-  // Fabric client compatibility is being tested. This also prevents an update
-  // from being installed when the app exits.
-  autoUpdater.autoDownload = false;
-  autoUpdater.autoInstallOnAppQuit = false;
-  sendUpdaterStatus("disabled", "Автообновление временно отключено. Используй только проверенные ручные обновления.");
+  if (!app.isPackaged) {
+    sendUpdaterStatus("development", "Автообновление будет доступно в установленной версии.");
+    return;
+  }
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on("checking-for-update", () => sendUpdaterStatus("checking", "Проверяем наличие обновлений…"));
+  autoUpdater.on("update-available", info => sendUpdaterStatus("available", `Найдена версия ${info.version}. Начинаем загрузку…`));
+  autoUpdater.on("update-not-available", () => sendUpdaterStatus("current", "Установлена последняя версия ORCHESTRA."));
+  autoUpdater.on("download-progress", progress => sendUpdaterStatus("downloading", `Загрузка обновления: ${Math.round(progress.percent)}%`));
+  autoUpdater.on("error", error => sendUpdaterStatus("error", error.message || "Ошибка автообновления."));
+  autoUpdater.on("update-downloaded", async info => {
+    sendUpdaterStatus("downloaded", `Обновление ${info.version} готово к установке.`);
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    const answer = await dialog.showMessageBox(mainWindow, {
+      type: "info", title: "ORCHESTRA обновлена", message: `Обновление ${info.version} скачано.`,
+      detail: "Перезапустить приложение сейчас, чтобы установить его?",
+      buttons: ["Перезапустить", "Позже"], defaultId: 0, cancelId: 1
+    });
+    if (answer.response === 0) autoUpdater.quitAndInstall();
+  });
+  setTimeout(() => autoUpdater.checkForUpdates().catch(error =>
+    sendUpdaterStatus("error", error.message || "Не удалось проверить обновления.")), 4000);
 }
 
 app.whenReady().then(() => {
