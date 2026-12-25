@@ -7,6 +7,7 @@ const VERSION_MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_man
 const TARGET_MINECRAFT_VERSION = "1.21.11";
 const GAME_ROOT = () => path.join(app.getPath("appData"), ".orchestra");
 const MODS_DIR = () => path.join(GAME_ROOT(), "mods");
+const MOD_ARCHIVE_DIR = () => path.join(GAME_ROOT(), "versions-archive");
 const curseForgeKeyFile = () => path.join(app.getPath("userData"), "curseforge-key.bin");
 let curseForgeApiKey = null;
 let manifestCache = null;
@@ -24,6 +25,15 @@ function send(channel, payload) {
 function sendUpdaterStatus(status, detail = "") { send("updater:status", { status, detail }); }
 function sendGameStatus(status, detail = "", progress = null) { send("minecraft:status", { status, detail, progress }); }
 
+function accountStatus() {
+  const username = account?.name || account?.username || account?.profile?.name || "Игрок";
+  const rawId = account?.uuid || account?.profile?.id || account?.profile?.uuid || account?.id || "";
+  const uuid = String(rawId).replace(/-/g, "");
+  const avatarUrl = /^[0-9a-f]{32}$/i.test(uuid)
+    ? `https://mc-heads.net/avatar/${uuid}/64`
+    : (/^[A-Za-z0-9_]{1,16}$/.test(username) ? `https://mc-heads.net/avatar/${encodeURIComponent(username)}/64` : null);
+  return { connected: Boolean(account), username: account ? username : "Гость", avatarUrl };
+}
 function loadSavedAccount() {
   try {
     if (!safeStorage.isEncryptionAvailable() || !fs.existsSync(accountFile())) return null;
@@ -84,9 +94,7 @@ ipcMain.handle("minecraft:list-versions", async (_event, forceRefresh = false) =
   }
 });
 
-ipcMain.handle("account:status", async () => ({
-  connected: Boolean(account), username: account?.name || account?.username || "Игрок"
-}));
+ipcMain.handle("account:status", async () => accountStatus());
 ipcMain.handle("account:login", async () => {
   if (!mainWindow || mainWindow.isDestroyed()) return { ok: false, message: "Окно лаунчера недоступно." };
   try {
@@ -100,7 +108,7 @@ ipcMain.handle("account:login", async () => {
     account = authenticated;
     try { saveAccount(account); }
     catch (storageError) { account = null; throw storageError; }
-    send("account:status", { connected: true, username: account.name || account.username || "Игрок" });
+    send("account:status", accountStatus());
     sendGameStatus("idle", "Аккаунт Microsoft подключён.");
     return { ok: true, username: account.name || account.username || "Игрок" };
   } catch (error) {
@@ -110,7 +118,7 @@ ipcMain.handle("account:login", async () => {
 });
 ipcMain.handle("account:logout", async () => {
   clearAccount();
-  send("account:status", { connected: false, username: "Гость" });
+  send("account:status", accountStatus());
   sendGameStatus("idle", "Аккаунт отключён.");
   return { ok: true };
 });
@@ -119,6 +127,22 @@ async function fetchModrinthJson(url) {
   const response = await fetch(url, { headers: { "User-Agent": "ORCHESTRA/0.2.0 (https://github.com/4exlik1/ORCHESTRA)" }, signal: AbortSignal.timeout(20000) });
   if (!response.ok) throw new Error("Modrinth вернул HTTP " + response.status);
   return response.json();
+}
+function archivePreviousOrchestraMods(keepName = null) {
+  fs.mkdirSync(MOD_ARCHIVE_DIR(), { recursive: true });
+  const previous = fs.readdirSync(MODS_DIR()).filter(name =>
+    /^ORCHESTRA-Fabric-1\\.21\\.11-.*\\.jar$/i.test(name) && name !== keepName
+  );
+  for (const name of previous) {
+    const source = path.join(MODS_DIR(), name);
+    let archivedName = `${Date.now()}-${name}`;
+    let suffix = 1;
+    while (fs.existsSync(path.join(MOD_ARCHIVE_DIR(), archivedName))) {
+      archivedName = `${Date.now()}-${suffix++}-${name}`;
+    }
+    fs.renameSync(source, path.join(MOD_ARCHIVE_DIR(), archivedName));
+  }
+  return previous.length;
 }
 function safeModFilename(name) {
   const clean = path.basename(String(name || "mod.jar")).replace(/[^a-zA-Z0-9._+-]/g, "_");
@@ -220,6 +244,11 @@ ipcMain.handle("mods:open-folder", async () => {
   const result = await shell.openPath(MODS_DIR());
   return result ? { ok: false, message: result } : { ok: true };
 });
+ipcMain.handle("mods:open-archive", async () => {
+  fs.mkdirSync(MOD_ARCHIVE_DIR(), { recursive: true });
+  const result = await shell.openPath(MOD_ARCHIVE_DIR());
+  return result ? { ok: false, message: result } : { ok: true, path: MOD_ARCHIVE_DIR() };
+});
 ipcMain.handle("mods:save-curseforge-key", async (_event, key) => {
   try {
     const value = String(key || "").trim();
@@ -231,29 +260,44 @@ ipcMain.handle("mods:save-curseforge-key", async (_event, key) => {
 
 async function ensureOrchestraClientMod() {
   fs.mkdirSync(MODS_DIR(), { recursive: true });
-  const installed = fs.readdirSync(MODS_DIR()).filter(name => /^ORCHESTRA-Fabric-1\.21\.11.*\.jar$/i.test(name));
+  const installed = fs.readdirSync(MODS_DIR()).filter(name =>
+    /^ORCHESTRA-Fabric-1\\.21\\.11-\\d+\\.\\d+\\.\\d+\\.jar$/i.test(name)
+  );
   const response = await fetch("https://api.github.com/repos/4exlik1/ORCHESTRA/releases/latest", {
-    headers: { "Accept": "application/vnd.github+json", "User-Agent": "ORCHESTRA-Launcher" },
+    headers: { "Accept": "application/vnd.github+json", "User-Agent": "ORCHESTRA-Launcher/0.2.1" },
     signal: AbortSignal.timeout(20000)
   });
   if (!response.ok) {
-    if (installed.length) return { updated: false, version: installed[0] };
-    throw new Error("ORCHESTRA Fabric-мод ещё не опубликован. Сначала опубликуй GitHub Release с Fabric JAR.");
+    if (installed.length) {
+      archivePreviousOrchestraMods(installed[0]);
+      return { updated: false, version: installed[0] };
+    }
+    throw new Error("Не удалось проверить обновление ORCHESTRA Client. Проверь интернет и повтори запуск.");
   }
   const release = await response.json();
-  const asset = (release.assets || []).find(item => /^ORCHESTRA-Fabric-1\.21\.11-[0-9][0-9A-Za-z.+-]*\.jar$/i.test(item.name));
+  // Deliberately accept only the runtime JAR. The old loose pattern also matched
+  // *-sources.jar, which contains source files but no loadable .class files.
+  const asset = (release.assets || []).find(item =>
+    /^ORCHESTRA-Fabric-1\\.21\\.11-\\d+\\.\\d+\\.\\d+\\.jar$/i.test(item.name)
+  );
   if (!asset) {
-    if (installed.length) return { updated: false, version: installed[0] };
-    throw new Error("В последнем GitHub Release нет Fabric JAR. Опубликуй релиз с файлом ORCHESTRA-Fabric-1.21.11-<версия>.jar.");
+    if (installed.length) {
+      archivePreviousOrchestraMods(installed[0]);
+      return { updated: false, version: installed[0] };
+    }
+    throw new Error("В последнем GitHub Release не найден исполняемый Fabric JAR ORCHESTRA.");
   }
   const currentName = installed.find(name => name === asset.name);
-  if (currentName) return { updated: false, version: currentName };
-  sendGameStatus("preparing", "Найдено обновление ORCHESTRA Client. Скачиваем…", 0);
+  if (currentName) {
+    archivePreviousOrchestraMods(currentName);
+    return { updated: false, version: currentName };
+  }
+  sendGameStatus("preparing", "Найдена новая версия ORCHESTRA Client. Скачиваем…", 0);
   const digest = typeof asset.digest === "string" && asset.digest.startsWith("sha256:") ? asset.digest.slice(7) : null;
   await downloadModFile(asset.browser_download_url, asset.name, digest, "sha256");
-  for (const oldName of installed) {
-    try { fs.rmSync(path.join(MODS_DIR(), oldName), { force: true }); } catch {}
-  }
+  // Move older ORCHESTRA JARs (including accidental sources JARs) out of mods
+  // so Fabric cannot load them. They remain available in versions-archive.
+  archivePreviousOrchestraMods(asset.name);
   return { updated: true, version: asset.name };
 }
 async function ensureFabricApiMod() {
