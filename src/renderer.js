@@ -69,8 +69,35 @@ function setAccountState(state) {
   }
   if (profileName) profileName.textContent = connected ? (state.username || "Игрок") : "Гость";
   if (profileHint) profileHint.textContent = connected ? "Microsoft · Minecraft" : "Войди, чтобы играть";
+  const menuName = document.getElementById("profile-menu-name");
+  const menuStatus = document.getElementById("profile-menu-status");
+  const menuAvatar = document.getElementById("profile-avatar-large");
+  const accountAction = document.getElementById("profile-account-action");
+  const switchAction = document.getElementById("profile-switch-account");
+  const logoutAction = document.getElementById("profile-logout");
+  if (menuName) menuName.textContent = connected ? (state.username || "Игрок") : "Гость";
+  if (menuStatus) menuStatus.textContent = connected ? "● Microsoft · Minecraft подключён" : "○ Не авторизован";
+  if (accountAction) accountAction.hidden = connected;
+  if (switchAction) switchAction.hidden = !connected;
+  if (logoutAction) logoutAction.hidden = !connected;
+  if (menuAvatar) {
+    menuAvatar.textContent = initial;
+    menuAvatar.replaceChildren();
+    if (connected && state.avatarUrl) {
+      const image = document.createElement("img");
+      image.alt = "";
+      image.referrerPolicy = "no-referrer";
+      image.src = state.avatarUrl;
+      image.onerror = () => { image.remove(); menuAvatar.textContent = initial; };
+      menuAvatar.append(image);
+    }
+  }
   updateProfileVersion();
   syncPlayButton();
+  const menuClient = document.getElementById("profile-menu-client-version");
+  const menuGame = document.getElementById("profile-menu-game-version");
+  if (menuClient) menuClient.textContent = "v" + (window.orchestra?.version || "—");
+  if (menuGame) menuGame.textContent = selectedVersion || "—";
 }
 function renderVersions() {
   const query = versionSearch.value.trim().toLowerCase();
@@ -123,6 +150,40 @@ async function loadVersions(forceRefresh = false) {
 versionSearch.addEventListener("input", renderVersions);
 versionFilter.addEventListener("change", renderVersions);
 document.getElementById("refresh-versions").addEventListener("click", () => { versionSearch.value = ""; loadVersions(true); });
+
+const profileTrigger = document.getElementById("profile-trigger");
+const profilePopover = document.getElementById("profile-popover");
+const profileWrap = document.getElementById("profile-wrap");
+function closeProfileMenu() {
+  if (!profilePopover || !profileTrigger) return;
+  profilePopover.hidden = true;
+  profileTrigger.setAttribute("aria-expanded", "false");
+}
+profileTrigger?.addEventListener("click", () => {
+  const opening = profilePopover.hidden;
+  profilePopover.hidden = !opening;
+  profileTrigger.setAttribute("aria-expanded", String(opening));
+});
+document.addEventListener("pointerdown", event => {
+  if (profileWrap && !profileWrap.contains(event.target)) closeProfileMenu();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeProfileMenu();
+});
+document.getElementById("profile-account-action")?.addEventListener("click", () => {
+  closeProfileMenu();
+  accountLogin.click();
+});
+document.getElementById("profile-logout")?.addEventListener("click", () => {
+  closeProfileMenu();
+  accountLogout.click();
+});
+document.getElementById("profile-switch-account")?.addEventListener("click", async () => {
+  closeProfileMenu();
+  await window.orchestra.account.logout();
+  setAccountState({connected:false});
+  accountLogin.click();
+});
 
 accountLogin.addEventListener("click", async () => {
   accountLogin.disabled = true; accountDescription.textContent = "Открой окно Microsoft и заверши вход там.";
