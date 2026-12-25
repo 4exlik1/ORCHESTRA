@@ -55,6 +55,7 @@
             <div class="panel-top"><span class="panel-icon purple">◇</span><span class="panel-kicker">АКТИВНЫЙ ПРОФИЛЬ</span><span class="status-pill">НАСТРОЙКА</span></div>
             <div class="version-name">Minecraft <strong id="version-value">1.21.4</strong></div>
             <div class="version-meta"><span class="dot"></span> Fabric profile · локальная конфигурация</div>
+            <button class="primary-button launch-button" id="launch-legacy">ЗАПУСТИТЬ ЧЕРЕЗ LEGACY LAUNCHER <span>↗</span></button>
             <div class="panel-divider"></div>
             <div class="panel-bottom"><span>ВЕРСИЯ ИГРЫ</span><button class="text-button" data-page="instances">Управлять <b>→</b></button></div>
           </article>
@@ -81,6 +82,8 @@
         <div class="page-heading"><div class="eyebrow muted">PREFERENCES</div><h1>Настройки</h1><p>Базовые параметры интерфейса ORCHESTRA.</p></div>
         <div class="settings-list">
           <div class="setting-row"><div><strong>Версия Minecraft</strong><p>Версия, отображаемая в активном профиле.</p></div><select id="version-select"><option>1.21.4</option><option>1.21.1</option><option>1.20.1</option><option>1.19.4</option></select></div>
+          <div class="setting-row"><div><strong>Legacy Launcher</strong><p id="legacy-path-label">Путь к лаунчеру не выбран.</p></div><button class="outline-button" id="choose-legacy">ВЫБРАТЬ .EXE</button></div>
+          <div class="setting-row"><div><strong>Автообновление ORCHESTRA</strong><p id="update-status">Проверка обновлений после установки приложения.</p></div><button class="outline-button" id="check-updates">ПРОВЕРИТЬ</button></div>
           <div class="setting-row"><div><strong>Оформление</strong><p>Тёмная тема лаунчера.</p></div><span class="setting-value">DARK</span></div>
           <div class="setting-row"><div><strong>Версия ORCHESTRA</strong><p>Текущая версия приложения.</p></div><span class="setting-value">0.1.0 · EARLY ACCESS</span></div>
         </div>
