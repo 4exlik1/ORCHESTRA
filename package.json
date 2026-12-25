@@ -26,7 +26,8 @@
       {
         "provider": "github",
         "owner": "4exlik1",
-        "repo": "ORCHESTRA"
+        "repo": "ORCHESTRA",
+        "releaseType": "release"
       }
     ]
   },
