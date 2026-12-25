@@ -21,7 +21,23 @@
       <button class="nav-item" data-page="instances"><span class="nav-icon">▦</span><span>Версии</span></button>
       <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span>Настройки</span></button>
     </nav>
-    <div class="sidebar-bottom"><div class="profile-avatar" id="profile-avatar">G</div><div class="profile-copy"><strong>Гость</strong><span>Microsoft account</span><small id="profile-client-version">ORCHESTRA v0.2.1 · MC 1.21.11</small></div><span class="profile-more">●</span></div>
+    <div class="profile-wrap" id="profile-wrap">
+      <section class="profile-popover" id="profile-popover" aria-label="Меню профиля" hidden>
+        <div class="profile-popover-banner"></div>
+        <div class="profile-popover-head"><div class="profile-avatar profile-avatar-large" id="profile-avatar-large">G</div><div class="profile-popover-identity"><strong id="profile-menu-name">Гость</strong><span id="profile-menu-status">Не авторизован</span></div></div>
+        <div class="profile-popover-meta"><span>ORCHESTRA</span><strong id="profile-menu-client-version">v0.2.2</strong><span>MINECRAFT</span><strong id="profile-menu-game-version">1.21.11</strong></div>
+        <div class="profile-popover-actions">
+          <button type="button" id="profile-account-action">Войти через Microsoft</button>
+          <button type="button" id="profile-switch-account" hidden>Сменить аккаунт</button>
+          <button type="button" id="profile-logout" class="profile-logout" hidden>Выйти из аккаунта</button>
+        </div>
+      </section>
+      <button class="sidebar-bottom profile-trigger" id="profile-trigger" type="button" aria-expanded="false" aria-controls="profile-popover">
+        <span class="profile-avatar" id="profile-avatar">G</span>
+        <span class="profile-copy"><strong>Гость</strong><span>Войди, чтобы играть</span><small id="profile-client-version">ORCHESTRA v0.2.2 · MC 1.21.11</small></span>
+        <span class="profile-more">⌃</span>
+      </button>
+    </div>
     <div class="sidebar-foot">BUILT DIFFERENT <b>✳</b></div>
   </aside>
   <main class="main">
