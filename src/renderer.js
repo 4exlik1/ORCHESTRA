@@ -40,7 +40,12 @@ function syncPlayButton() {
   playButton.innerHTML = gameRunning ? 'ИГРА ЗАПУЩЕНА <span>●</span>' : launching ? 'ЗАПУСК… <span>◌</span>' : 'ИГРАТЬ <span>▶</span>';
 }
 function updateProfileVersion() {
-  if (profileClientVersion) profileClientVersion.textContent = `ORCHESTRA v${window.orchestra?.version || "—"} · MC ${selectedVersion || "—"}`;
+  const appVersion = window.orchestra?.version || "—";
+  if (profileClientVersion) profileClientVersion.textContent = `ORCHESTRA v${appVersion} · MC ${selectedVersion || "—"}`;
+  const menuClient = document.getElementById("profile-menu-client-version");
+  const menuGame = document.getElementById("profile-menu-game-version");
+  if (menuClient) menuClient.textContent = "v" + appVersion;
+  if (menuGame) menuGame.textContent = selectedVersion || "—";
 }
 function setAccountState(state) {
   connected = Boolean(state.connected);
