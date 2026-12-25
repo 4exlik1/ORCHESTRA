@@ -135,8 +135,12 @@ ipcMain.handle("minecraft:launch", async (_event, version) => {
     for (const [event, detail] of Object.entries(steps)) {
       gameLauncher.on(event, data => {
         let progress = null;
-        if (event === "launch_download" && data?.total?.amount) {
-          progress = Math.min(100, Math.round(data.downloaded.amount / data.total.amount * 100));
+        if (event === "launch_download") {
+          const downloaded = Number(data?.downloaded?.amount);
+          const total = Number(data?.total?.amount);
+          if (Number.isFinite(downloaded) && Number.isFinite(total) && total > 0) {
+            progress = Math.max(0, Math.min(100, Math.round(downloaded / total * 100)));
+          }
         }
         sendGameStatus(event, detail, progress);
       });
