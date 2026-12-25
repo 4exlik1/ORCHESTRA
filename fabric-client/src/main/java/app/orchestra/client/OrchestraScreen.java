@@ -2,205 +2,168 @@ package app.orchestra.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 
-/**
- * ORCHESTRA's in-game control center.
- * All controls in this screen modify the persisted client HUD configuration.
- */
+/** Animated, searchable ORCHESTRA ClickGUI. */
 public final class OrchestraScreen extends Screen {
-    private enum Page { HOME, MODULES, HUD, VISUALS }
+    private enum Page { MODULES, HUD, VISUALS }
+    private Page page = Page.MODULES;
+    private String search = "";
+    private int left, top;
+    private float open = 0f;
+    private int selectedAccent = 0;
+    private static final int TEXT=0xFFF4EFFA, MUTED=0xFFB8ADC8, BG=0xF5100D19, CARD=0xE91D1729;
 
-    private final Page page;
-    private static final int PANEL = 0xF012101C;
-    private static final int SIDEBAR = 0xF51A1525;
-    private static final int CARD = 0xE91D1729;
-    private static final int CARD_HOVER = 0xFF292039;
-    private static final int TEXT = 0xFFF4EFFA;
-    private static final int MUTED = 0xFFB5A9C6;
-    private int left, top, contentX, contentW;
+    public OrchestraScreen() { super(Component.literal("ORCHESTRA ClickGUI")); }
 
-    public OrchestraScreen() { this(Page.HOME); }
-
-    private OrchestraScreen(Page page) {
-        super(Component.literal("ORCHESTRA"));
-        this.page = page;
+    @Override protected void init() {
+        left=Math.max(8,(width-610)/2);
+        top=Math.max(8,(height-390)/2);
+        open=0f;
     }
 
-    private void navigate(Page next) {
-        Minecraft.getInstance().setScreen(new OrchestraScreen(next));
+    @Override public void tick() { if(open<1f) open=Math.min(1f,open+0.12f); }
+
+    private int accent() { return OrchestraConfig.accentColor(); }
+    private void save(Runnable r) { r.run(); OrchestraConfig.save(); }
+    private boolean inside(double mx,double my,int x,int y,int w,int h) {
+        return mx>=x && mx<=x+w && my>=y && my<=y+h;
+    }
+    private void panel(GuiGraphics g,int x,int y,int w,int h,int color) {
+        g.fill(x,y,x+w,y+h,color);
+        g.renderOutline(x,y,w,h,0x805B496F);
+    }
+    private void text(GuiGraphics g,String s,int x,int y,int color) {
+        g.drawString(font,s,x,y,color,false);
     }
 
-    private void button(String label, int x, int y, int w, Runnable action) {
-        addRenderableWidget(Button.builder(Component.literal(label), b -> action.run())
-            .bounds(x, y, w, 24).build());
-    }
+    @Override public void render(GuiGraphics g,int mx,int my,float delta) {
+        int a=accent();
+        g.fill(0,0,width,height,0xB9080710);
+        int slide=(int)((1f-open)*24);
+        int x=left, y=top+slide;
+        g.fill(x,y,x+610,y+390,BG);
+        g.renderOutline(x,y,610,390,0xFF59436E);
+        g.fill(x,y,x+610,y+3,a);
+        g.fill(x,y+3,x+150,y+390,0xF4191423);
+        text(g,"ORCHESTRA",x+18,y+15,TEXT);
+        text(g,"1.21.1  /  CLIENT",x+475,y+16,MUTED);
+        text(g,"CLICKGUI",x+18,y+43,a);
 
-    private void toggle(String label, boolean enabled, int x, int y, int w, Runnable action) {
-        button((enabled ? "●  " : "○  ") + label + (enabled ? "     ON" : "     OFF"),
-            x, y, w, action);
-    }
+        String[] nav={"MODULES","HUD EDITOR","VISUALS"};
+        Page[] pages=Page.values();
+        for(int i=0;i<nav.length;i++){
+            int ny=y+75+i*39;
+            boolean active=page==pages[i];
+            g.fill(x+9,ny,x+141,ny+30,active?0xFF302341:0x70221B2D);
+            if(active) g.fill(x+9,ny,x+12,ny+30,a);
+            text(g,nav[i],x+21,ny+11,active?TEXT:MUTED);
+        }
+        text(g,"RIGHT SHIFT",x+19,y+346,MUTED);
+        text(g,"ORCHESTRA CLIENT",x+18,y+370,0xFF766B82);
 
-    private void change(Runnable mutation) {
-        mutation.run();
-        OrchestraConfig.save();
-        navigate(page);
-    }
-
-    private String accentName() {
-        return switch (OrchestraConfig.accent) {
-            case 1 -> "LAVENDER";
-            case 2 -> "MAGENTA";
-            default -> "VIOLET";
-        };
-    }
-
-    @Override
-    protected void init() {
-        left = Math.max(12, (width - 540) / 2);
-        top = Math.max(12, (height - 350) / 2);
-        contentX = left + 158;
-        contentW = 366;
-
-        button("⌂   OVERVIEW", left + 12, top + 58, 130, () -> navigate(Page.HOME));
-        button("▦   MODULES", left + 12, top + 91, 130, () -> navigate(Page.MODULES));
-        button("▣   HUD EDITOR", left + 12, top + 124, 130, () -> navigate(Page.HUD));
-        button("◈   VISUALS", left + 12, top + 157, 130, () -> navigate(Page.VISUALS));
-        button("✕   CLOSE", left + 12, top + 298, 130, this::onClose);
-
-        switch (page) {
-            case HOME -> {
-                button("OPEN MODULES  →", contentX + 8, top + 220, 166, () -> navigate(Page.MODULES));
-                button("CUSTOMIZE HUD  →", contentX + 190, top + 220, 166, () -> navigate(Page.HUD));
+        int cx=x+166;
+        if(page==Page.MODULES){
+            text(g,"MODULES",cx,y+48,TEXT);
+            text(g,"HUD / INFORMATION",cx+105,y+49,a);
+            g.fill(cx,y+70,cx+428,y+98,0xFF211A2C);
+            g.renderOutline(cx,y+70,428,28,0xFF514064);
+            text(g,"⌕  "+(search.isEmpty()?"Search modules...":search),cx+10,y+80,search.isEmpty()?MUTED:TEXT);
+            String[] names={"Watermark","Coordinates","FPS Counter","Sprint Status"};
+            String[] desc={"ORCHESTRA client branding","Player XYZ position","Live frames per second","Shows sprint state"};
+            boolean[] enabled={OrchestraConfig.watermark,OrchestraConfig.coordinates,OrchestraConfig.fps,OrchestraConfig.sprintStatus};
+            for(int i=0;i<4;i++){
+                if(!search.isEmpty()&&!names[i].toLowerCase().contains(search.toLowerCase())) continue;
+                int col=i%2,row=i/2, bx=cx+col*218,by=y+113+row*105;
+                boolean hover=inside(mx,my,bx,by,204,88);
+                panel(g,bx,by,204,88,hover?0xFF2C223A:CARD);
+                g.fill(bx,by,bx+3,by+88,a);
+                text(g,names[i],bx+13,by+15,TEXT);
+                text(g,desc[i],bx+13,by+34,MUTED);
+                int sx=bx+151,sy=by+58;
+                g.fill(sx,sy,sx+40,sy+18,enabled[i]?a:0xFF51475B);
+                g.fill(sx+(enabled[i]?23:2),sy+2,sx+(enabled[i]?37:16),sy+16,0xFFFFFFFF);
+                text(g,enabled[i]?"ON":"OFF",bx+13,by+62,enabled[i]?a:MUTED);
             }
-            case MODULES -> {
-                int y1 = top + 112, y2 = top + 174;
-                int w = 170;
-                toggle("Watermark", OrchestraConfig.watermark, contentX + 8, y1, w,
-                    () -> change(() -> OrchestraConfig.watermark = !OrchestraConfig.watermark));
-                toggle("Coordinates", OrchestraConfig.coordinates, contentX + 188, y1, w,
-                    () -> change(() -> OrchestraConfig.coordinates = !OrchestraConfig.coordinates));
-                toggle("FPS Counter", OrchestraConfig.fps, contentX + 8, y2, w,
-                    () -> change(() -> OrchestraConfig.fps = !OrchestraConfig.fps));
-                toggle("Sprint Status", OrchestraConfig.sprintStatus, contentX + 188, y2, w,
-                    () -> change(() -> OrchestraConfig.sprintStatus = !OrchestraConfig.sprintStatus));
+            text(g,"Click a card to toggle its HUD feature.",cx,y+334,MUTED);
+        } else if(page==Page.HUD) {
+            text(g,"HUD EDITOR",cx,y+48,TEXT);
+            text(g,"Position of the complete HUD stack",cx,y+76,MUTED);
+            panel(g,cx,y+101,428,62,CARD);
+            text(g,"X   "+OrchestraConfig.hudX,cx+18,y+117,TEXT);
+            text(g,"Y   "+OrchestraConfig.hudY,cx+220,y+117,TEXT);
+            String[] labels={"X −","X +","Y −","Y +","RESET"};
+            for(int i=0;i<labels.length;i++){
+                int bx=cx+(i%3)*145,by=y+183+(i/3)*40;
+                panel(g,bx,by,135,29,inside(mx,my,bx,by,135,29)?0xFF342744:CARD);
+                text(g,labels[i],bx+12,by+10,TEXT);
             }
-            case HUD -> {
-                int w = 170;
-                button("←  MOVE LEFT", contentX + 8, top + 142, w, () ->
-                    change(() -> OrchestraConfig.hudX = Math.max(0, OrchestraConfig.hudX - 5)));
-                button("MOVE RIGHT  →", contentX + 188, top + 142, w, () ->
-                    change(() -> OrchestraConfig.hudX = Math.min(5000, OrchestraConfig.hudX + 5)));
-                button("↑  MOVE UP", contentX + 8, top + 174, w, () ->
-                    change(() -> OrchestraConfig.hudY = Math.max(0, OrchestraConfig.hudY - 5)));
-                button("MOVE DOWN  ↓", contentX + 188, top + 174, w, () ->
-                    change(() -> OrchestraConfig.hudY = Math.min(5000, OrchestraConfig.hudY + 5)));
-                button("RESET HUD POSITION", contentX + 8, top + 220, 350, () ->
-                    change(() -> { OrchestraConfig.hudX = 12; OrchestraConfig.hudY = 12; }));
+            text(g,"HUD position is saved automatically.",cx,y+300,MUTED);
+        } else {
+            text(g,"VISUAL STYLE",cx,y+48,TEXT);
+            text(g,"Choose the main interface accent",cx,y+76,MUTED);
+            String[] names={"VIOLET","LAVENDER","MAGENTA"};
+            int[] colors={0xFF9B68FF,0xFFB36BFF,0xFFE06BFF};
+            for(int i=0;i<3;i++){
+                int bx=cx+i*145,by=y+112;
+                panel(g,bx,by,132,90,OrchestraConfig.accent==i?0xFF302341:CARD);
+                g.fill(bx+12,by+13,bx+120,by+18,colors[i]);
+                text(g,names[i],bx+12,by+39,TEXT);
+                text(g,OrchestraConfig.accent==i?"SELECTED":"CLICK TO APPLY",bx+12,by+61,MUTED);
             }
-            case VISUALS -> {
-                button("VIOLET  ·  #9B68FF", contentX + 8, top + 130, 170,
-                    () -> change(() -> OrchestraConfig.accent = 0));
-                button("LAVENDER  ·  #B36BFF", contentX + 188, top + 130, 170,
-                    () -> change(() -> OrchestraConfig.accent = 1));
-                button("MAGENTA  ·  #E06BFF", contentX + 8, top + 164, 170,
-                    () -> change(() -> OrchestraConfig.accent = 2));
-                button("SAVE SETTINGS", contentX + 188, top + 164, 170, () -> {
-                    OrchestraConfig.save();
-                    navigate(Page.VISUALS);
-                });
+            text(g,"Theme is applied to the menu and HUD.",cx,y+230,MUTED);
+        }
+        super.render(g,mx,my,delta);
+    }
+
+    @Override public boolean mouseClicked(double mx,double my,int button) {
+        if(button!=0) return super.mouseClicked(mx,my,button);
+        int x=left,y=top;
+        if(inside(mx,my,x+9,y+75,132,30)){page=Page.MODULES;search="";return true;}
+        if(inside(mx,my,x+9,y+114,132,30)){page=Page.HUD;return true;}
+        if(inside(mx,my,x+9,y+153,132,30)){page=Page.VISUALS;return true;}
+        int cx=x+166;
+        if(page==Page.MODULES){
+            if(inside(mx,my,cx,y+70,428,28)){search="";return true;}
+            String[] names={"Watermark","Coordinates","FPS Counter","Sprint Status"};
+            for(int i=0;i<4;i++){
+                if(!search.isEmpty()&&!names[i].toLowerCase().contains(search.toLowerCase())) continue;
+                int bx=cx+(i%2)*218,by=y+113+(i/2)*105;
+                if(inside(mx,my,bx,by,204,88)){
+                    final int n=i;
+                    save(()->{switch(n){case 0->OrchestraConfig.watermark=!OrchestraConfig.watermark;case 1->OrchestraConfig.coordinates=!OrchestraConfig.coordinates;case 2->OrchestraConfig.fps=!OrchestraConfig.fps;case 3->OrchestraConfig.sprintStatus=!OrchestraConfig.sprintStatus;}});
+                    return true;
+                }
+            }
+        } else if(page==Page.HUD){
+            for(int i=0;i<5;i++){
+                int bx=cx+(i%3)*145,by=y+183+(i/3)*40;
+                if(inside(mx,my,bx,by,135,29)){
+                    final int n=i;
+                    save(()->{switch(n){case 0->OrchestraConfig.hudX=Math.max(0,OrchestraConfig.hudX-5);case 1->OrchestraConfig.hudX=Math.min(5000,OrchestraConfig.hudX+5);case 2->OrchestraConfig.hudY=Math.max(0,OrchestraConfig.hudY-5);case 3->OrchestraConfig.hudY=Math.min(5000,OrchestraConfig.hudY+5);default->{OrchestraConfig.hudX=12;OrchestraConfig.hudY=12;}}});
+                    return true;
+                }
+            }
+        } else {
+            for(int i=0;i<3;i++) if(inside(mx,my,cx+i*145,y+112,132,90)){
+                final int n=i; save(()->OrchestraConfig.accent=n); return true;
             }
         }
+        return true;
     }
 
-    private void card(GuiGraphics g, int x, int y, int w, int h, int accent) {
-        g.fill(x, y, x + w, y + h, CARD);
-        g.fill(x, y, x + 2, y + h, accent);
-        g.renderOutline(x, y, w, h, 0x805B496F);
+    @Override public boolean charTyped(char c,int modifiers) {
+        if(page==Page.MODULES && !Character.isISOControl(c) && search.length()<24){search+=c;return true;}
+        return super.charTyped(c,modifiers);
     }
-
-    private String pageTitle() {
-        return switch (page) {
-            case HOME -> "YOUR CLIENT AT A GLANCE";
-            case MODULES -> "HUD MODULES";
-            case HUD -> "HUD LAYOUT";
-            case VISUALS -> "APPEARANCE";
-        };
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        int accent = OrchestraConfig.accentColor();
-        g.fill(0, 0, width, height, 0xB9080710);
-        g.fill(left, top, left + 540, top + 350, PANEL);
-        g.renderOutline(left, top, 540, 350, 0xFF514064);
-        g.fill(left, top, left + 540, top + 3, accent);
-        g.fill(left, top + 34, left + 150, top + 350, SIDEBAR);
-        g.fill(left + 149, top + 34, left + 151, top + 350, 0xFF40334F);
-
-        g.drawString(font, "ORCHESTRA", left + 16, top + 13, TEXT, false);
-        g.drawString(font, "CLIENT  /  1.21.1", left + 410, top + 14, MUTED, false);
-        g.drawString(font, "CONTROL CENTER", left + 16, top + 43, accent, false);
-        g.drawString(font, pageTitle(), contentX + 8, top + 55, TEXT, false);
-
-        switch (page) {
-            case HOME -> {
-                card(g, contentX + 8, top + 82, 350, 62, accent);
-                g.drawString(font, "WELCOME TO ORCHESTRA", contentX + 20, top + 96, TEXT, false);
-                g.drawString(font, "Your client. Your layout. Your style.", contentX + 20, top + 116, MUTED, false);
-                card(g, contentX + 8, top + 154, 168, 54, accent);
-                card(g, contentX + 190, top + 154, 168, 54, accent);
-                g.drawString(font, "ACTIVE HUD", contentX + 20, top + 166, MUTED, false);
-                g.drawString(font, enabledCount() + " / 4 MODULES", contentX + 20, top + 185, TEXT, false);
-                g.drawString(font, "ACCENT", contentX + 202, top + 166, MUTED, false);
-                g.drawString(font, accentName(), contentX + 202, top + 185, accent, false);
-                g.drawString(font, "Right Shift  ·  Open / close menu", contentX + 12, top + 265, MUTED, false);
-            }
-            case MODULES -> {
-                g.drawString(font, "Toggle the information shown on your screen.", contentX + 8, top + 82, MUTED, false);
-                card(g, contentX + 8, top + 104, 170, 56, accent);
-                card(g, contentX + 188, top + 104, 170, 56, accent);
-                card(g, contentX + 8, top + 166, 170, 56, accent);
-                card(g, contentX + 188, top + 166, 170, 56, accent);
-                g.drawString(font, "BRANDING", contentX + 18, top + 112, MUTED, false);
-                g.drawString(font, "POSITION", contentX + 198, top + 112, MUTED, false);
-                g.drawString(font, "PERFORMANCE", contentX + 18, top + 174, MUTED, false);
-                g.drawString(font, "MOVEMENT", contentX + 198, top + 174, MUTED, false);
-            }
-            case HUD -> {
-                g.drawString(font, "Move the HUD stack in 5-pixel steps.", contentX + 8, top + 82, MUTED, false);
-                card(g, contentX + 8, top + 104, 350, 28, accent);
-                g.drawString(font, "CURRENT POSITION     X: " + OrchestraConfig.hudX
-                    + "     Y: " + OrchestraConfig.hudY, contentX + 18, top + 114, TEXT, false);
-                card(g, contentX + 8, top + 260, 350, 36, accent);
-                g.drawString(font, "Preview position is saved automatically.", contentX + 18, top + 273, MUTED, false);
-            }
-            case VISUALS -> {
-                g.drawString(font, "Choose the accent used by panels and HUD widgets.", contentX + 8, top + 82, MUTED, false);
-                card(g, contentX + 8, top + 104, 350, 84, accent);
-                g.fill(contentX + 22, top + 120, contentX + 48, top + 146, accent);
-                g.drawString(font, "ACTIVE ACCENT", contentX + 60, top + 120, MUTED, false);
-                g.drawString(font, accentName(), contentX + 60, top + 139, TEXT, false);
-            }
+    @Override public boolean keyPressed(int key,int scan,int modifiers) {
+        if(key==GLFW.GLFW_KEY_ESCAPE){onClose();return true;}
+        if(page==Page.MODULES && key==GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()){
+            search=search.substring(0,search.length()-1);return true;
         }
-
-        super.render(g, mouseX, mouseY, delta);
+        return super.keyPressed(key,scan,modifiers);
     }
-
-    private int enabledCount() {
-        int count = 0;
-        if (OrchestraConfig.watermark) count++;
-        if (OrchestraConfig.coordinates) count++;
-        if (OrchestraConfig.fps) count++;
-        if (OrchestraConfig.sprintStatus) count++;
-        return count;
-    }
-
-    @Override
-    public void onClose() {
-        OrchestraConfig.save();
-        Minecraft.getInstance().setScreen(null);
-    }
+    @Override public void onClose(){OrchestraConfig.save();Minecraft.getInstance().setScreen(null);}
 }
