@@ -1,8 +1,7 @@
 {
-  "required": true,
+  "required": false,
   "package": "app.orchestra.client.mixin",
-  "refmap": "orchestra-refmap.json",
   "compatibilityLevel": "JAVA_21",
-  "client": ["TitleScreenMixin"],
+  "client": [],
   "injectors": { "defaultRequire": 1 }
 }
