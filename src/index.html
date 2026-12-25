@@ -52,14 +52,14 @@
           <article class="panel version-panel">
             <div class="panel-top"><span class="panel-icon purple">◈</span><span class="panel-kicker">ВЫБРАННАЯ ВЕРСИЯ</span><span class="status-pill">MOJANG</span></div>
             <div class="version-name">Minecraft <strong id="version-value">Загрузка…</strong></div>
-            <div class="version-meta"><span class="dot"></span> Последний релиз <b id="latest-release">—</b></div><div class="version-meta">Статус: <b id="install-state">Не установлена</b></div>
+            <div class="version-meta"><span class="dot"></span> Последний релиз <b id="latest-release">—</b></div><div class="version-meta">Статус: <b id="install-state">Не установлена</b></div><div class="version-meta">Статус: <b id="install-state">Не установлена</b></div>
             <div class="panel-divider"></div><div class="panel-bottom"><span>ВЕРСИЯ ИГРЫ</span><button class="text-button" data-page="instances">Все версии <span>→</span></button></div>
           </article>
           <article class="panel account-panel">
             <div class="panel-top"><span class="panel-icon blue">◎</span><span class="panel-kicker">MICROSOFT ACCOUNT</span><span class="account-state" id="account-state">НЕ ПОДКЛЮЧЁН</span></div>
             <div class="account-title">Твой аккаунт</div>
-            <p>Подключение через официальный Microsoft-вход появится в следующем этапе. Пароль останется у Microsoft.</p>
-            <div class="panel-bottom"><span>АВТОРИЗАЦИЯ</span><span class="lock-label">OAUTH</span></div>
+            <p id="account-description">Войди через официальное окно Microsoft. ORCHESTRA не получает и не хранит твой пароль.</p>
+            <div class="account-actions"><button class="outline-button" id="account-login">ВОЙТИ ЧЕРЕЗ MICROSOFT</button><button class="text-button" id="account-logout" hidden>Выйти</button></div>
           </article>
         </div>
         <div class="launch-progress" id="launch-progress" hidden><div class="progress-top"><strong id="launch-status">Подготовка игры…</strong><span id="launch-percent">0%</span></div><div class="progress-track"><span id="launch-progress-bar"></span></div><p id="launch-detail">Подключаемся к официальным серверам Minecraft.</p></div>
