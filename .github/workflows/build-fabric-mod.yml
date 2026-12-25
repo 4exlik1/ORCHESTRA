@@ -28,8 +28,8 @@ jobs:
         run: gradle build
       - uses: actions/upload-artifact@v4
         with:
-          name: ORCHESTRA-Fabric-1.21.11
-          path: fabric-client/build/libs/ORCHESTRA-Fabric-1.21.11-*.jar
+          name: ORCHESTRA-Fabric-1.21.1
+          path: fabric-client/build/libs/ORCHESTRA-Fabric-1.21.1-*.jar
           if-no-files-found: error
           retention-days: 30
       - name: Attach Fabric mod to GitHub Release
@@ -37,4 +37,4 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.release.tag_name }}
-          files: fabric-client/build/libs/ORCHESTRA-Fabric-1.21.11-*.jar
+          files: fabric-client/build/libs/ORCHESTRA-Fabric-1.21.1-*.jar
