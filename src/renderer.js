@@ -89,5 +89,22 @@ document.getElementById("refresh-versions").addEventListener("click", () => {
   loadVersions(true);
 });
 
+const updateStatus = document.getElementById("update-status");
+const updateButton = document.getElementById("check-updates");
+
+if (updateButton && window.orchestra?.updater) {
+  updateButton.addEventListener("click", async () => {
+    updateButton.disabled = true;
+    updateStatus.textContent = "Проверяем обновления…";
+    const result = await window.orchestra.updater.check();
+    if (!result.ok) updateStatus.textContent = result.message;
+    updateButton.disabled = false;
+  });
+
+  window.orchestra.updater.onStatus(({ status, detail }) => {
+    updateStatus.textContent = detail || status;
+  });
+}
+
 if (window.orchestra) document.title = window.orchestra.appName;
 loadVersions();
