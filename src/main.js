@@ -17,9 +17,9 @@ function createWindow() {
   window.loadFile(path.join(__dirname, "index.html"));
 }
 
-ipcMain.handle("minecraft:list-versions", async () => {
+ipcMain.handle("minecraft:list-versions", async (_event, forceRefresh = false) => {
   const cacheIsFresh = manifestCache && Date.now() - manifestFetchedAt < 10 * 60 * 1000;
-  if (cacheIsFresh) return { ok: true, ...manifestCache, cached: true };
+  if (cacheIsFresh && !forceRefresh) return { ok: true, ...manifestCache, cached: true };
 
   try {
     const response = await fetch(VERSION_MANIFEST_URL, {
@@ -37,7 +37,6 @@ ipcMain.handle("minecraft:list-versions", async () => {
         id: item.id,
         type: item.type,
         releaseTime: item.releaseTime,
-        url: item.url
       }));
 
     manifestCache = {
