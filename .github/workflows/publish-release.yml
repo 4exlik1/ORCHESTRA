@@ -20,7 +20,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Verify release tag
         run: node -e "if ('v' + require('./package.json').version !== process.env.GITHUB_REF_NAME) { console.error('Tag must match package.json version.'); process.exit(1); }"
