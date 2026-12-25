@@ -85,7 +85,13 @@ public final class OrchestraScreen extends Screen {
         OrchestraRender.outline(g,x,y,w,h,0x805B496F);
     }
     private void text(GuiGraphics g,String value,int x,int y,int color) {
-        OrchestraRender.text(g,font,value,x,y,color);
+        // Keep Minecraft's bitmap font at native resolution. Scaling the whole
+        // pose makes glyphs land between pixels at common GUI scales and look blurred.
+        g.pose().popPose();
+        OrchestraRender.text(g,font,value,
+            (int)Math.round(uiOffsetX + x * uiScale),
+            (int)Math.round(uiOffsetY + y * uiScale),color);
+        g.pose().pushPose();
     }
     private boolean enabled(int index) {
         return switch(index) {
