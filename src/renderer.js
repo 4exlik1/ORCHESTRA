@@ -205,3 +205,40 @@ if (updateButton && window.orchestra?.updater) {
   setAccountState(await window.orchestra.account.status());
   await loadVersions();
 })();
+
+
+// Soft synthesized UI sounds. Audio starts only after the user interacts with the app.
+let orchestraAudio = null;
+let lastHoverSound = 0;
+function playUiTone(kind="hover") {
+  if (localStorage.getItem("orchestra.setting.settings.sounds")==="false") return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    orchestraAudio ||= new AudioCtx();
+    if (orchestraAudio.state==="suspended") orchestraAudio.resume();
+    const now=orchestraAudio.currentTime;
+    const osc=orchestraAudio.createOscillator();
+    const gain=orchestraAudio.createGain();
+    const filter=orchestraAudio.createBiquadFilter();
+    const isClick=kind==="click";
+    osc.type="sine";
+    osc.frequency.setValueAtTime(isClick?620:480,now);
+    osc.frequency.exponentialRampToValueAtTime(isClick?920:660,now+(isClick?.11:.075));
+    filter.type="lowpass";filter.frequency.value=1800;
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(isClick?.035:.018,now+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+(isClick?.16:.11));
+    osc.connect(filter);filter.connect(gain);gain.connect(orchestraAudio.destination);
+    osc.start(now);osc.stop(now+(isClick?.17:.12));
+  } catch {}
+}
+document.addEventListener("pointerover",event=>{
+  const target=event.target.closest("button,.nav-item,.module-card,.visual-card");
+  if(!target||target.contains(event.relatedTarget))return;
+  const now=performance.now();if(now-lastHoverSound<75)return;lastHoverSound=now;
+  playUiTone("hover");
+});
+document.addEventListener("click",event=>{
+  if(event.target.closest("button,.nav-item,.module-card,.visual-card"))playUiTone("click");
+});
