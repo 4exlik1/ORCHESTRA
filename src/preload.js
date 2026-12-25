@@ -21,6 +21,9 @@ contextBridge.exposeInMainWorld("orchestra", Object.freeze({
     logout: () => ipcRenderer.invoke("account:logout"),
     onStatus: callback => subscribe("account:status", callback)
   }),
+  mods: Object.freeze({
+    openArchive: () => ipcRenderer.invoke("mods:open-archive")
+  }),
   updater: Object.freeze({
     check: () => ipcRenderer.invoke("updater:check"),
     onStatus: callback => subscribe("updater:status", callback)
