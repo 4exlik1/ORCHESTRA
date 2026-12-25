@@ -1,6 +1,6 @@
 {
   "name": "orchestra-launcher",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "ORCHESTRA — standalone Minecraft launcher",
   "main": "src/main.js",
   "scripts": {
