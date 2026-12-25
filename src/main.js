@@ -125,19 +125,27 @@ function safeModFilename(name) {
   if (!clean.toLowerCase().endsWith(".jar")) throw new Error("Сервер вернул файл, который не является JAR-модом.");
   return clean;
 }
-async function downloadModFile(url, filename, expectedSha512) {
+async function downloadModFile(url, filename, expectedHash, hashAlgorithm = "sha512") {
   const parsed = new URL(url);
-  if (parsed.protocol !== "https:" || !["cdn.modrinth.com", "mediafilez.forgecdn.net", "edge.forgecdn.net", "github.com", "release-assets.githubusercontent.com"].includes(parsed.hostname)) throw new Error("Источник файла не прошёл проверку безопасности.");
+  if (parsed.protocol !== "https:" || !["cdn.modrinth.com", "mediafilez.forgecdn.net", "edge.forgecdn.net", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"].includes(parsed.hostname)) throw new Error("Источник файла не прошёл проверку безопасности.");
   const response = await fetch(parsed, { signal: AbortSignal.timeout(60000) });
   if (!response.ok) throw new Error("Не удалось скачать мод (HTTP " + response.status + ").");
   const buffer = Buffer.from(await response.arrayBuffer());
   if (buffer.length > 200 * 1024 * 1024) throw new Error("Файл слишком большой (лимит 200 МБ).");
-  if (expectedSha512) {
-    const actual = require("node:crypto").createHash("sha512").update(buffer).digest("hex");
-    if (actual.toLowerCase() !== expectedSha512.toLowerCase()) throw new Error("Контрольная сумма мода не совпала. Файл не установлен.");
+  if (expectedHash) {
+    const actual = require("node:crypto").createHash(hashAlgorithm).update(buffer).digest("hex");
+    if (actual.toLowerCase() !== expectedHash.toLowerCase()) throw new Error("Контрольная сумма мода не совпала. Файл не установлен.");
   }
   fs.mkdirSync(MODS_DIR(), { recursive: true });
-  fs.writeFileSync(path.join(MODS_DIR(), safeModFilename(filename)), buffer);
+  const target = path.join(MODS_DIR(), safeModFilename(filename));
+  const temporary = target + ".download";
+  try {
+    fs.writeFileSync(temporary, buffer);
+    fs.renameSync(temporary, target);
+  } catch (error) {
+    try { fs.rmSync(temporary, { force: true }); } catch {}
+    throw error;
+  }
 }
 async function installModrinthVersion(versionId, visited = new Set()) {
   if (visited.has(versionId)) return;
@@ -223,17 +231,30 @@ ipcMain.handle("mods:save-curseforge-key", async (_event, key) => {
 
 async function ensureOrchestraClientMod() {
   fs.mkdirSync(MODS_DIR(), { recursive: true });
-  const existing = fs.readdirSync(MODS_DIR()).some(name => /^ORCHESTRA-Fabric-1\.21\.11.*\.jar$/i.test(name));
-  if (existing) return;
+  const installed = fs.readdirSync(MODS_DIR()).filter(name => /^ORCHESTRA-Fabric-1\.21\.11.*\.jar$/i.test(name));
   const response = await fetch("https://api.github.com/repos/4exlik1/ORCHESTRA/releases/latest", {
     headers: { "Accept": "application/vnd.github+json", "User-Agent": "ORCHESTRA-Launcher" },
     signal: AbortSignal.timeout(20000)
   });
-  if (!response.ok) throw new Error("ORCHESTRA Fabric-мод ещё не опубликован. Дождись релиза клиента с Fabric JAR.");
+  if (!response.ok) {
+    if (installed.length) return { updated: false, version: installed[0] };
+    throw new Error("ORCHESTRA Fabric-мод ещё не опубликован. Сначала опубликуй GitHub Release с Fabric JAR.");
+  }
   const release = await response.json();
-  const asset = (release.assets || []).find(item => /^ORCHESTRA-Fabric-1\.21\.11.*\.jar$/i.test(item.name));
-  if (!asset) throw new Error("В последнем релизе пока нет ORCHESTRA Fabric-мода. Дождись публикации релиза 0.2.0.");
-  await downloadModFile(asset.browser_download_url, asset.name);
+  const asset = (release.assets || []).find(item => /^ORCHESTRA-Fabric-1\.21\.11-[0-9][0-9A-Za-z.+-]*\.jar$/i.test(item.name));
+  if (!asset) {
+    if (installed.length) return { updated: false, version: installed[0] };
+    throw new Error("В последнем GitHub Release нет Fabric JAR. Опубликуй релиз с файлом ORCHESTRA-Fabric-1.21.11-<версия>.jar.");
+  }
+  const currentName = installed.find(name => name === asset.name);
+  if (currentName) return { updated: false, version: currentName };
+  sendGameStatus("preparing", "Найдено обновление ORCHESTRA Client. Скачиваем…", 0);
+  const digest = typeof asset.digest === "string" && asset.digest.startsWith("sha256:") ? asset.digest.slice(7) : null;
+  await downloadModFile(asset.browser_download_url, asset.name, digest, "sha256");
+  for (const oldName of installed) {
+    try { fs.rmSync(path.join(MODS_DIR(), oldName), { force: true }); } catch {}
+  }
+  return { updated: true, version: asset.name };
 }
 async function ensureFabricApiMod() {
   const hasApi = fs.existsSync(MODS_DIR()) && fs.readdirSync(MODS_DIR()).some(name => /^fabric-api-.*1\.21\.11.*\.jar$/i.test(name));
