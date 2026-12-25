@@ -14,6 +14,7 @@
     <div class="side-label">YOUR CLIENT</div>
     <nav class="nav">
       <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Главная</span></button>
+      <button class="nav-item" data-page="modrinth"><span class="nav-icon">⬡</span><span>Modrinth</span><span class="nav-count">NEW</span></button>
       <button class="nav-item" data-page="modules"><span class="nav-icon">◈</span><span>Модули</span></button>
       <button class="nav-item" data-page="hud"><span class="nav-icon">▣</span><span>HUD editor</span></button>
       <button class="nav-item" data-page="visuals"><span class="nav-icon">✧</span><span>Визуалы</span></button>
@@ -65,6 +66,23 @@
         <article class="panel account-panel"><div class="panel-top"><span class="panel-icon blue">◎</span><span class="panel-kicker">MICROSOFT ACCOUNT</span><span class="account-state" id="account-state">НЕ ПОДКЛЮЧЁН</span></div><div class="account-title">Твой аккаунт</div><p id="account-description">Войди через официальное окно Microsoft. ORCHESTRA не получает и не хранит твой пароль.</p><div class="account-actions"><button class="outline-button" id="account-login">ВОЙТИ ЧЕРЕЗ MICROSOFT</button><button class="text-button" id="account-logout" hidden>Выйти</button></div></article>
       </div>
       <div class="launch-progress" id="launch-progress" hidden><div class="progress-top"><strong id="launch-status">Подготовка игры…</strong><span id="launch-percent">0%</span></div><div class="progress-track"><span id="launch-progress-bar"></span></div><p id="launch-detail">Подключаемся к официальным серверам Minecraft.</p></div>
+    </section>
+
+    <section class="page" id="page-modrinth">
+      <div class="page-heading modrinth-heading">
+        <div><div class="eyebrow muted">MODRINTH · COMMUNITY LIBRARY</div><h1>Mod <span>market</span></h1><p>Находи и устанавливай моды прямо в выбранный профиль Minecraft.</p></div>
+        <div class="modrinth-profile-chip"><span class="live-dot"></span><span id="mods-profile-label">1.21.1 · FABRIC</span></div>
+      </div>
+      <div class="modrinth-toolbar">
+        <div class="mod-search-wrap"><span>⌕</span><input id="mods-search" type="search" placeholder="Поиск модов: Sodium, Iris, Xaero's…" autocomplete="off"><button id="mods-search-button" class="primary-button">НАЙТИ</button></div>
+        <button id="mods-refresh" class="outline-button">↻ ОБНОВИТЬ</button>
+      </div>
+      <div class="modrinth-filterline"><span id="mods-result-status">Популярные моды для выбранного профиля</span><span class="modrinth-source">SOURCE · MODRINTH API</span></div>
+      <div id="mods-notice" class="mods-notice" role="status">Каталог учитывает версию Minecraft и загрузчик из раздела «Версии игры».</div>
+      <div id="mods-results" class="modrinth-grid"><div class="catalog-loading">Загружаем каталог Modrinth…</div></div>
+      <div class="installed-mods-head"><div><div class="eyebrow muted">ACTIVE INSTANCE</div><h2>Установленные файлы</h2></div><button id="mods-open-folder" class="outline-button">ОТКРЫТЬ ПАПКУ ↗</button></div>
+      <div id="mods-installed" class="installed-mods-list"><div class="catalog-loading">Проверяем профиль…</div></div>
+      <p class="modrinth-footnote">Моды устанавливаются только в папку выбранного профиля. Перед установкой проверь описание и совместимость на странице проекта.</p>
     </section>
 
     <section class="page" id="page-modules">
