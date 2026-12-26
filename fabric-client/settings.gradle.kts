@@ -1,4 +1,11 @@
 pluginManagement {
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == "dev.kikugie.stonecutter") {
+                useModule("dev.kikugie:stonecutter:${requested.version}")
+            }
+        }
+    }
     repositories {
         mavenCentral()
         gradlePluginPortal()
