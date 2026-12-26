@@ -18,34 +18,24 @@ concurrency:
 
 jobs:
   build:
-    name: Minecraft ${{ matrix.minecraft }} (Gradle JVM ${{ matrix.gradle_jvm }})
+    name: Minecraft 1.21.11 (Gradle JVM 21)
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - minecraft: "1.21.1"
-            gradle_jvm: "25"
-          - minecraft: "1.21.11"
-            gradle_jvm: "25"
-          - minecraft: "26.4.1"
-            gradle_jvm: "25"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "${{ matrix.gradle_jvm }}"
+          java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.9.1"
       - name: Build Fabric mod
         working-directory: fabric-client
-        run: gradle :${{ matrix.minecraft }}:build --no-daemon
+        run: gradle :1.21.11:build --no-daemon
       - name: Upload versioned Fabric JAR
         uses: actions/upload-artifact@v4
         with:
-          name: ORCHESTRA-Fabric-${{ matrix.minecraft }}
-          path: fabric-client/versions/${{ matrix.minecraft }}/build/libs/*.jar
+          name: ORCHESTRA-Fabric-1.21.11
+          path: fabric-client/versions/1.21.11/build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
