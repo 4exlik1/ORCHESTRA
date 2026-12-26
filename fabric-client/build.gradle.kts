@@ -66,8 +66,11 @@ tasks.withType<JavaCompile>().configureEach {
 tasks.register("verifyClientJar") {
     dependsOn(tasks.named(runtimeJarTask))
     doLast {
-        val archive = tasks.named<org.gradle.api.tasks.bundling.Jar>(runtimeJarTask)
-            .get().archiveFile.get().asFile
+        val archiveTask = tasks.named(runtimeJarTask).get()
+        val archive = archiveTask.outputs.files.singleFile
+        if (!archive.isFile) {
+            throw GradleException("ORCHESTRA runtime JAR was not produced: $archive")
+        }
         ZipFile(archive).use { zip ->
             val requiredEntries = mutableListOf("app/orchestra/client/mixin/TitleScreenMixin.class")
             if (sc.current.parsed < "26.1") requiredEntries.add("orchestra-refmap.json")
