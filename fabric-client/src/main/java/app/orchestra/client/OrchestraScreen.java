@@ -22,10 +22,10 @@ public final class OrchestraScreen extends Screen {
     private static final int SETTINGS_LEFT = 445;
     private static final int SETTINGS_RIGHT = 740;
 
-    private static final int BG = 0xE9110E17;
-    private static final int PANEL = 0xFF1B1723;
-    private static final int PANEL_HOVER = 0xFF25202F;
-    private static final int PANEL_SELECTED = 0xFF30243D;
+    private static final int BG = 0xF20D0B13;
+    private static final int PANEL = 0xFF191620;
+    private static final int PANEL_HOVER = 0xFF282331;
+    private static final int PANEL_SELECTED = 0xFF352744;
     private static final int WHITE = 0xFFF4F0F8;
     private static final int GREY = 0xFFAAA2B5;
     private static final int DIM = 0xFF71697D;
@@ -58,7 +58,7 @@ public final class OrchestraScreen extends Screen {
     }
 
     private void layout() {
-        scale = Math.min(1f, Math.min((width * 0.60f) / W, (height * 0.60f) / H));
+        scale = Math.min(1.72f, Math.min((width * 0.86f) / W, (height * 0.84f) / H));
         ox = (width - W * scale) / 2.0;
         oy = (height - H * scale) / 2.0;
     }
@@ -171,14 +171,15 @@ public final class OrchestraScreen extends Screen {
         int accent = accent();
         hits.clear();
 
-        g.fill(0, 0, width, height, 0x7706040B);
+        g.fill(0, 0, width, height, 0x9906040B);
         g.pose().pushMatrix();
         g.pose().translate((float) ox, (float) oy);
         g.pose().scale(scale);
 
         // Main floating panel and subtle accent edge.
-        round(g, 0, 0, W, H, 12, BG);
-        outline(g, 0, 0, W, H, 0xA65C4A70);
+        round(g, 4, 6, W, H, 15, 0x88000000);
+        round(g, 0, 0, W, H, 15, BG);
+        outline(g, 0, 0, W, H, 0xC06C587E);
         round(g, 0, 0, W, 3, 2, accent);
 
         // Header identity capsule.
@@ -193,7 +194,7 @@ public final class OrchestraScreen extends Screen {
         rect(g, 430, 12, 1, H - 24, 0x665B5068);
 
         renderSidebar(g, accent);
-        renderModuleLibrary(g, accent);
+        renderModuleLibrary(g, accent, mouseX, mouseY);
         renderSettings(g, accent);
 
         g.pose().popMatrix();
@@ -256,7 +257,7 @@ public final class OrchestraScreen extends Screen {
         txt(g, "1.21.1  /  FABRIC", 15, 374, DIM);
     }
 
-    private void renderModuleLibrary(GuiGraphics g, int accent) {
+    private void renderModuleLibrary(GuiGraphics g, int accent, int mouseX, int mouseY) {
         txt(g, "MODULE LIBRARY", CONTENT_LEFT, 17, WHITE);
         txt(g, enabledCount() + " ENABLED", 337, 18, accent);
 
@@ -280,8 +281,9 @@ public final class OrchestraScreen extends Screen {
                 boolean active = selected == module;
                 boolean enabled = module.enabled();
 
+                boolean hovered = hit(lx(mouseX), ly(mouseY), CONTENT_LEFT, y, CONTENT_RIGHT - CONTENT_LEFT, 39);
                 round(g, CONTENT_LEFT, y, CONTENT_RIGHT - CONTENT_LEFT, 39, 7,
-                        active ? PANEL_SELECTED : PANEL);
+                        active ? PANEL_SELECTED : hovered ? PANEL_HOVER : PANEL);
                 if (active) {
                     outline(g, CONTENT_LEFT, y, CONTENT_RIGHT - CONTENT_LEFT, 39,
                             0xA66F5590);
