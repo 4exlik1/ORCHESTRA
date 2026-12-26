@@ -23,6 +23,10 @@ public final class OrchestraConfig {
     public static boolean cps = true;
     public static boolean armorHud = true;
     public static boolean potionHud = true;
+    public static boolean noRender = false;
+    public static boolean noFireOverlay = true;
+    public static boolean noCameraShake = true;
+    public static boolean noPortalOverlay = true;
     public static float targetMarkerThickness = 1.5f;
     public static float targetMarkerSpeed = 1.0f;
     public static float targetMarkerOpacity = 0.75f;
@@ -95,6 +99,10 @@ public final class OrchestraConfig {
             cps = data.cps;
             armorHud = data.armorHud;
             potionHud = data.potionHud;
+            noRender = data.noRender;
+            noFireOverlay = data.noFireOverlay;
+            noCameraShake = data.noCameraShake;
+            noPortalOverlay = data.noPortalOverlay;
             targetMarkerThickness = thickness(data.targetMarkerThickness);
             targetMarkerSpeed = speed(data.targetMarkerSpeed);
             targetMarkerOpacity = opacity(data.targetMarkerOpacity);
@@ -273,6 +281,10 @@ public final class OrchestraConfig {
         boolean cps = OrchestraConfig.cps;
         boolean armorHud = OrchestraConfig.armorHud;
         boolean potionHud = OrchestraConfig.potionHud;
+        boolean noRender = OrchestraConfig.noRender;
+        boolean noFireOverlay = OrchestraConfig.noFireOverlay;
+        boolean noCameraShake = OrchestraConfig.noCameraShake;
+        boolean noPortalOverlay = OrchestraConfig.noPortalOverlay;
         float targetMarkerThickness = OrchestraConfig.targetMarkerThickness;
         float targetMarkerSpeed = OrchestraConfig.targetMarkerSpeed;
         float targetMarkerOpacity = OrchestraConfig.targetMarkerOpacity;

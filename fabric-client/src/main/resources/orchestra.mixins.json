@@ -2,6 +2,10 @@
   "required": false,
   "package": "app.orchestra.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": [],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "NoRenderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
