@@ -7,6 +7,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 
 /** Full-screen editor for independently positioned HUD modules. */
 public final class HudEditorScreen extends Screen {
@@ -130,67 +132,35 @@ public final class HudEditorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) {
-            return super.mouseClicked(mouseX, mouseY, button);
-        }
-
-        if (mouseX >= width - 104 && mouseX <= width - 12
-                && mouseY >= 12 && mouseY <= 39) {
-            closeToParent();
-            return true;
-        }
-
-        List<ModuleManager.HudElement> elements =
-                ModuleManager.hudElements(Minecraft.getInstance(), true);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x(), mouseY = event.y(); int button = event.button();
+        if (button != 0) return super.mouseClicked(event, doubleClick);
+        if (mouseX >= width - 104 && mouseX <= width - 12 && mouseY >= 12 && mouseY <= 39) { closeToParent(); return true; }
+        List<ModuleManager.HudElement> elements = ModuleManager.hudElements(Minecraft.getInstance(), true);
         for (int index = elements.size() - 1; index >= 0; index--) {
             ModuleManager.HudElement element = elements.get(index);
-            if (mouseX >= element.x()
-                    && mouseX <= element.x() + element.width()
-                    && mouseY >= element.y()
-                    && mouseY <= element.y() + element.height()) {
-                selectedModule = element.module();
-                draggingModule = element.module();
-                dragOffsetX = mouseX - element.x();
-                dragOffsetY = mouseY - element.y();
-                return true;
+            if (mouseX >= element.x() && mouseX <= element.x()+element.width() && mouseY >= element.y() && mouseY <= element.y()+element.height()) {
+                selectedModule = element.module(); draggingModule = element.module();
+                dragOffsetX = mouseX-element.x(); dragOffsetY = mouseY-element.y(); return true;
             }
         }
-
         return true;
     }
 
     @Override
-    public boolean mouseDragged(
-            double mouseX,
-            double mouseY,
-            int button,
-            double dragX,
-            double dragY
-    ) {
-        if (draggingModule != null && button == 0) {
-            ModuleManager.moveHudElement(
-                    draggingModule,
-                    Minecraft.getInstance(),
-                    (int) Math.round(mouseX - dragOffsetX),
-                    (int) Math.round(mouseY - dragOffsetY),
-                    true
-            );
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (draggingModule != null && event.button() == 0) {
+            ModuleManager.moveHudElement(draggingModule, Minecraft.getInstance(),
+                    (int)Math.round(event.x()-dragOffsetX), (int)Math.round(event.y()-dragOffsetY), true);
             return true;
         }
-
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && draggingModule != null) {
-            draggingModule = null;
-            OrchestraConfig.save();
-            return true;
-        }
-
-        return super.mouseReleased(mouseX, mouseY, button);
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (event.button() == 0 && draggingModule != null) { draggingModule = null; OrchestraConfig.save(); return true; }
+        return super.mouseReleased(event);
     }
 
     private void closeToParent() {
@@ -200,12 +170,9 @@ public final class HudEditorScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int key, int scanCode, int modifiers) {
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
-            closeToParent();
-            return true;
-        }
-        return super.keyPressed(key, scanCode, modifiers);
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_ESCAPE) { closeToParent(); return true; }
+        return super.keyPressed(event);
     }
 
     @Override
