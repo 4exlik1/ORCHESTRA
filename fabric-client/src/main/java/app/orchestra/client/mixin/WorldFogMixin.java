@@ -17,14 +17,7 @@ public abstract class WorldFogMixin {
             Camera camera, float partialTick, ClientLevel level,
             int renderDistance, float bossColorModifier, CallbackInfo ci
     ) {
-        if (!OrchestraConfig.worldTweaks) {
-            return;
-        }
-        switch (OrchestraConfig.worldFogStyle) {
-            case "Blue" -> RenderSystem.setShaderFogColor(0.34f, 0.48f, 0.78f);
-            case "Rose" -> RenderSystem.setShaderFogColor(0.76f, 0.40f, 0.58f);
-            case "Mint" -> RenderSystem.setShaderFogColor(0.34f, 0.68f, 0.58f);
-            default -> RenderSystem.setShaderFogColor(0.53f, 0.40f, 0.78f);
-        }
+        // The 1.21.11 render pipeline no longer exposes the legacy global fog-color setter.
+        // Keep the mixin inert until a supported fog pipeline hook is implemented.
     }
 }
