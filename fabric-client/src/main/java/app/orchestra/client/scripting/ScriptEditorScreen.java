@@ -19,6 +19,7 @@ public final class ScriptEditorScreen extends Screen {
     private String status = "HUD API: hud.text(text, x, y, color), hud.rect(x, y, w, h, color)";
     private boolean editing;
     private int scroll;
+    private int cursor = source.length();
 
     public ScriptEditorScreen(Screen parent) {
         super(Component.literal("ORCHESTRA Script Studio"));
@@ -46,6 +47,7 @@ public final class ScriptEditorScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal(file), b -> {
                 fileName.setValue(file);
                 source = ScriptManager.readSource(file);
+                cursor = source.length();
                 status = "Загружен " + file;
                 scroll = 0;
             }).bounds(24, y, 150, 20).build());
@@ -57,6 +59,7 @@ public final class ScriptEditorScreen extends Screen {
         String name = fileName.getValue().trim();
         if (!name.endsWith(".js")) name += ".js";
         status = ScriptManager.saveSource(name, source);
+        cursor = source.length();
         clearWidgets();
         init();
     }
@@ -94,7 +97,12 @@ public final class ScriptEditorScreen extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        if (editing && event.isAllowedChatCharacter() && source.length() < 64 * 1024) { source += event.codepointAsString(); return true; }
+        if (editing && event.isAllowedChatCharacter() && source.length() < 64 * 1024) {
+            String value = event.codepointAsString();
+            source = source.substring(0, cursor) + value + source.substring(cursor);
+            cursor += value.length();
+            return true;
+        }
         return super.charTyped(event);
     }
 
@@ -102,9 +110,34 @@ public final class ScriptEditorScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         int key = event.key(), modifiers = event.modifiers();
         if (key == GLFW.GLFW_KEY_ESCAPE) { minecraft.setScreen(parent); return true; }
-        if (editing && key == GLFW.GLFW_KEY_ENTER) { source += "\n"; return true; }
-        if (editing && key == GLFW.GLFW_KEY_BACKSPACE && !source.isEmpty()) { source = source.substring(0, source.length()-1); return true; }
         if ((modifiers & GLFW.GLFW_MOD_CONTROL) != 0 && key == GLFW.GLFW_KEY_S) { save(); return true; }
+        if (editing) {
+            if (key == GLFW.GLFW_KEY_ENTER) {
+                source = source.substring(0, cursor) + "\n" + source.substring(cursor);
+                cursor++;
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_BACKSPACE && cursor > 0) {
+                source = source.substring(0, cursor - 1) + source.substring(cursor);
+                cursor--;
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_DELETE && cursor < source.length()) {
+                source = source.substring(0, cursor) + source.substring(cursor + 1);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_LEFT) { cursor = Math.max(0, cursor - 1); return true; }
+            if (key == GLFW.GLFW_KEY_RIGHT) { cursor = Math.min(source.length(), cursor + 1); return true; }
+            if (key == GLFW.GLFW_KEY_HOME) {
+                cursor = source.lastIndexOf('\n', Math.max(0, cursor - 1)) + 1;
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_END) {
+                int next = source.indexOf('\n', cursor);
+                cursor = next < 0 ? source.length() : next;
+                return true;
+            }
+        }
         if (key == GLFW.GLFW_KEY_PAGE_DOWN) { scroll += 8; return true; }
         if (key == GLFW.GLFW_KEY_PAGE_UP) { scroll = Math.max(0, scroll - 8); return true; }
         return super.keyPressed(event);
