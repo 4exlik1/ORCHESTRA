@@ -41,6 +41,7 @@ public final class OrchestraClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             app.orchestra.client.modules.CpsModule.tick(client);
+            app.orchestra.client.modules.JumpCirclesModule.tick(client);
             BetterMinecraftModule.tickZoom(client, zoomKey.consumeClick(), zoomKey.isDown());
             while (openMenu.consumeClick()) {
                 Minecraft mc = Minecraft.getInstance();
@@ -48,7 +49,10 @@ public final class OrchestraClient implements ClientModInitializer {
             }
         });
         HudRenderCallback.EVENT.register((graphics, tickDelta) -> renderHud(graphics));
-        WorldRenderEvents.AFTER_ENTITIES.register(app.orchestra.client.modules.TargetMarkerModule::renderWorld);
+        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
+            app.orchestra.client.modules.TargetMarkerModule.renderWorld(context);
+            app.orchestra.client.modules.JumpCirclesModule.renderWorld(context);
+        });
     }
     private static void renderHud(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();

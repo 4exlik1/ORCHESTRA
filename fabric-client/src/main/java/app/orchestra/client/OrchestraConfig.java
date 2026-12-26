@@ -29,6 +29,10 @@ public final class OrchestraConfig {
     public static boolean noPortalOverlay = true;
     public static boolean noNauseaOverlay = true;
     public static boolean noPumpkinOverlay = true;
+    public static boolean jumpCircles = false;
+    public static float jumpCirclesSize = 1.0f;
+    public static float jumpCirclesLifetime = 700.0f;
+    public static float jumpCirclesOpacity = 0.85f;
     public static boolean betterMinecraft = false;
     public static boolean betterMinecraftZoom = true;
     public static boolean betterMinecraftSmoothZoom = true;
@@ -120,6 +124,10 @@ public final class OrchestraConfig {
             noPortalOverlay = data.noPortalOverlay;
             noNauseaOverlay = data.noNauseaOverlay;
             noPumpkinOverlay = data.noPumpkinOverlay;
+            jumpCircles = data.jumpCircles;
+            jumpCirclesSize = bounded(data.jumpCirclesSize, 0.5f, 2.0f, 1.0f);
+            jumpCirclesLifetime = bounded(data.jumpCirclesLifetime, 300.0f, 1500.0f, 700.0f);
+            jumpCirclesOpacity = opacity(data.jumpCirclesOpacity);
             betterMinecraft = data.betterMinecraft;
             betterMinecraftZoom = data.betterMinecraftZoom;
             betterMinecraftSmoothZoom = data.betterMinecraftSmoothZoom;
@@ -289,6 +297,10 @@ public final class OrchestraConfig {
         return Float.isFinite(value) ? Math.max(0.25f, Math.min(2.5f, value)) : 1.0f;
     }
 
+    private static float bounded(float value, float min, float max, float fallback) {
+        return Float.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+    }
+
     private static float zoomStrength(float value) {
         return Float.isFinite(value) ? Math.max(2.0f, Math.min(8.0f, value)) : 4.0f;
     }
@@ -338,6 +350,10 @@ public final class OrchestraConfig {
         boolean noPortalOverlay = OrchestraConfig.noPortalOverlay;
         boolean noNauseaOverlay = OrchestraConfig.noNauseaOverlay;
         boolean noPumpkinOverlay = OrchestraConfig.noPumpkinOverlay;
+        boolean jumpCircles = OrchestraConfig.jumpCircles;
+        float jumpCirclesSize = OrchestraConfig.jumpCirclesSize;
+        float jumpCirclesLifetime = OrchestraConfig.jumpCirclesLifetime;
+        float jumpCirclesOpacity = OrchestraConfig.jumpCirclesOpacity;
         boolean betterMinecraft = OrchestraConfig.betterMinecraft;
         boolean betterMinecraftZoom = OrchestraConfig.betterMinecraftZoom;
         boolean betterMinecraftSmoothZoom = OrchestraConfig.betterMinecraftSmoothZoom;
