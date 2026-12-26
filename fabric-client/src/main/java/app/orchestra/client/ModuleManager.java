@@ -2,6 +2,7 @@ package app.orchestra.client;
 
 import app.orchestra.client.modules.CoordinatesModule;
 import app.orchestra.client.modules.CpsModule;
+import app.orchestra.client.modules.ArmorHudModule;
 import app.orchestra.client.modules.FpsCounterModule;
 import app.orchestra.client.modules.KeystrokesModule;
 import app.orchestra.client.modules.SprintStatusModule;
@@ -25,6 +26,7 @@ public final class ModuleManager {
             new SprintStatusModule(),
             new KeystrokesModule(),
             new CpsModule(),
+            new ArmorHudModule(),
             new TargetHudModule(),
             new TargetMarkerModule()
     );

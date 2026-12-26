@@ -21,6 +21,7 @@ public final class OrchestraConfig {
     public static boolean targetMarker = true;
     public static boolean keystrokes = true;
     public static boolean cps = true;
+    public static boolean armorHud = true;
     public static float targetMarkerThickness = 1.5f;
     public static float targetMarkerSpeed = 1.0f;
     public static float targetMarkerOpacity = 0.75f;
@@ -44,6 +45,8 @@ public final class OrchestraConfig {
     public static int keystrokesY = 139;
     public static int cpsX = 12;
     public static int cpsY = 214;
+    public static int armorHudX = 12;
+    public static int armorHudY = 240;
 
     public static float watermarkScale = 1.0f;
     public static float coordinatesScale = 1.0f;
@@ -52,6 +55,7 @@ public final class OrchestraConfig {
     public static float targetHudScale = 1.0f;
     public static float keystrokesScale = 1.0f;
     public static float cpsScale = 1.0f;
+    public static float armorHudScale = 1.0f;
 
     public static float watermarkOpacity = 0.82f;
     public static float coordinatesOpacity = 0.82f;
@@ -60,6 +64,7 @@ public final class OrchestraConfig {
     public static float targetHudOpacity = 0.82f;
     public static float keystrokesOpacity = 0.82f;
     public static float cpsOpacity = 0.82f;
+    public static float armorHudOpacity = 0.82f;
 
     private OrchestraConfig() {
     }
@@ -83,6 +88,7 @@ public final class OrchestraConfig {
             targetMarker = data.targetMarker;
             keystrokes = data.keystrokes;
             cps = data.cps;
+            armorHud = data.armorHud;
             targetMarkerThickness = thickness(data.targetMarkerThickness);
             targetMarkerSpeed = speed(data.targetMarkerSpeed);
             targetMarkerOpacity = opacity(data.targetMarkerOpacity);
@@ -97,6 +103,7 @@ public final class OrchestraConfig {
             targetHudScale = scale(data.targetHudScale);
             keystrokesScale = scale(data.keystrokesScale);
             cpsScale = scale(data.cpsScale);
+            armorHudScale = scale(data.armorHudScale);
 
             watermarkOpacity = opacity(data.watermarkOpacity);
             coordinatesOpacity = opacity(data.coordinatesOpacity);
@@ -105,6 +112,7 @@ public final class OrchestraConfig {
             targetHudOpacity = opacity(data.targetHudOpacity);
             keystrokesOpacity = opacity(data.keystrokesOpacity);
             cpsOpacity = opacity(data.cpsOpacity);
+            armorHudOpacity = opacity(data.armorHudOpacity);
 
             // Migrate the old shared, vertically stacked HUD position.
             int migratedCoordinatesY = hudY + Math.round(22 * watermarkScale) + 5;
@@ -125,6 +133,8 @@ public final class OrchestraConfig {
             keystrokesY = position(data.keystrokesY, 139);
             cpsX = position(data.cpsX, 12);
             cpsY = position(data.cpsY, 214);
+            armorHudX = position(data.armorHudX, 12);
+            armorHudY = position(data.armorHudY, 240);
         } catch (Exception ignored) {
         }
     }
@@ -138,6 +148,7 @@ public final class OrchestraConfig {
             case "Target HUD" -> targetHudX;
             case "Keystrokes" -> keystrokesX;
             case "CPS" -> cpsX;
+            case "Armor HUD" -> armorHudX;
             default -> 0;
         };
     }
@@ -151,6 +162,7 @@ public final class OrchestraConfig {
             case "Target HUD" -> targetHudY;
             case "Keystrokes" -> keystrokesY;
             case "CPS" -> cpsY;
+            case "Armor HUD" -> armorHudY;
             default -> 0;
         };
     }
@@ -184,6 +196,10 @@ public final class OrchestraConfig {
             case "CPS" -> {
                 cpsX = x;
                 cpsY = y;
+            }
+            case "Armor HUD" -> {
+                armorHudX = x;
+                armorHudY = y;
             }
             default -> {
             }
@@ -239,6 +255,7 @@ public final class OrchestraConfig {
         boolean targetMarker = OrchestraConfig.targetMarker;
         boolean keystrokes = OrchestraConfig.keystrokes;
         boolean cps = OrchestraConfig.cps;
+        boolean armorHud = OrchestraConfig.armorHud;
         float targetMarkerThickness = OrchestraConfig.targetMarkerThickness;
         float targetMarkerSpeed = OrchestraConfig.targetMarkerSpeed;
         float targetMarkerOpacity = OrchestraConfig.targetMarkerOpacity;
@@ -262,6 +279,8 @@ public final class OrchestraConfig {
         Integer keystrokesY;
         Integer cpsX;
         Integer cpsY;
+        Integer armorHudX;
+        Integer armorHudY;
 
         float watermarkScale = OrchestraConfig.watermarkScale;
         float coordinatesScale = OrchestraConfig.coordinatesScale;
@@ -270,6 +289,7 @@ public final class OrchestraConfig {
         float targetHudScale = OrchestraConfig.targetHudScale;
         float keystrokesScale = OrchestraConfig.keystrokesScale;
         float cpsScale = OrchestraConfig.cpsScale;
+        float armorHudScale = OrchestraConfig.armorHudScale;
 
         float watermarkOpacity = OrchestraConfig.watermarkOpacity;
         float coordinatesOpacity = OrchestraConfig.coordinatesOpacity;
@@ -278,6 +298,7 @@ public final class OrchestraConfig {
         float targetHudOpacity = OrchestraConfig.targetHudOpacity;
         float keystrokesOpacity = OrchestraConfig.keystrokesOpacity;
         float cpsOpacity = OrchestraConfig.cpsOpacity;
+        float armorHudOpacity = OrchestraConfig.armorHudOpacity;
 
         Data() {
         }
@@ -297,6 +318,8 @@ public final class OrchestraConfig {
             keystrokesY = OrchestraConfig.keystrokesY;
             cpsX = OrchestraConfig.cpsX;
             cpsY = OrchestraConfig.cpsY;
+            armorHudX = OrchestraConfig.armorHudX;
+            armorHudY = OrchestraConfig.armorHudY;
         }
     }
 }
