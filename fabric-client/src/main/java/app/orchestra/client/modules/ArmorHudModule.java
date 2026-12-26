@@ -6,6 +6,7 @@ import app.orchestra.client.OrchestraConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
 import java.util.List;
 
 /** Displays the player's equipped armor pieces in a movable HUD panel. */
@@ -44,9 +45,11 @@ public final class ArmorHudModule extends Module {
         OrchestraClient.panel(graphics, x, y, width, height, accent,
                 OrchestraConfig.armorHudOpacity);
 
-        List<ItemStack> armor = client.player == null
-                ? List.of()
-                : client.player.getInventory().armor;
+        List<ItemStack> armor = client.player == null ? List.of() : List.of(
+                client.player.getItemBySlot(EquipmentSlot.FEET),
+                client.player.getItemBySlot(EquipmentSlot.LEGS),
+                client.player.getItemBySlot(EquipmentSlot.CHEST),
+                client.player.getItemBySlot(EquipmentSlot.HEAD));
 
         for (int index = 0; index < 4; index++) {
             int slotX = x + PADDING + index * SLOT_SIZE;
