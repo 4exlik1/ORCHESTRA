@@ -231,7 +231,7 @@ public final class OrchestraScreen extends Screen {
             if (i < 4) {
                 txt(g, String.valueOf(categoryCount(i)), 106, y + 3, active ? accent : DIM);
             } else {
-                txt(g, "SOON", 77, y + 3, DIM);
+                txt(g, String.valueOf(app.orchestra.client.scripting.ScriptManager.scriptFiles().size()), 106, y + 3, DIM);
             }
 
             int selectedCategory = i;
@@ -301,11 +301,16 @@ public final class OrchestraScreen extends Screen {
                 txt(g, enabled ? "ON" : "OFF", CONTENT_RIGHT - 44, y + 16,
                         enabled ? accent : DIM);
 
-                registerHit(CONTENT_LEFT, y, CONTENT_RIGHT - CONTENT_LEFT, 39, () -> {
+                registerHit(CONTENT_LEFT, y, CONTENT_RIGHT - CONTENT_LEFT - 58, 39, () -> {
                     if (selected != module) {
                         selected = module;
                         settingsScroll = 0;
                     }
+                });
+                registerHit(CONTENT_RIGHT - 58, y, 58, 39, () -> {
+                    module.toggle();
+                    OrchestraConfig.save();
+                    selected = module;
                 });
             }
             row++;
