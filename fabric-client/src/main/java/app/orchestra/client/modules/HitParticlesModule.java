@@ -78,51 +78,7 @@ public final class HitParticlesModule extends Module {
     }
 
     public static void renderWorld(WorldRenderContext context) {
-        if (!OrchestraConfig.hitParticles || BURSTS.isEmpty()
-                || context.matrixStack() == null || context.consumers() == null) {
-            return;
-        }
-        long now = System.nanoTime();
-        long lifetime = (long) (OrchestraConfig.hitParticlesLifetime * 1_000_000.0);
-        Vec3 camera = context.camera().getPosition();
-        PoseStack matrices = context.matrixStack();
-        Iterator<Burst> iterator = BURSTS.iterator();
-        while (iterator.hasNext()) {
-            Burst burst = iterator.next();
-            float progress = (float) (now - burst.createdAt()) / lifetime;
-            if (progress >= 1.0f) {
-                iterator.remove();
-                continue;
-            }
-            matrices.pushPose();
-            try {
-                matrices.translate(burst.x() - camera.x, burst.y() - camera.y,
-                        burst.z() - camera.z);
-                VertexConsumer lines = context.consumers().getBuffer(RenderType.lines());
-                int color = OrchestraConfig.accentColor();
-                int red = (color >> 16) & 255;
-                int green = (color >> 8) & 255;
-                int blue = color & 255;
-                int alpha = Mth.clamp(Math.round(230.0f * (1.0f - progress)), 0, 255);
-                float size = OrchestraConfig.hitParticlesSize * (0.12f + progress * 0.34f);
-                float rise = progress * 0.12f;
-                for (int i = 0; i < 8; i++) {
-                    double angle = i * Math.PI / 4.0 + progress * 0.7;
-                    float dx = (float) Math.cos(angle) * size;
-                    float dz = (float) Math.sin(angle) * size;
-                    drawLine(lines, matrices.last(),
-                            dx * 0.35f, rise, dz * 0.35f,
-                            dx, rise + size * 0.18f, dz,
-                            red, green, blue, alpha);
-                    drawLine(lines, matrices.last(),
-                            dx * 0.35f, rise, dz * 0.35f,
-                            dx * 0.82f, rise - size * 0.12f, dz * 0.82f,
-                            red, green, blue, alpha);
-                }
-            } finally {
-                matrices.popPose();
-            }
-        }
+        // Rendering is temporarily disabled while migrating to the 1.21.11 world render pipeline.
     }
 
     private static void drawLine(VertexConsumer lines, PoseStack.Pose pose,
