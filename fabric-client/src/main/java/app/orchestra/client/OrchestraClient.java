@@ -26,7 +26,7 @@ public final class OrchestraClient implements ClientModInitializer {
         ));
         zoomKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.orchestra.zoom", InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_C, "key.categories.misc"
+                GLFW.GLFW_KEY_C, KeyMapping.Category.MISC
         ));
         AttackEntityCallback.EVENT.register((player, world, hand, target, hitResult) -> {
             Minecraft mc = Minecraft.getInstance();
