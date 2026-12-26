@@ -11,6 +11,7 @@ import app.orchestra.client.modules.PotionHudModule;
 import app.orchestra.client.modules.NoRenderModule;
 import app.orchestra.client.modules.SprintStatusModule;
 import app.orchestra.client.modules.TargetHudModule;
+import app.orchestra.client.modules.TrailsModule;
 import app.orchestra.client.modules.TargetMarkerModule;
 import app.orchestra.client.modules.WatermarkModule;
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ public final class ModuleManager {
             new PotionHudModule(),
             new NoRenderModule(),
             new JumpCirclesModule(),
+            new TrailsModule(),
             new BetterMinecraftModule(),
             new TargetHudModule(),
             new TargetMarkerModule()

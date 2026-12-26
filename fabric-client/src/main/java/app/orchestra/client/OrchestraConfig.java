@@ -29,6 +29,9 @@ public final class OrchestraConfig {
     public static boolean noPortalOverlay = true;
     public static boolean noNauseaOverlay = true;
     public static boolean noPumpkinOverlay = true;
+    public static boolean trails = false;
+    public static float trailsLength = 12.0f;
+    public static float trailsOpacity = 0.8f;
     public static boolean jumpCircles = false;
     public static float jumpCirclesSize = 1.0f;
     public static float jumpCirclesLifetime = 700.0f;
@@ -124,6 +127,9 @@ public final class OrchestraConfig {
             noPortalOverlay = data.noPortalOverlay;
             noNauseaOverlay = data.noNauseaOverlay;
             noPumpkinOverlay = data.noPumpkinOverlay;
+            trails = data.trails;
+            trailsLength = bounded(data.trailsLength, 4.0f, 20.0f, 12.0f);
+            trailsOpacity = opacity(data.trailsOpacity);
             jumpCircles = data.jumpCircles;
             jumpCirclesSize = bounded(data.jumpCirclesSize, 0.5f, 2.0f, 1.0f);
             jumpCirclesLifetime = bounded(data.jumpCirclesLifetime, 300.0f, 1500.0f, 700.0f);
@@ -350,6 +356,9 @@ public final class OrchestraConfig {
         boolean noPortalOverlay = OrchestraConfig.noPortalOverlay;
         boolean noNauseaOverlay = OrchestraConfig.noNauseaOverlay;
         boolean noPumpkinOverlay = OrchestraConfig.noPumpkinOverlay;
+        boolean trails = OrchestraConfig.trails;
+        float trailsLength = OrchestraConfig.trailsLength;
+        float trailsOpacity = OrchestraConfig.trailsOpacity;
         boolean jumpCircles = OrchestraConfig.jumpCircles;
         float jumpCirclesSize = OrchestraConfig.jumpCirclesSize;
         float jumpCirclesLifetime = OrchestraConfig.jumpCirclesLifetime;
