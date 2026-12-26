@@ -22,13 +22,13 @@ public final class OrchestraScreen extends Screen {
     private static final int SETTINGS_LEFT = 445;
     private static final int SETTINGS_RIGHT = 740;
 
-    private static final int BG = 0xF20D0B13;
-    private static final int PANEL = 0xFF191620;
-    private static final int PANEL_HOVER = 0xFF282331;
-    private static final int PANEL_SELECTED = 0xFF352744;
-    private static final int WHITE = 0xFFF4F0F8;
-    private static final int GREY = 0xFFAAA2B5;
-    private static final int DIM = 0xFF71697D;
+    private static final int BG = 0xF20D111A;
+    private static final int PANEL = 0xFF191E29;
+    private static final int PANEL_HOVER = 0xFF252D3A;
+    private static final int PANEL_SELECTED = 0xFF29394B;
+    private static final int WHITE = 0xFFF1F4F8;
+    private static final int GREY = 0xFFA3ADBC;
+    private static final int DIM = 0xFF758194;
 
     private static final List<Module> MODULES = ModuleManager.modules();
 
@@ -171,27 +171,26 @@ public final class OrchestraScreen extends Screen {
         int accent = accent();
         hits.clear();
 
-        g.fill(0, 0, width, height, 0x9906040B);
+        g.fill(0, 0, width, height, 0xB0060A11);
         g.pose().pushMatrix();
         g.pose().translate((float) ox, (float) oy);
         g.pose().scale(scale);
 
         // Main floating panel and subtle accent edge.
-        round(g, 4, 6, W, H, 15, 0x88000000);
-        round(g, 0, 0, W, H, 15, BG);
-        outline(g, 0, 0, W, H, 0xC06C587E);
-        round(g, 0, 0, W, 3, 2, accent);
+        round(g, 5, 7, W, H, 18, 0x99000000);
+        round(g, 0, 0, W, H, 18, BG);
+        outline(g, 0, 0, W, H, 0xB84B596B);
+        round(g, 18, 0, W - 36, 2, 1, accent);
 
-        // Header identity capsule.
-        round(g, 286, -18, 188, 25, 12, 0xE91A1522);
-        outline(g, 286, -18, 188, 25, 0x805B496B);
-        round(g, 299, -10, 7, 7, 4, accent);
-        txt(g, "ORCHESTRA", 312, -12, WHITE);
-        txt(g, username(), 418, -12, GREY);
+        // Compact identity line integrated into the panel header.
+        round(g, 15, 13, 5, 18, 2, accent);
+        txt(g, "ORCHESTRA", 28, 17, WHITE);
+        txt(g, "CLIENT MENU", 116, 18, DIM);
+        txt(g, username(), 672, 18, GREY);
 
         // Three clear zones: navigation, module library and settings.
-        rect(g, SIDEBAR, 12, 1, H - 24, 0x665B5068);
-        rect(g, 430, 12, 1, H - 24, 0x665B5068);
+        rect(g, SIDEBAR, 14, 1, H - 28, 0x66505C6D);
+        rect(g, 430, 14, 1, H - 28, 0x66505C6D);
 
         renderSidebar(g, accent);
         renderModuleLibrary(g, accent, mouseX, mouseY);
@@ -220,8 +219,8 @@ public final class OrchestraScreen extends Screen {
             boolean active = category == i;
 
             if (active) {
-                round(g, 9, y - 6, 111, 29, 6, PANEL_SELECTED);
-                round(g, 9, y - 2, 2, 21, 1, accent);
+                round(g, 9, y - 6, 111, 29, 8, PANEL_SELECTED);
+                round(g, 9, y - 2, 3, 21, 2, accent);
             } else {
                 round(g, 9, y - 6, 111, 29, 6, 0x001B1723);
             }
@@ -261,8 +260,8 @@ public final class OrchestraScreen extends Screen {
         txt(g, "MODULE LIBRARY", CONTENT_LEFT, 17, WHITE);
         txt(g, enabledCount() + " ENABLED", 337, 18, accent);
 
-        round(g, CONTENT_LEFT, 39, CONTENT_RIGHT - CONTENT_LEFT, 29, 7, PANEL);
-        outline(g, CONTENT_LEFT, 39, CONTENT_RIGHT - CONTENT_LEFT, 29, 0x665B4C6C);
+        round(g, CONTENT_LEFT, 39, CONTENT_RIGHT - CONTENT_LEFT, 29, 9, PANEL);
+        outline(g, CONTENT_LEFT, 39, CONTENT_RIGHT - CONTENT_LEFT, 29, 0x66505E70);
         round(g, CONTENT_LEFT + 9, 48, 10, 10, 5, 0xFF393143);
         txt(g, searchFocused ? "| " + search
                         : (search.isEmpty() ? "⌕  Search modules" : search),
@@ -282,11 +281,11 @@ public final class OrchestraScreen extends Screen {
                 boolean enabled = module.enabled();
 
                 boolean hovered = hit(lx(mouseX), ly(mouseY), CONTENT_LEFT, y, CONTENT_RIGHT - CONTENT_LEFT, 39);
-                round(g, CONTENT_LEFT, y, CONTENT_RIGHT - CONTENT_LEFT, 39, 7,
+                round(g, CONTENT_LEFT, y, CONTENT_RIGHT - CONTENT_LEFT, 39, 9,
                         active ? PANEL_SELECTED : hovered ? PANEL_HOVER : PANEL);
                 if (active) {
                     outline(g, CONTENT_LEFT, y, CONTENT_RIGHT - CONTENT_LEFT, 39,
-                            0xA66F5590);
+                            0xA65B7895);
                 }
 
                 round(g, CONTENT_LEFT + 10, y + 11, 17, 17, 6,
@@ -335,7 +334,7 @@ public final class OrchestraScreen extends Screen {
             return;
         }
 
-        round(g, SETTINGS_LEFT, 36, SETTINGS_RIGHT - SETTINGS_LEFT, 42, 8, PANEL);
+        round(g, SETTINGS_LEFT, 36, SETTINGS_RIGHT - SETTINGS_LEFT, 42, 10, PANEL);
         round(g, SETTINGS_LEFT + 10, 48, 17, 17, 6, 0xFF443354);
         round(g, SETTINGS_LEFT + 15, 53, 7, 7, 4, accent);
         txt(g, selected.name(), SETTINGS_LEFT + 36, 43, WHITE);
