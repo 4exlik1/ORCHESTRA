@@ -1,9 +1,11 @@
 package app.orchestra.client.scripting;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
@@ -14,6 +16,7 @@ import net.minecraft.client.input.KeyEvent;
 /** In-game editor for restricted ORCHESTRA HUD scripts. */
 public final class ScriptEditorScreen extends Screen {
     private final Screen parent;
+    private final List<Renderable> editorWidgets = new ArrayList<>();
     private EditBox fileName;
     private String source = "function render(hud) {\n    hud.rect(8, 8, 150, 28, 0xCC171321);\n    hud.text(\"Hello ORCHESTRA\", 16, 17, 0xFFFFFFFF);\n}\n";
     private String status = "HUD API: hud.text(text, x, y, color), hud.rect(x, y, w, h, color)";
@@ -28,29 +31,39 @@ public final class ScriptEditorScreen extends Screen {
 
     @Override
     protected void init() {
+        editorWidgets.clear();
         int left = 24;
         fileName = new EditBox(font, left, 42, 190, 20, Component.literal("File name"));
         fileName.setMaxLength(37);
         fileName.setValue("my_script.js");
         addRenderableWidget(fileName);
-        addRenderableWidget(Button.builder(Component.literal("Save + Run"), b -> save())
-                .bounds(224, 42, 92, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Reload list"), b -> {
+        editorWidgets.add(fileName);
+        Button saveButton = Button.builder(Component.literal("Save + Run"), b -> save())
+                .bounds(224, 42, 92, 20).build();
+        addRenderableWidget(saveButton);
+        editorWidgets.add(saveButton);
+        Button reloadButton = Button.builder(Component.literal("Reload list"), b -> {
             status = "Список обновлён.";
-        }).bounds(322, 42, 88, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Back"), b -> minecraft.setScreen(parent))
-                .bounds(width - 104, 14, 80, 20).build());
+        }).bounds(322, 42, 88, 20).build();
+        addRenderableWidget(reloadButton);
+        editorWidgets.add(reloadButton);
+        Button backButton = Button.builder(Component.literal("Back"), b -> minecraft.setScreen(parent))
+                .bounds(width - 104, 14, 80, 20).build();
+        addRenderableWidget(backButton);
+        editorWidgets.add(backButton);
         List<String> files = ScriptManager.scriptFiles();
         int y = 82;
         for (String file : files) {
             if (y > height - 60) break;
-            addRenderableWidget(Button.builder(Component.literal(file), b -> {
+            Button fileButton = Button.builder(Component.literal(file), b -> {
                 fileName.setValue(file);
                 source = ScriptManager.readSource(file);
                 cursor = source.length();
                 status = "Загружен " + file;
                 scroll = 0;
-            }).bounds(24, y, 150, 20).build());
+            }).bounds(24, y, 150, 20).build();
+            addRenderableWidget(fileButton);
+            editorWidgets.add(fileButton);
             y += 25;
         }
     }
@@ -61,6 +74,7 @@ public final class ScriptEditorScreen extends Screen {
         status = ScriptManager.saveSource(name, source);
         cursor = source.length();
         clearWidgets();
+        editorWidgets.clear();
         init();
     }
 
@@ -84,7 +98,7 @@ public final class ScriptEditorScreen extends Screen {
                 : "Нажми по области кода, чтобы начать редактирование",
                 editorLeft, editorBottom + 8, 0xFFB8AFBF, false);
         g.drawString(font, status, 24, height - 26, 0xFFC9A9F2, false);
-        renderables.forEach(renderable -> renderable.render(g, mouseX, mouseY, delta));
+        editorWidgets.forEach(widget -> widget.render(g, mouseX, mouseY, delta));
     }
 
     @Override
