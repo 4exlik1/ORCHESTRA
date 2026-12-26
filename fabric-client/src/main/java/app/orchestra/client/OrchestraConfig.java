@@ -5,6 +5,8 @@ import com.google.gson.GsonBuilder;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 
 public final class OrchestraConfig {
@@ -70,6 +72,8 @@ public final class OrchestraConfig {
     public static int hudX = 12;
     public static int hudY = 12;
     public static int accent = 0;
+    private static Map<String, Integer> scriptHudX = new HashMap<>();
+    private static Map<String, Integer> scriptHudY = new HashMap<>();
 
     public static int watermarkX = 12;
     public static int watermarkY = 12;
@@ -179,6 +183,8 @@ public final class OrchestraConfig {
             hudX = clamp(data.hudX, 0, 5000);
             hudY = clamp(data.hudY, 0, 5000);
             accent = clamp(data.accent, 0, 2);
+            scriptHudX = positionMap(data.scriptHudX);
+            scriptHudY = positionMap(data.scriptHudY);
 
             watermarkScale = scale(data.watermarkScale);
             coordinatesScale = scale(data.coordinatesScale);
@@ -238,7 +244,7 @@ public final class OrchestraConfig {
             case "CPS" -> cpsX;
             case "Armor HUD" -> armorHudX;
             case "Potion HUD" -> potionHudX;
-            default -> 0;
+            default -> scriptHudX.getOrDefault(moduleName, 12);
         };
     }
 
@@ -253,7 +259,7 @@ public final class OrchestraConfig {
             case "CPS" -> cpsY;
             case "Armor HUD" -> armorHudY;
             case "Potion HUD" -> potionHudY;
-            default -> 0;
+            default -> scriptHudY.getOrDefault(moduleName, 12);
         };
     }
 
@@ -296,8 +302,22 @@ public final class OrchestraConfig {
                 potionHudY = y;
             }
             default -> {
+                scriptHudX.put(moduleName, clamp(x, 0, 5000));
+                scriptHudY.put(moduleName, clamp(y, 0, 5000));
             }
         }
+    }
+
+    private static Map<String, Integer> positionMap(Map<String, Integer> values) {
+        Map<String, Integer> result = new HashMap<>();
+        if (values != null) {
+            values.forEach((key, value) -> {
+                if (key != null && key.length() <= 80 && value != null) {
+                    result.put(key, clamp(value, 0, 5000));
+                }
+            });
+        }
+        return result;
     }
 
     private static int position(Integer value, int fallback) {
@@ -431,6 +451,8 @@ public final class OrchestraConfig {
         int hudX = OrchestraConfig.hudX;
         int hudY = OrchestraConfig.hudY;
         int accent = OrchestraConfig.accent;
+        Map<String, Integer> scriptHudX = new HashMap<>();
+        Map<String, Integer> scriptHudY = new HashMap<>();
 
         // Null during deserialization means the file predates independent HUD positions.
         Integer watermarkX;
@@ -494,6 +516,8 @@ public final class OrchestraConfig {
             armorHudY = OrchestraConfig.armorHudY;
             potionHudX = OrchestraConfig.potionHudX;
             potionHudY = OrchestraConfig.potionHudY;
+            scriptHudX = new HashMap<>(OrchestraConfig.scriptHudX);
+            scriptHudY = new HashMap<>(OrchestraConfig.scriptHudY);
         }
     }
 }
