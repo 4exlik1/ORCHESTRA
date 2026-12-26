@@ -44,6 +44,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ORCHESTRA-Fabric-${{ matrix.minecraft }}
-          path: fabric-client/${{ matrix.minecraft }}/build/libs/*.jar
+          path: fabric-client/versions/${{ matrix.minecraft }}/build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
