@@ -18,6 +18,9 @@ public final class OrchestraScreen extends Screen {
     private float scale=1f;
     private double ox,oy;
     private int moduleScroll;
+    private record Hit(int x,int y,int w,int h,Runnable action) {}
+    private final List<Hit> hits=new java.util.ArrayList<>();
+    private ModuleSetting draggingSlider;
     public OrchestraScreen() {
         super(Component.literal("ORCHESTRA"));
     }
@@ -50,6 +53,22 @@ public final class OrchestraScreen extends Screen {
     private boolean hit(double x,double y,int bx,int by,int bw,int bh) {
         return x>=bx&&x<=bx+bw&&y>=by&&y<=by+bh;
     }
+    private void registerHit(int x,int y,int w,int h,Runnable action) {
+        hits.add(new Hit(x,y,w,h,action));
+    }
+    private void updateSlider(ModuleSetting setting,double x) {
+        double ratio=Math.max(0,Math.min(1,(x-439.0)/143.0));
+        setting.set((float)(setting.min()+ratio*(setting.max()-setting.min())));
+    }
+    private int categoryCount(int categoryIndex) {
+        int count=0;
+        for(Module module:MODULES) {
+            if(categoryIndex==0||categoryIndex==3&&module.category().equals("Interface")
+                ||categoryIndex==1&&module.category().equals("Tools")
+                ||categoryIndex==2&&module.category().equals("Cosmetics"))count++;
+        }
+        return count;
+    }
     private int accent() {
         return OrchestraConfig.accentColor();
     }
@@ -70,6 +89,7 @@ public final class OrchestraScreen extends Screen {
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float delta) {
         layout();
         int a=accent();
+        hits.clear();
         g.fill(0,0,width,height,0x7706040B);
         g.pose().pushPose();
         g.pose().translate(ox,oy,0.0);
@@ -104,9 +124,13 @@ public final class OrchestraScreen extends Screen {
             }
             txt(g,icons[i],17,y+3,active?a:GREY);
             txt(g,cat[i],34,y+3,active?WHITE:GREY);
-            if(i==0)txt(g,"4",108,y+3,active?a:DIM);
-            if(i==3)txt(g,"2",108,y+3,active?a:DIM);
-            if(i==1||i==2||i==4)txt(g,"SOON",78,y+3,DIM);
+            if(i==0||i==1||i==2||i==3)txt(g,String.valueOf(categoryCount(i)),108,y+3,active?a:DIM);
+            if(i==4)txt(g,"SOON",78,y+3,DIM);
+            final int selectedCategory=i;
+            registerHit(9,y-5,111,28,()-> {
+                category=selectedCategory;
+                moduleScroll=0;
+            });
         }
         rect(g,14,245,101,1,0x554F455A);
         txt(g,"PROFILE",15,259,DIM);
@@ -121,6 +145,7 @@ public final class OrchestraScreen extends Screen {
         round(g,142,38,270,27,5,0xFF211B29);
         outline(g,142,38,270,27,0x665B4C6C);
         txt(g,searchFocused?"| "+search:(search.isEmpty()?"⌕  Search modules":search),152,47,search.isEmpty()?GREY:WHITE);
+        registerHit(142,38,270,27,()->searchFocused=true);
         int row=0;
         for(Module module:MODULES)if(visible(module)) {
             int y=78+(row-moduleScroll)*40;
@@ -130,6 +155,7 @@ public final class OrchestraScreen extends Screen {
                 round(g,150,y+4,10,10,3,on?a:0xFF595262);
                 txt(g,module.name(),169,y+3,on?WHITE:GREY);
                 txt(g,on?"ON":"OFF",365,y+4,on?a:DIM);
+                registerHit(140,y-5,273,35,()->selected=module);
             }
             row++;
         }
@@ -147,6 +173,10 @@ public final class OrchestraScreen extends Screen {
                     boolean value=(Boolean)setting.value();
                     round(g,552,settingY-5,29,15,8,value?a:0xFF514A5B);
                     round(g,value?567:554,settingY-3,11,11,6,0xFFF8F5FA);
+                    registerHit(548,settingY-5,37,17,()-> {
+                        setting.set(!(Boolean)setting.value());
+                        OrchestraConfig.save();
+                    });
                     settingY+=27;
                 }
                 case SLIDER-> {
@@ -157,11 +187,20 @@ public final class OrchestraScreen extends Screen {
                     round(g,left,barY,Math.max(1,knob-left),4,2,a);
                     round(g,knob-4,barY-3,8,10,4,0xFFF4F0F8);
                     txt(g,String.format(java.util.Locale.ROOT,"%.2f",value),545,settingY-1,WHITE);
+                    registerHit(left,barY-5,right-left,14,()->draggingSlider=setting);
                     settingY+=39;
                 }
                 case MODE-> {
                     txt(g,String.valueOf(setting.value()),439,settingY+13,WHITE);
                     txt(g,"‹       ›",548,settingY+13,a);
+                    registerHit(439,settingY,147,25,()-> {
+                        List<String> modes=setting.modes();
+                        if(!modes.isEmpty()) {
+                            int modeIndex=modes.indexOf(setting.value());
+                            setting.set(modes.get((modeIndex+1)%modes.size()));
+                            OrchestraConfig.save();
+                        }
+                    });
                     settingY+=30;
                 }
                 case COLOR-> {
@@ -173,6 +212,11 @@ public final class OrchestraScreen extends Screen {
                         round(g,bx,settingY+5,39,19,5,value==i?0xFF382A49:0xFF211B29);
                         round(g,bx+13,settingY+10,13,9,4,colors[i]);
                         if(value==i)outline(g,bx,settingY+5,39,19,0xFFB69AD8);
+                        final int colorIndex=i;
+                        registerHit(bx,settingY+5,39,19,()-> {
+                            setting.set(colorIndex);
+                            OrchestraConfig.save();
+                        });
                     }
                     settingY+=31;
                 }
@@ -181,8 +225,14 @@ public final class OrchestraScreen extends Screen {
         rect(g,439,230,147,1,0x554F455A);
         round(g,439,240,147,25,5,0xFF282033);
         txt(g,"OPEN HUD EDITOR",451,248,WHITE);
+        registerHit(439,240,147,25,()->Minecraft.getInstance().setScreen(new HudEditorScreen(this)));
         round(g,439,271,147,23,5,0xFF211B29);
         txt(g,"RESET POSITION",455,277,GREY);
+        registerHit(439,271,147,23,()-> {
+            OrchestraConfig.hudX=12;
+            OrchestraConfig.hudY=12;
+            OrchestraConfig.save();
+        });
         txt(g,"X "+OrchestraConfig.hudX+"   Y "+OrchestraConfig.hudY,439,306,GREY);
         txt(g,"DESCRIPTION",439,323,DIM);
         String[] words=wrap(selected.description(),25);
@@ -203,7 +253,6 @@ public final class OrchestraScreen extends Screen {
         rect(g,625,239,109,1,0x554F455A);
         txt(g,"ESC  BACK",625,259,GREY);
         g.pose().popPose();
-        super.render(g,mouseX,mouseY,delta);
     }
     private String[] wrap(String s,int max) {
         java.util.List<String> out=new java.util.ArrayList<>();
@@ -224,74 +273,30 @@ public final class OrchestraScreen extends Screen {
         if(button!=0)return super.mouseClicked(x,y,button);
         x=lx(x);
         y=ly(y);
-        if(hit(x,y,142,38,270,27)) {
-            searchFocused=true;
+        searchFocused=false;
+        for(Hit area:hits)if(hit(x,y,area.x(),area.y(),area.w(),area.h())) {
+            area.action().run();
+            if(draggingSlider!=null)updateSlider(draggingSlider,x);
             return true;
         }
         searchFocused=false;
-        for(int i=0;i<5;i++)if(hit(x,y,9,52+i*34,111,28)) {
-            category=i;
+        return true;
+    }
+    @Override public boolean mouseDragged(double mouseX,double mouseY,int button,double dragX,double dragY) {
+        if(button==0&&draggingSlider!=null) {
+            updateSlider(draggingSlider,lx(mouseX));
             return true;
         }
-        int row=0;
-        for(Module module:MODULES)if(visible(module)) {
-            if(hit(x,y,140,73+(row-moduleScroll)*40,273,35)) {
-                selected=module;
-                return true;
-            }
-            row++;
-        }
-        int settingY=70;
-        for(ModuleSetting setting:selected.settings()) {
-            if(setting.type()==ModuleSetting.Type.TOGGLE) {
-                if(hit(x,y,548,settingY-5,37,17)) {
-                    setting.set(!(Boolean)setting.value());
-                    OrchestraConfig.save();
-                    return true;
-                }
-                settingY+=27;
-            }
-            else if(setting.type()==ModuleSetting.Type.SLIDER) {
-                if(hit(x,y,439,settingY+7,147,17)) {
-                    double ratio=Math.max(0,Math.min(1,(x-439.0)/143.0));
-                    setting.set((float)(setting.min()+ratio*(setting.max()-setting.min())));
-                    OrchestraConfig.save();
-                    return true;
-                }
-                settingY+=39;
-            }
-            else if(setting.type()==ModuleSetting.Type.MODE) {
-                if(hit(x,y,439,settingY,147,25)) {
-                    List<String> modes=setting.modes();
-                    if(!modes.isEmpty()) {
-                        int i=modes.indexOf(setting.value());
-                        setting.set(modes.get((i+1)%modes.size()));
-                        OrchestraConfig.save();
-                    }
-                    return true;
-                }
-                settingY+=30;
-            }
-            else if(setting.type()==ModuleSetting.Type.COLOR) {
-                for(int i=0;i<3;i++)if(hit(x,y,439+i*49,settingY+5,39,19)) {
-                    setting.set(i);
-                    OrchestraConfig.save();
-                    return true;
-                }
-                settingY+=31;
-            }
-        }
-        if(hit(x,y,439,240,147,25)) {
-            Minecraft.getInstance().setScreen(new HudEditorScreen(this));
-            return true;
-        }
-        if(hit(x,y,439,271,147,23)) {
-            OrchestraConfig.hudX=12;
-            OrchestraConfig.hudY=12;
+        return super.mouseDragged(mouseX,mouseY,button,dragX,dragY);
+    }
+    @Override public boolean mouseReleased(double mouseX,double mouseY,int button) {
+        if(button==0&&draggingSlider!=null) {
+            updateSlider(draggingSlider,lx(mouseX));
+            draggingSlider=null;
             OrchestraConfig.save();
             return true;
         }
-        return true;
+        return super.mouseReleased(mouseX,mouseY,button);
     }
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount) {
         layout();
@@ -308,6 +313,7 @@ public final class OrchestraScreen extends Screen {
     @Override public boolean charTyped(char c,int modifiers) {
         if(searchFocused&&!Character.isISOControl(c)&&search.length()<28) {
             search+=c;
+            moduleScroll=0;
             return true;
         }
         return super.charTyped(c,modifiers);
@@ -319,6 +325,7 @@ public final class OrchestraScreen extends Screen {
         }
         if(searchFocused&&key==GLFW.GLFW_KEY_BACKSPACE&&!search.isEmpty()) {
             search=search.substring(0,search.length()-1);
+            moduleScroll=0;
             return true;
         }
         return super.keyPressed(key,scan,modifiers);
