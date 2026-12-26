@@ -47,9 +47,11 @@ public final class OrchestraClient implements ClientModInitializer {
         ModuleManager.renderHud(graphics, Minecraft.getInstance(), editorPreview);
     }
 
-    static void panel(GuiGraphics g,int x,int y,int w,int h,int accent) {
+    static void panel(GuiGraphics g,int x,int y,int w,int h,int accent) { panel(g,x,y,w,h,accent,0.82f); }
+    public static void panel(GuiGraphics g,int x,int y,int w,int h,int accent,float opacity) {
         OrchestraRender.shadow(g,x,y,w,h,3,0x66000000);
-        OrchestraRender.roundedRect(g,x,y,w,h,4,0xD9141020);
+        int alpha=Math.max(0,Math.min(255,Math.round(opacity*255f)));
+        OrchestraRender.roundedRect(g,x,y,w,h,4,(alpha<<24)|0x00141020);
         OrchestraRender.rect(g,x,y,2,h,accent);
         OrchestraRender.outline(g,x,y,w,h,0x805E477A);
     }

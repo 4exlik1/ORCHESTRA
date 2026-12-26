@@ -111,36 +111,26 @@ public final class OrchestraScreen extends Screen {
         if(row==0)txt(g,"No modules in this category",151,90,GREY);
         txt(g,"ONLY IMPLEMENTED MODULES ARE LISTED",143,365,DIM);
 
-        // 3. Selected module settings. Every shown setting is real; future controls are not faked.
+        // 3. Module settings are generated from typed descriptors.
         txt(g,"SETTINGS",439,17,WHITE);
         txt(g,"MODULE / "+selected.name().toUpperCase(),439,39,GREY);
         rect(g,439,59,147,1,0x665B5068);
-        txt(g,"◉  Enabled",439,76,WHITE);
-        boolean on=selected.enabled();
-        round(g,552,70,29,15,8,on?a:0xFF514A5B);
-        round(g,on?567:554,72,11,11,6,0xFFF8F5FA);
-        txt(g,"◈  Category",439,111,GREY);
-        txt(g,selected.category(),523,111,WHITE);
-        rect(g,439,132,147,1,0x554F455A);
-        txt(g,"ACCENT COLOR",439,148,DIM);
-        int[] colors={0xFF9B68FF,0xFFB36BFF,0xFFE06BFF};
-        String[] colorNames={"VIOLET","LAVENDER","MAGENTA"};
-        for(int i=0;i<3;i++){
-            int bx=439+i*49;
-            round(g,bx,169,39,23,5,OrchestraConfig.accent==i?0xFF382A49:0xFF211B29);
-            round(g,bx+13,176,13,9,4,colors[i]);
-            if(OrchestraConfig.accent==i)outline(g,bx,169,39,23,0xFFB69AD8);
+        int settingY=70;
+        for(ModuleSetting setting:selected.settings()){
+            txt(g,setting.name().toUpperCase(),439,settingY,DIM);
+            switch(setting.type()){
+                case TOGGLE->{boolean value=(Boolean)setting.value();round(g,552,settingY-5,29,15,8,value?a:0xFF514A5B);round(g,value?567:554,settingY-3,11,11,6,0xFFF8F5FA);settingY+=27;}
+                case SLIDER->{double value=((Number)setting.value()).doubleValue();int left=439,right=582,barY=settingY+13;round(g,left,barY,right-left,4,2,0xFF302A38);int knob=left+(int)Math.round((value-setting.min())/(setting.max()-setting.min())*(right-left));round(g,left,barY,Math.max(1,knob-left),4,2,a);round(g,knob-4,barY-3,8,10,4,0xFFF4F0F8);txt(g,String.format(java.util.Locale.ROOT,"%.2f",value),545,settingY-1,WHITE);settingY+=39;}
+                case MODE->{txt(g,String.valueOf(setting.value()),439,settingY+13,WHITE);txt(g,"‹       ›",548,settingY+13,a);settingY+=30;}
+                case COLOR->{int value=((Number)setting.value()).intValue();int[] colors={0xFF9B68FF,0xFFB36BFF,0xFFE06BFF};for(int i=0;i<3;i++){int bx=439+i*49;round(g,bx,settingY+5,39,19,5,value==i?0xFF382A49:0xFF211B29);round(g,bx+13,settingY+10,13,9,4,colors[i]);if(value==i)outline(g,bx,settingY+5,39,19,0xFFB69AD8);}settingY+=31;}
+            }
         }
-        txt(g,"HUD POSITION",439,211,DIM);
-        round(g,439,230,147,25,5,0xFF282033);
-        txt(g,"OPEN HUD EDITOR",451,238,WHITE);
-        round(g,439,261,147,23,5,0xFF211B29);
-        txt(g,"RESET POSITION",455,267,GREY);
-        txt(g,"X "+OrchestraConfig.hudX+"   Y "+OrchestraConfig.hudY,439,296,GREY);
-        rect(g,439,311,147,1,0x554F455A);
+        rect(g,439,230,147,1,0x554F455A);
+        round(g,439,240,147,25,5,0xFF282033);txt(g,"OPEN HUD EDITOR",451,248,WHITE);
+        round(g,439,271,147,23,5,0xFF211B29);txt(g,"RESET POSITION",455,277,GREY);
+        txt(g,"X "+OrchestraConfig.hudX+"   Y "+OrchestraConfig.hudY,439,306,GREY);
         txt(g,"DESCRIPTION",439,323,DIM);
-        String[] words=wrap(selected.description(),25);
-        for(int i=0;i<words.length&&i<3;i++)txt(g,words[i],439,340+i*13,GREY);
+        String[] words=wrap(selected.description(),25);for(int i=0;i<words.length&&i<3;i++)txt(g,words[i],439,340+i*13,GREY);
 
         // 4. Full-screen editor instructions. The old mini-preview drag control is removed.
         txt(g,"HUD EDITOR",614,17,WHITE);
@@ -185,10 +175,15 @@ public final class OrchestraScreen extends Screen {
             if(hit(x,y,140,73+(row-moduleScroll)*40,273,35)){selected=module;return true;}
             row++;
         }
-        if(hit(x,y,548,66,37,23)){selected.toggle();OrchestraConfig.save();return true;}
-        for(int i=0;i<3;i++)if(hit(x,y,439+i*49,169,39,23)){OrchestraConfig.accent=i;OrchestraConfig.save();return true;}
-        if(hit(x,y,439,230,147,25)){Minecraft.getInstance().setScreen(new HudEditorScreen(this));return true;}
-        if(hit(x,y,439,261,147,23)){OrchestraConfig.hudX=12;OrchestraConfig.hudY=12;OrchestraConfig.save();return true;}
+        int settingY=70;
+        for(ModuleSetting setting:selected.settings()){
+            if(setting.type()==ModuleSetting.Type.TOGGLE){if(hit(x,y,548,settingY-5,37,17)){setting.set(!(Boolean)setting.value());OrchestraConfig.save();return true;}settingY+=27;}
+            else if(setting.type()==ModuleSetting.Type.SLIDER){if(hit(x,y,439,settingY+7,147,17)){double ratio=Math.max(0,Math.min(1,(x-439.0)/143.0));setting.set((float)(setting.min()+ratio*(setting.max()-setting.min())));OrchestraConfig.save();return true;}settingY+=39;}
+            else if(setting.type()==ModuleSetting.Type.MODE){if(hit(x,y,439,settingY,147,25)){List<String> modes=setting.modes();if(!modes.isEmpty()){int i=modes.indexOf(setting.value());setting.set(modes.get((i+1)%modes.size()));OrchestraConfig.save();}return true;}settingY+=30;}
+            else if(setting.type()==ModuleSetting.Type.COLOR){for(int i=0;i<3;i++)if(hit(x,y,439+i*49,settingY+5,39,19)){setting.set(i);OrchestraConfig.save();return true;}settingY+=31;}
+        }
+        if(hit(x,y,439,240,147,25)){Minecraft.getInstance().setScreen(new HudEditorScreen(this));return true;}
+        if(hit(x,y,439,271,147,23)){OrchestraConfig.hudX=12;OrchestraConfig.hudY=12;OrchestraConfig.save();return true;}
         return true;
     }
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
