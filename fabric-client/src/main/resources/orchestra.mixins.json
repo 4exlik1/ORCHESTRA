@@ -3,7 +3,9 @@
   "package": "app.orchestra.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "NoRenderMixin"
+    "NoRenderFireMixin",
+    "NoRenderCameraMixin",
+    "NoRenderPortalMixin"
   ],
   "injectors": {
     "defaultRequire": 1
