@@ -213,6 +213,10 @@ public final class OrchestraConfig {
                 armorHudX = x;
                 armorHudY = y;
             }
+            case "Potion HUD" -> {
+                potionHudX = x;
+                potionHudY = y;
+            }
             default -> {
             }
         }
