@@ -7,6 +7,9 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 
 /** In-game editor for restricted ORCHESTRA HUD scripts. */
 public final class ScriptEditorScreen extends Screen {
@@ -82,45 +85,29 @@ public final class ScriptEditorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
-        if (button == 0 && x >= 190 && y >= 76 && x <= width - 24 && y <= height - 52) {
-            editing = true;
-            setFocused(null);
-            return true;
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0 && event.x() >= 190 && event.y() >= 76 && event.x() <= width - 24 && event.y() <= height - 52) {
+            editing = true; setFocused(null); return true;
         }
-        return super.mouseClicked(x, y, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean charTyped(char c, int modifiers) {
-        if (editing && !Character.isISOControl(c) && source.length() < 64 * 1024) {
-            source += c;
-            return true;
-        }
-        return super.charTyped(c, modifiers);
+    public boolean charTyped(CharacterEvent event) {
+        if (editing && event.isAllowedChatCharacter() && source.length() < 64 * 1024) { source += event.codepointAsString(); return true; }
+        return super.charTyped(event);
     }
 
     @Override
-    public boolean keyPressed(int key, int scanCode, int modifiers) {
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
-            minecraft.setScreen(parent);
-            return true;
-        }
-        if (editing && key == GLFW.GLFW_KEY_ENTER) {
-            source += "\n";
-            return true;
-        }
-        if (editing && key == GLFW.GLFW_KEY_BACKSPACE && !source.isEmpty()) {
-            source = source.substring(0, source.length() - 1);
-            return true;
-        }
-        if ((modifiers & GLFW.GLFW_MOD_CONTROL) != 0 && key == GLFW.GLFW_KEY_S) {
-            save();
-            return true;
-        }
+    public boolean keyPressed(KeyEvent event) {
+        int key = event.key(), modifiers = event.modifiers();
+        if (key == GLFW.GLFW_KEY_ESCAPE) { minecraft.setScreen(parent); return true; }
+        if (editing && key == GLFW.GLFW_KEY_ENTER) { source += "\n"; return true; }
+        if (editing && key == GLFW.GLFW_KEY_BACKSPACE && !source.isEmpty()) { source = source.substring(0, source.length()-1); return true; }
+        if ((modifiers & GLFW.GLFW_MOD_CONTROL) != 0 && key == GLFW.GLFW_KEY_S) { save(); return true; }
         if (key == GLFW.GLFW_KEY_PAGE_DOWN) { scroll += 8; return true; }
         if (key == GLFW.GLFW_KEY_PAGE_UP) { scroll = Math.max(0, scroll - 8); return true; }
-        return super.keyPressed(key, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
