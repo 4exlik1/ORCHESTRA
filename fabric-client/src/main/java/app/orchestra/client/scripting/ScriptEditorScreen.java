@@ -12,7 +12,7 @@ import org.lwjgl.glfw.GLFW;
 public final class ScriptEditorScreen extends Screen {
     private final Screen parent;
     private EditBox fileName;
-    private String source = "function render(hud) {\\n    hud.rect(8, 8, 150, 28, 0xCC171321);\\n    hud.text(\\"Hello ORCHESTRA\\", 16, 17, 0xFFFFFFFF);\\n}\\n";
+    private String source = "function render(hud) {\n    hud.rect(8, 8, 150, 28, 0xCC171321);\n    hud.text(\"Hello ORCHESTRA\", 16, 17, 0xFFFFFFFF);\n}\n";
     private String status = "HUD API: hud.text(text, x, y, color), hud.rect(x, y, w, h, color)";
     private boolean editing;
     private int scroll;
@@ -107,7 +107,7 @@ public final class ScriptEditorScreen extends Screen {
             return true;
         }
         if (editing && key == GLFW.GLFW_KEY_ENTER) {
-            source += "\\n";
+            source += "\n";
             return true;
         }
         if (editing && key == GLFW.GLFW_KEY_BACKSPACE && !source.isEmpty()) {
