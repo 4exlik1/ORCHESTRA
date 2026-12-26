@@ -329,7 +329,7 @@ function ensureProfileOrchestraClientMod(version, loader, modsDir) {
   // Remove older ORCHESTRA builds from this instance so Fabric cannot load
   // an outdated duplicate alongside the current client.
   for (const oldName of fs.readdirSync(modsDir)) {
-    if (/^ORCHESTRA-Fabric-.*\\.jar$/i.test(oldName) && oldName !== filename) {
+    if (/^ORCHESTRA-Fabric-.*\.jar$/i.test(oldName) && oldName !== filename) {
       fs.rmSync(path.join(modsDir, oldName), { force: true });
     }
   }
