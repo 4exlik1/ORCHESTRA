@@ -8,6 +8,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
+import org.joml.Matrix3x2f;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 
 /** ORCHESTRA ClickGUI with a category sidebar, module cards and a settings panel. */
 public final class OrchestraScreen extends Screen {
@@ -169,9 +173,9 @@ public final class OrchestraScreen extends Screen {
         hits.clear();
 
         g.fill(0, 0, width, height, 0x7706040B);
-        g.pose().pushPose();
-        g.pose().translate(ox, oy, 0.0);
-        g.pose().scale(scale, scale, 1.0f);
+        g.pose().pushMatrix();
+        g.pose().translate((float) ox, (float) oy);
+        g.pose().scale(new Matrix3x2f().scaling(scale, scale));
 
         // Main floating panel and subtle accent edge.
         round(g, 0, 0, W, H, 12, BG);
@@ -193,7 +197,7 @@ public final class OrchestraScreen extends Screen {
         renderModuleLibrary(g, accent);
         renderSettings(g, accent);
 
-        g.pose().popPose();
+        g.pose().popMatrix();
 
         float openProgress = Math.max(0.0f, Math.min(1.0f,
                 (System.nanoTime() - openedAtNanos) / 220_000_000.0f));
@@ -436,22 +440,17 @@ public final class OrchestraScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double x = event.x();
+        double y = event.y();
+        int button = event.button();
         layout();
-        if (button != 0) {
-            return super.mouseClicked(x, y, button);
-        }
-
-        x = lx(x);
-        y = ly(y);
-        searchFocused = false;
-
+        if (button != 0) return super.mouseClicked(event, doubleClick);
+        x = lx(x); y = ly(y); searchFocused = false;
         for (Hit area : hits) {
             if (hit(x, y, area.x(), area.y(), area.w(), area.h())) {
                 area.action().run();
-                if (draggingSlider != null) {
-                    updateSlider(draggingSlider, x);
-                }
+                if (draggingSlider != null) updateSlider(draggingSlider, x);
                 return true;
             }
         }
@@ -459,24 +458,20 @@ public final class OrchestraScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button,
-            double dragX, double dragY) {
-        if (button == 0 && draggingSlider != null) {
-            updateSlider(draggingSlider, lx(mouseX));
-            return true;
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (event.button() == 0 && draggingSlider != null) {
+            updateSlider(draggingSlider, lx(event.x())); return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && draggingSlider != null) {
-            updateSlider(draggingSlider, lx(mouseX));
-            draggingSlider = null;
-            OrchestraConfig.save();
-            return true;
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (event.button() == 0 && draggingSlider != null) {
+            updateSlider(draggingSlider, lx(event.x())); draggingSlider = null;
+            OrchestraConfig.save(); return true;
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     @Override
@@ -508,27 +503,22 @@ public final class OrchestraScreen extends Screen {
     }
 
     @Override
-    public boolean charTyped(char c, int modifiers) {
-        if (searchFocused && !Character.isISOControl(c) && search.length() < 28) {
-            search += c;
-            moduleScroll = 0;
-            return true;
+    public boolean charTyped(CharacterEvent event) {
+        int codePoint = event.codepoint();
+        if (searchFocused && !Character.isISOControl(codePoint) && search.length() < 28) {
+            search += event.codepointAsString(); moduleScroll = 0; return true;
         }
-        return super.charTyped(c, modifiers);
+        return super.charTyped(event);
     }
 
     @Override
-    public boolean keyPressed(int key, int scan, int modifiers) {
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
-            onClose();
-            return true;
-        }
+    public boolean keyPressed(KeyEvent event) {
+        int key = event.key();
+        if (key == GLFW.GLFW_KEY_ESCAPE) { onClose(); return true; }
         if (searchFocused && key == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) {
-            search = search.substring(0, search.length() - 1);
-            moduleScroll = 0;
-            return true;
+            search = search.substring(0, search.length() - 1); moduleScroll = 0; return true;
         }
-        return super.keyPressed(key, scan, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
