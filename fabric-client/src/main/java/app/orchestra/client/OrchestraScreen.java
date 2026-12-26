@@ -12,16 +12,7 @@ public final class OrchestraScreen extends Screen {
     private static final int W=760,H=400;
     private static final int BG=0xE9110E17, PANEL=0xD91B1723, PANEL2=0xD5221C2D;
     private static final int WHITE=0xFFF4F0F8, GREY=0xFF91899C, DIM=0xFF655D70;
-    private static final List<Module> MODULES=List.of(
-        new Module("Watermark","Shows the ORCHESTRA client label on your HUD.","Interface",
-            ()->OrchestraConfig.watermark,value->OrchestraConfig.watermark=value),
-        new Module("Coordinates","Displays your current X, Y and Z coordinates.","Information",
-            ()->OrchestraConfig.coordinates,value->OrchestraConfig.coordinates=value),
-        new Module("FPS Counter","Shows the current frames per second.","Information",
-            ()->OrchestraConfig.fps,value->OrchestraConfig.fps=value),
-        new Module("Sprint Status","Displays a status label while sprinting.","Interface",
-            ()->OrchestraConfig.sprintStatus,value->OrchestraConfig.sprintStatus=value)
-    );
+    private static final List<Module> MODULES=ModuleManager.modules();
     private Module selected=MODULES.get(0);
     private int category=0;
     private String search="";
