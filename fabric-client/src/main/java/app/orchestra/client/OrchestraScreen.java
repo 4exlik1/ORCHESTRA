@@ -66,11 +66,11 @@ public final class OrchestraScreen extends Screen {
         int a=accent();
         g.fill(0,0,width,height,0x7706040B);
         // Floating identity capsule.
-        round(g,px(286),py((int)(oy<12?4:-18)),188,25,12,0xE91A1522);
-        outline(g,286,(int)(oy<12?4:-18),188,25,0x805B496B);
-        round(g,299,(int)(oy<12?12:-10),7,7,4,a);
-        txt(g,"ORCHESTRA",312,(int)(oy<12?10:-12),WHITE);
-        txt(g,username(),418,(int)(oy<12?10:-12),GREY);
+        int capsuleY=(int)(oy<12?4:-18);\n        round(g,286,capsuleY,188,25,12,0xE91A1522);
+        outline(g,286,capsuleY,188,25,0x805B496B);
+        round(g,299,capsuleY+8,7,7,4,a);
+        txt(g,"ORCHESTRA",312,capsuleY+6,WHITE);
+        txt(g,username(),418,capsuleY+6,GREY);
 
         round(g,0,0,W,H,11,BG);
         outline(g,0,0,W,H,0xA65C4A70);
