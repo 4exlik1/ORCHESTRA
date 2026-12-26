@@ -5,9 +5,17 @@ import app.orchestra.client.ModuleSetting;
 import app.orchestra.client.OrchestraConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+//? if >=1.21.11 {
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+//?} else {
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+//?}
 import net.minecraft.client.Minecraft;
+//? if >=1.21.11 {
+import net.minecraft.client.renderer.rendertype.RenderType;
+//?} else {
 import net.minecraft.client.renderer.RenderType;
+//?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
