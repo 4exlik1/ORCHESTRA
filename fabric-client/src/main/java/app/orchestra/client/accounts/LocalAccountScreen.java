@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 public final class LocalAccountScreen extends Screen {
     private final Screen parent;
     private EditBox nameField;
+    private int accountScroll;
     private String message = "Локальные профили работают только там, где сервер разрешает offline-вход.";
 
     public LocalAccountScreen(Screen parent) {
@@ -54,9 +55,9 @@ public final class LocalAccountScreen extends Screen {
         }).bounds(center - 105, 108, 210, 20).build());
 
         List<String> accounts = LocalAccountManager.accounts();
-        int visible = Math.min(accounts.size(), 8);
+        int visible = Math.min(Math.max(0, accounts.size() - accountScroll), 8);
         for (int i = 0; i < visible; i++) {
-            String name = accounts.get(i);
+            String name = accounts.get(accountScroll + i);
             int y = 136 + i * 25;
             String label = name.equalsIgnoreCase(LocalAccountManager.activeName())
                     ? name + " · активен" : name;
@@ -87,6 +88,20 @@ public final class LocalAccountScreen extends Screen {
         super.render(graphics, mouseX, mouseY, delta);
         graphics.drawCenteredString(font, Component.literal(message),
                 width / 2, height - 34, 0xFFB8A8CE);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY,
+                                 double horizontalAmount, double verticalAmount) {
+        List<String> accounts = LocalAccountManager.accounts();
+        if (mouseY >= 132 && mouseY <= 340 && accounts.size() > 8) {
+            accountScroll = Math.max(0, Math.min(accounts.size() - 8,
+                    accountScroll - (int) Math.signum(verticalAmount)));
+            clearWidgets();
+            init();
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override
