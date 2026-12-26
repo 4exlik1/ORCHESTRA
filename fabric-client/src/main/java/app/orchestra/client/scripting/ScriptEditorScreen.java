@@ -66,7 +66,7 @@ public final class ScriptEditorScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        renderBackground(g, mouseX, mouseY, delta);
+        g.fill(0, 0, width, height, 0xC0101010);
         g.fill(12, 12, width - 12, height - 12, 0xF0110E17);
         g.drawString(font, "ORCHESTRA  /  SCRIPT STUDIO", 24, 22, 0xFFE9DDF7, false);
         g.drawString(font, "SCRIPTS", 24, 70, 0xFFB8AFBF, false);
