@@ -19,6 +19,7 @@ public final class OrchestraClient implements ClientModInitializer {
     public void onInitializeClient() {
         OrchestraConfig.load();
         app.orchestra.client.accounts.LocalAccountManager.initialize(Minecraft.getInstance());
+        ModuleManager.loadScripts();
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
         "key.orchestra.open_menu", InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_RIGHT_SHIFT, "key.categories.misc"

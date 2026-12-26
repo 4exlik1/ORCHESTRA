@@ -27,7 +27,7 @@ public final class ModuleManager {
     public record HudElement(Module module, int x, int y, int width, int height) {
     }
 
-    private static final List<Module> MODULES = List.of(
+    private static final List<Module> MODULES = new ArrayList<>(List.of(
             new WatermarkModule(),
             new CoordinatesModule(),
             new FpsCounterModule(),
@@ -45,9 +45,13 @@ public final class ModuleManager {
             new BetterMinecraftModule(),
             new TargetHudModule(),
             new TargetMarkerModule()
-    );
+    ));
 
     private ModuleManager() {
+    }
+
+    public static void loadScripts() {
+        MODULES.addAll(app.orchestra.client.scripting.ScriptManager.loadModules());
     }
 
     public static List<Module> modules() {
