@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.world.InteractionResult;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,8 +22,13 @@ public final class OrchestraClient implements ClientModInitializer {
         ));
         AttackEntityCallback.EVENT.register((player, world, hand, target, hitResult) -> {
             Minecraft mc = Minecraft.getInstance();
-            if (world.isClientSide && player == mc.player && OrchestraConfig.targetHud) {
-                app.orchestra.client.modules.TargetHudModule.onAttack(target);
+            if (world.isClientSide && player == mc.player) {
+                if (OrchestraConfig.targetHud) {
+                    app.orchestra.client.modules.TargetHudModule.onAttack(target);
+                }
+                if (OrchestraConfig.targetMarker) {
+                    app.orchestra.client.modules.TargetMarkerModule.onAttack(target);
+                }
             }
             return InteractionResult.PASS;
         });
@@ -33,6 +39,7 @@ public final class OrchestraClient implements ClientModInitializer {
             }
         });
         HudRenderCallback.EVENT.register((graphics, tickDelta) -> renderHud(graphics));
+        WorldRenderEvents.AFTER_ENTITIES.register(app.orchestra.client.modules.TargetMarkerModule::renderWorld);
     }
     private static void renderHud(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();

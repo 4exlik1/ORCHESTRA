@@ -22,6 +22,9 @@ public class Module {
     private final Supplier<Float> scaleReader,opacityReader;
     private final List<ModuleSetting> settings=new ArrayList<>();
     public Module(String n,String d,String c,Supplier<Boolean> sr,Consumer<Boolean> sw,Supplier<Float> scale,Consumer<Float> scaleSet,Supplier<Float> opacity,Consumer<Float> opacitySet,HudRenderer renderer,ToIntFunction<Minecraft> width,int height,BiPredicate<Minecraft,Boolean> visibility) {
+        this(n,d,c,sr,sw,scale,scaleSet,opacity,opacitySet,renderer,width,height,visibility,true);
+    }
+    protected Module(String n,String d,String c,Supplier<Boolean> sr,Consumer<Boolean> sw,Supplier<Float> scale,Consumer<Float> scaleSet,Supplier<Float> opacity,Consumer<Float> opacitySet,HudRenderer renderer,ToIntFunction<Minecraft> width,int height,BiPredicate<Minecraft,Boolean> visibility,boolean hudSettings) {
         name=n;
         description=d;
         category=c;
@@ -34,9 +37,14 @@ public class Module {
         hudHeight=height;
         hudVisibility=visibility;
         settings.add(ModuleSetting.toggle("Enabled",this::enabled,this::setEnabled));
-        settings.add(ModuleSetting.slider("Scale",.5,2,scaleReader,scaleSet));
-        settings.add(ModuleSetting.slider("Background",.1,1,opacityReader,opacitySet));
+        if (hudSettings) {
+            settings.add(ModuleSetting.slider("Scale",.5,2,scaleReader,scaleSet));
+            settings.add(ModuleSetting.slider("Background",.1,1,opacityReader,opacitySet));
+        }
         settings.add(ModuleSetting.color("Accent",()->OrchestraConfig.accent,v->OrchestraConfig.accent=v));
+    }
+    protected final void addSetting(ModuleSetting setting) {
+        settings.add(setting);
     }
     public String name() {
         return name;

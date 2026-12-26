@@ -4,6 +4,7 @@ import app.orchestra.client.modules.CoordinatesModule;
 import app.orchestra.client.modules.FpsCounterModule;
 import app.orchestra.client.modules.SprintStatusModule;
 import app.orchestra.client.modules.TargetHudModule;
+import app.orchestra.client.modules.TargetMarkerModule;
 import app.orchestra.client.modules.WatermarkModule;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +21,8 @@ public final class ModuleManager {
             new CoordinatesModule(),
             new FpsCounterModule(),
             new SprintStatusModule(),
-            new TargetHudModule()
+            new TargetHudModule(),
+            new TargetMarkerModule()
     );
 
     private ModuleManager() {

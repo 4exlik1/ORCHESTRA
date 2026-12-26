@@ -18,6 +18,10 @@ public final class OrchestraConfig {
     public static boolean fps = true;
     public static boolean sprintStatus = true;
     public static boolean targetHud = true;
+    public static boolean targetMarker = true;
+    public static float targetMarkerThickness = 1.5f;
+    public static float targetMarkerSpeed = 1.0f;
+    public static float targetMarkerOpacity = 0.75f;
 
     /** Legacy group anchor retained to migrate existing configurations. */
     public static int hudX = 12;
@@ -66,6 +70,10 @@ public final class OrchestraConfig {
             fps = data.fps;
             sprintStatus = data.sprintStatus;
             targetHud = data.targetHud;
+            targetMarker = data.targetMarker;
+            targetMarkerThickness = thickness(data.targetMarkerThickness);
+            targetMarkerSpeed = speed(data.targetMarkerSpeed);
+            targetMarkerOpacity = opacity(data.targetMarkerOpacity);
             hudX = clamp(data.hudX, 0, 5000);
             hudY = clamp(data.hudY, 0, 5000);
             accent = clamp(data.accent, 0, 2);
@@ -162,6 +170,14 @@ public final class OrchestraConfig {
         return Float.isFinite(value) ? Math.max(0.5f, Math.min(2.0f, value)) : 1.0f;
     }
 
+    private static float thickness(float value) {
+        return Float.isFinite(value) ? Math.max(0.5f, Math.min(3.0f, value)) : 1.5f;
+    }
+
+    private static float speed(float value) {
+        return Float.isFinite(value) ? Math.max(0.25f, Math.min(2.5f, value)) : 1.0f;
+    }
+
     private static float opacity(float value) {
         return Float.isFinite(value) ? Math.max(0.1f, Math.min(1.0f, value)) : 0.82f;
     }
@@ -188,6 +204,10 @@ public final class OrchestraConfig {
         boolean fps = OrchestraConfig.fps;
         boolean sprintStatus = OrchestraConfig.sprintStatus;
         boolean targetHud = OrchestraConfig.targetHud;
+        boolean targetMarker = OrchestraConfig.targetMarker;
+        float targetMarkerThickness = OrchestraConfig.targetMarkerThickness;
+        float targetMarkerSpeed = OrchestraConfig.targetMarkerSpeed;
+        float targetMarkerOpacity = OrchestraConfig.targetMarkerOpacity;
 
         int hudX = OrchestraConfig.hudX;
         int hudY = OrchestraConfig.hudY;
