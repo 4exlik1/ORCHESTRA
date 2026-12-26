@@ -3,23 +3,19 @@ package app.orchestra.client.modules;
 import app.orchestra.client.Module;
 import app.orchestra.client.ModuleSetting;
 import app.orchestra.client.OrchestraConfig;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.Mob;
 
-import java.util.Locale;
+import java.util.List;
 
-/** Depth-tested marker for the last living player or mob directly attacked by the local player. */
+/**
+ * Cosmetic crosshair marker for a visible, non-player mob directly attacked
+ * by the local player. It never tracks players or entities through walls.
+ */
 public final class TargetMarkerModule extends Module {
-    private static LivingEntity target;
+    private static Mob target;
     private static long lastHitNanos;
     private static long lastFrameNanos;
     private static float fade;
@@ -27,7 +23,7 @@ public final class TargetMarkerModule extends Module {
     public TargetMarkerModule() {
         super(
                 "Target Marker",
-                "Marks only the last player or mob you directly attacked.",
+                "Shows a small crosshair marker for the visible mob you last attacked.",
                 "Interface",
                 () -> OrchestraConfig.targetMarker,
                 value -> OrchestraConfig.targetMarker = value,
@@ -62,94 +58,85 @@ public final class TargetMarkerModule extends Module {
                 value -> OrchestraConfig.targetMarkerSize = value
         ));
         addSetting(ModuleSetting.mode(
-                "Style", java.util.List.of("Ring", "Double Ring", "Star"),
+                "Style", List.of("Ring", "Double Ring", "Star"),
                 () -> OrchestraConfig.targetMarkerStyle,
                 value -> OrchestraConfig.targetMarkerStyle = value
         ));
     }
 
-    public static void onAttack(Entity entity) {
-        if (entity instanceof Player || entity instanceof Mob) {
-            if (entity instanceof LivingEntity living) {
-                target = living;
-                lastHitNanos = System.nanoTime();
-                lastFrameNanos = lastHitNanos;
-                fade = Math.max(fade, 0.01f);
-            }
+    public static void onAttack(net.minecraft.world.entity.Entity entity) {
+        if (entity instanceof Mob mob) {
+            target = mob;
+            lastHitNanos = System.nanoTime();
+            lastFrameNanos = lastHitNanos;
+            fade = Math.max(fade, 0.01f);
         }
     }
 
-    public static void renderWorld(WorldRenderContext context) {
-        // Rendering is temporarily disabled while migrating to the 1.21.11 world render pipeline.
-    }
+    /** Draws a purely cosmetic indicator at the crosshair; no world overlay or player tracking. */
+    public static void renderHud(GuiGraphics graphics, Minecraft client) {
+        long now = System.nanoTime();
+        long elapsed = Math.max(1L, Math.min(100_000_000L, now - lastFrameNanos));
+        lastFrameNanos = now;
 
-    private static boolean isValid(Minecraft client, long now) {
-        if (target == null || client.player == null || now - lastHitNanos > 3_000_000_000L) {
-            return false;
-        }
-        if (target.level() != client.player.level() || !target.isAlive() || target.isInvisible()) {
-            return false;
-        }
-        return client.player.distanceToSqr(target) <= 64.0
+        boolean valid = OrchestraConfig.targetMarker
+                && client.player != null
+                && target != null
+                && target.isAlive()
+                && !target.isInvisible()
+                && target.level() == client.player.level()
+                && now - lastHitNanos <= 3_000_000_000L
+                && client.player.distanceToSqr(target) <= 64.0
                 && client.player.hasLineOfSight(target);
-    }
 
-    private static void drawStar(
-            VertexConsumer lines, PoseStack.Pose pose, float radius, float y,
-            int red, int green, int blue, int alpha
-    ) {
-        for (int i = 0; i < 8; i++) {
-            double a0 = i * Math.PI / 4.0;
-            double a1 = (i + 1) * Math.PI / 4.0;
-            float r0 = (i % 2 == 0) ? radius : radius * 0.48f;
-            float r1 = ((i + 1) % 2 == 0) ? radius : radius * 0.48f;
-            drawSegment(lines, pose,
-                    (float) Math.cos(a0) * r0, y, (float) Math.sin(a0) * r0,
-                    (float) Math.cos(a1) * r1, y, (float) Math.sin(a1) * r1,
-                    red, green, blue, alpha);
+        float speed = Mth.clamp(OrchestraConfig.targetMarkerSpeed, 0.25f, 2.5f);
+        float step = elapsed / 220_000_000.0f * speed;
+        fade = valid ? Math.min(1.0f, fade + step) : Math.max(0.0f, fade - step);
+        if (!valid && fade <= 0.001f) {
+            target = null;
+            return;
+        }
+
+        int alpha = Mth.clamp(Math.round(255.0f
+                * Mth.clamp(OrchestraConfig.targetMarkerOpacity, 0.1f, 1.0f)
+                * fade), 0, 255);
+        if (alpha == 0) return;
+
+        int centerX = graphics.guiWidth() / 2;
+        int centerY = graphics.guiHeight() / 2;
+        float size = Mth.clamp(OrchestraConfig.targetMarkerSize, 0.75f, 2.5f);
+        int radius = Math.round(8.0f * size);
+        int thickness = Mth.clamp(Math.round(OrchestraConfig.targetMarkerThickness), 1, 3);
+        int color = (alpha << 24) | 0x00C9A7FF;
+
+        drawRing(graphics, centerX, centerY, radius, thickness, color);
+        if ("Double Ring".equals(OrchestraConfig.targetMarkerStyle)) {
+            drawRing(graphics, centerX, centerY, Math.max(3, radius - 4), thickness, color);
+        } else if ("Star".equals(OrchestraConfig.targetMarkerStyle)) {
+            drawRing(graphics, centerX, centerY, radius + 3, thickness, color);
+            graphics.fill(centerX - 1, centerY - 1, centerX + 2, centerY + 2, color);
         }
     }
 
     private static void drawRing(
-            VertexConsumer lines,
-            PoseStack.Pose pose,
-            float radius,
-            float y,
-            int red,
-            int green,
-            int blue,
-            int alpha
+            GuiGraphics graphics, int centerX, int centerY,
+            int radius, int thickness, int color
     ) {
-        int segments = 64;
-        for (int i = 0; i < segments; i++) {
-            float a0 = (float) (i * Math.PI * 2.0 / segments);
-            float a1 = (float) ((i + 1) * Math.PI * 2.0 / segments);
-            drawSegment(lines, pose,
-                    (float) Math.cos(a0) * radius, y, (float) Math.sin(a0) * radius,
-                    (float) Math.cos(a1) * radius, y, (float) Math.sin(a1) * radius,
-                    red, green, blue, alpha);
+        // Eight short segments form a lightweight, antialias-free ring.
+        int inner = Math.max(1, radius - thickness);
+        int outer = radius + thickness;
+        int[][] points = {
+                {0, -radius}, {radius, 0}, {0, radius}, {-radius, 0},
+                {radius * 7 / 10, -radius * 7 / 10},
+                {radius * 7 / 10, radius * 7 / 10},
+                {-radius * 7 / 10, radius * 7 / 10},
+                {-radius * 7 / 10, -radius * 7 / 10}
+        };
+        for (int i = 0; i < points.length; i++) {
+            int x = centerX + points[i][0];
+            int y = centerY + points[i][1];
+            int half = Math.max(1, (outer - inner) / 2);
+            graphics.fill(x - half, y - half, x + half + 1, y + half + 1, color);
         }
-    }
-
-    private static void drawSegment(
-            VertexConsumer lines,
-            PoseStack.Pose pose,
-            float x0,
-            float y0,
-            float z0,
-            float x1,
-            float y1,
-            float z1,
-            int red,
-            int green,
-            int blue,
-            int alpha
-    ) {
-        lines.addVertex(pose, x0, y0, z0)
-                .setColor(red, green, blue, alpha)
-                .setNormal(pose, 0.0f, 1.0f, 0.0f);
-        lines.addVertex(pose, x1, y1, z1)
-                .setColor(red, green, blue, alpha)
-                .setNormal(pose, 0.0f, 1.0f, 0.0f);
     }
 }
