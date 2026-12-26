@@ -84,7 +84,7 @@ public final class ScriptEditorScreen extends Screen {
                 : "Нажми по области кода, чтобы начать редактирование",
                 editorLeft, editorBottom + 8, 0xFFB8AFBF, false);
         g.drawString(font, status, 24, height - 26, 0xFFC9A9F2, false);
-        super.render(g, mouseX, mouseY, delta);
+        renderables.forEach(renderable -> renderable.render(g, mouseX, mouseY, delta));
     }
 
     @Override
