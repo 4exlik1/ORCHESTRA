@@ -45,7 +45,7 @@ public final class ScriptManager {
 
         @Override
         protected void observeInstructionCount(Context context, int instructionCount) {
-            throw new Error("ORCHESTRA script instruction limit exceeded");
+            throw new ScriptExecutionLimitError();
         }
     };
 
@@ -84,7 +84,7 @@ public final class ScriptManager {
                         SCRIPTS.put(entry.id, entry);
                         modules.add(new ScriptModule(entry));
                     }
-                } catch (Exception exception) {
+                } catch (Exception | ScriptExecutionLimitError exception) {
                     System.err.println("[ORCHESTRA] Script load failed: "
                             + file.getFileName() + " — " + exception.getMessage());
                 }
@@ -177,7 +177,7 @@ public final class ScriptManager {
                         new Object[]{ScriptableObject.getProperty(entry.scope, "hud")});
                 return null;
             });
-        } catch (Exception exception) {
+        } catch (Exception | ScriptExecutionLimitError exception) {
             setEnabled(id, false);
             System.err.println("[ORCHESTRA] Script disabled after runtime error: "
                     + entry.id + " — " + exception.getMessage());
@@ -274,6 +274,12 @@ public final class ScriptManager {
             Files.createDirectories(enabledFile().getParent());
             Files.writeString(enabledFile(), GSON.toJson(ENABLED));
         } catch (IOException ignored) {
+        }
+    }
+
+    private static final class ScriptExecutionLimitError extends Error {
+        private ScriptExecutionLimitError() {
+            super("ORCHESTRA script instruction limit exceeded");
         }
     }
 
