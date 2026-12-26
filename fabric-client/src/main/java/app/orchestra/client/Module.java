@@ -1,7 +1,6 @@
 package app.orchestra.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import org.joml.Matrix3x2f;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiPredicate;
@@ -89,7 +88,7 @@ public class Module {
         if(!shouldRenderHud(mc,preview))return;
         g.pose().pushMatrix();
         g.pose().translate((float)x,(float)y);
-        g.pose().scale(new Matrix3x2f().scaling(hudScale(),hudScale()));
+        g.pose().scale(hudScale());
         hudRenderer.render(g,mc,0,0,accent,preview);
         g.pose().popMatrix();
     }
