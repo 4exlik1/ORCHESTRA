@@ -2,7 +2,8 @@ plugins {
     id 'fabric-loom' version "${loom_version}"
     id 'maven-publish'
 }
-version = project.mod_version
+def launcherPackage = new groovy.json.JsonSlurper().parse(file("../package.json"))
+version = launcherPackage.version
 group = project.maven_group
 base { archivesName = project.archives_base_name }
 repositories { mavenCentral() }
