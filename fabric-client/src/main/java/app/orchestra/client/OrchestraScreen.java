@@ -208,8 +208,8 @@ public final class OrchestraScreen extends Screen {
         txt(g, "CLIENT MENU", 15, 34, DIM);
         txt(g, "CATEGORIES", 15, 61, GREY);
 
-        String[] categories = {"All modules", "Tools", "Cosmetics", "Interface", "Scripts"};
-        String[] icons = {"◈", "⌘", "✧", "▣", "</>"};
+        String[] categories = {"All modules", "Tools", "Cosmetics", "Interface", "Configs"};
+        String[] icons = {"◈", "⌘", "✧", "▣", "▤"};
 
         for (int i = 0; i < categories.length; i++) {
             int y = 82 + i * 36;
@@ -233,12 +233,8 @@ public final class OrchestraScreen extends Screen {
 
             int selectedCategory = i;
             registerHit(9, y - 6, 111, 29, () -> {
-                if (selectedCategory == 4) {
-                    Minecraft.getInstance().setScreen(new app.orchestra.client.scripting.ScriptEditorScreen(this));
-                } else {
-                    category = selectedCategory;
-                    moduleScroll = 0;
-                }
+                category = selectedCategory;
+                moduleScroll = 0;
             });
         }
 

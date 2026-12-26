@@ -1,6 +1,5 @@
 package app.orchestra.client.scripting;
 
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -86,7 +85,7 @@ public final class ScriptEditorScreen extends Screen {
     public boolean mouseClicked(double x, double y, int button) {
         if (button == 0 && x >= 190 && y >= 76 && x <= width - 24 && y <= height - 52) {
             editing = true;
-            setFocused(fileName);
+            setFocused(null);
             return true;
         }
         return super.mouseClicked(x, y, button);

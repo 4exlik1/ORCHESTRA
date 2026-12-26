@@ -54,11 +54,6 @@ public final class ModuleManager {
         MODULES.addAll(app.orchestra.client.scripting.ScriptManager.loadModules());
     }
 
-    public static void reloadScripts() {
-        MODULES.removeIf(module -> module.name().startsWith("Script: "));
-        MODULES.addAll(app.orchestra.client.scripting.ScriptManager.loadModules());
-    }
-
     public static List<Module> modules() {
         return MODULES;
     }

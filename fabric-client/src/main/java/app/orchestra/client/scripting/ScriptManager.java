@@ -2,6 +2,7 @@ package app.orchestra.client.scripting;
 
 import app.orchestra.client.Module;
 import app.orchestra.client.OrchestraConfig;
+import app.orchestra.client.ModuleManager;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import java.io.IOException;

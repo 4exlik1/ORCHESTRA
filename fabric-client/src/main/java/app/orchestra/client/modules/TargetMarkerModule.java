@@ -87,15 +87,15 @@ public final class TargetMarkerModule extends Module {
             return;
         }
 
-        PoseStack matrices = context.matrixStack();
-        if (matrices == null || context.consumers() == null) {
-            return;
-        }
-
         if (target != null && target.isInvisible()) {
             target = null;
             fade = 0.0f;
             lastFrameNanos = 0L;
+            return;
+        }
+
+        PoseStack matrices = context.matrixStack();
+        if (matrices == null || context.consumers() == null) {
             return;
         }
 
