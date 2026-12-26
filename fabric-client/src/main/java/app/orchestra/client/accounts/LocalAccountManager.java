@@ -98,8 +98,7 @@ public final class LocalAccountManager {
                 uuid,
                 "",
                 Optional.empty(),
-                Optional.empty(),
-                User.Type.LEGACY
+                Optional.empty()
         );
         ((MinecraftUserAccess) client).orchestra$setUser(localUser);
     }
