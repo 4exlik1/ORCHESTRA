@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ZoomFovMixin {
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
     private void orchestra$applyZoom(Camera camera, float partialTick, boolean changingFov,
-                                     CallbackInfoReturnable<Double> cir) {
-        double baseFov = cir.getReturnValue();
+                                     CallbackInfoReturnable<Float> cir) {
+        float baseFov = cir.getReturnValue();
         cir.setReturnValue(baseFov * BetterMinecraftModule.zoomMultiplier());
     }
 }
