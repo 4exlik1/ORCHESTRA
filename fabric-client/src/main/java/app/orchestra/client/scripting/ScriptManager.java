@@ -103,7 +103,7 @@ public final class ScriptManager {
         if (!display.isBlank()) {
             display = Character.toUpperCase(display.charAt(0)) + display.substring(1);
         }
-        return SAFE_FACTORY.call(context -> {
+        return (ScriptEntry) SAFE_FACTORY.call(context -> {
             ScriptableObject scope = context.initSafeStandardObjects();
             HudApi api = new HudApi();
             NativeObject hud = new NativeObject();
