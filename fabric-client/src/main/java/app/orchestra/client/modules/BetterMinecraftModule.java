@@ -84,6 +84,11 @@ public final class BetterMinecraftModule extends Module {
                 () -> OrchestraConfig.betterMinecraftSmoothEquip,
                 value -> OrchestraConfig.betterMinecraftSmoothEquip = value
         ));
+        addSetting(ModuleSetting.toggle(
+                "Shulker Preview",
+                () -> OrchestraConfig.betterMinecraftShulkerPreview,
+                value -> OrchestraConfig.betterMinecraftShulkerPreview = value
+        ));
     }
 
     /** Applies a temporary FOV change while the configured zoom key is held. */

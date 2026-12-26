@@ -12,7 +12,8 @@
     "MinecraftSessionMixin",
     "AccountMenuMixin",
     "CustomCrosshairMixin",
-    "WorldFogMixin"
+    "WorldFogMixin",
+    "ShulkerPreviewMixin"
   ],
   "injectors": {
     "defaultRequire": 1
