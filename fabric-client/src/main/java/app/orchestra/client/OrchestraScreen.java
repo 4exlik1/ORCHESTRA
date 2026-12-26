@@ -5,22 +5,25 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
+import java.util.List;
 
 /** Four-column ORCHESTRA ClickGUI, designed around a compact 1.9:1 glass panel. */
 public final class OrchestraScreen extends Screen {
     private static final int W=760,H=400;
     private static final int BG=0xE9110E17, PANEL=0xD91B1723, PANEL2=0xD5221C2D;
     private static final int WHITE=0xFFF4F0F8, GREY=0xFF91899C, DIM=0xFF655D70;
-    private static final String[] NAMES={"Watermark","Coordinates","FPS Counter","Sprint Status"};
-    private static final String[] DESC={
-        "Shows the ORCHESTRA client label on your HUD.",
-        "Displays your current X, Y and Z coordinates.",
-        "Shows the current frames per second.",
-        "Displays a status label while sprinting."
-    };
-    private static final String[] GROUP={"Interface","Information","Information","Interface"};
-    private static final String[] FILTERS={"All modules","Tools","Cosmetics","Interface","Configs"};
-    private int selected=0, category=0;
+    private static final List<Module> MODULES=List.of(
+        new Module("Watermark","Shows the ORCHESTRA client label on your HUD.","Interface",
+            ()->OrchestraConfig.watermark,value->OrchestraConfig.watermark=value),
+        new Module("Coordinates","Displays your current X, Y and Z coordinates.","Information",
+            ()->OrchestraConfig.coordinates,value->OrchestraConfig.coordinates=value),
+        new Module("FPS Counter","Shows the current frames per second.","Information",
+            ()->OrchestraConfig.fps,value->OrchestraConfig.fps=value),
+        new Module("Sprint Status","Displays a status label while sprinting.","Interface",
+            ()->OrchestraConfig.sprintStatus,value->OrchestraConfig.sprintStatus=value)
+    );
+    private Module selected=MODULES.get(0);
+    private int category=0;
     private String search="";
     private boolean searchFocused=false, draggingHud=false;
     private double dragOffsetX,dragOffsetY;
@@ -47,20 +50,12 @@ public final class OrchestraScreen extends Screen {
     private void txt(GuiGraphics g,String s,int x,int y,int c){OrchestraRender.text(g,font,s,px(x),py(y),c);}
     private boolean hit(double x,double y,int bx,int by,int bw,int bh){return x>=bx&&x<=bx+bw&&y>=by&&y<=by+bh;}
     private int accent(){return OrchestraConfig.accentColor();}
-    private boolean enabled(int i){return switch(i){case 0->OrchestraConfig.watermark;case 1->OrchestraConfig.coordinates;case 2->OrchestraConfig.fps;default->OrchestraConfig.sprintStatus;};}
-    private void toggle(int i){
-        switch(i){case 0->OrchestraConfig.watermark=!OrchestraConfig.watermark;case 1->OrchestraConfig.coordinates=!OrchestraConfig.coordinates;case 2->OrchestraConfig.fps=!OrchestraConfig.fps;default->OrchestraConfig.sprintStatus=!OrchestraConfig.sprintStatus;}
-        OrchestraConfig.save();
+    private boolean visible(Module module){
+        if(!search.isBlank()&&!module.name().toLowerCase().contains(search.toLowerCase()))return false;
+        if(category==3)return module.category().equals("Interface");
+        return category==0;
     }
-    private boolean visible(int i){
-        if(!search.isBlank()&&!NAMES[i].toLowerCase().contains(search.toLowerCase()))return false;
-        if(category==3)return GROUP[i].equals("Interface");
-        if(category==0)return true;
-        if(category==1||category==2||category==4)return false;
-        return true;
-    }
-    private int countVisible(){int n=0;for(int i=0;i<4;i++)if(visible(i))n++;return n;}
-    private int enabledCount(){int n=0;for(int i=0;i<4;i++)if(enabled(i))n++;return n;}
+    private int enabledCount(){int count=0;for(Module module:MODULES)if(module.enabled())count++;return count;}
     private int clamp(int value,int min,int max){return Math.max(min,Math.min(max,value));}
     private int hudPreviewX(){return clamp(620+(int)(OrchestraConfig.hudX*21.0/Math.max(1,logicalWidth())),620,641);}
     private int hudPreviewY(){return clamp(83+(int)(OrchestraConfig.hudY*221.0/Math.max(1,logicalHeight())),83,304);}
@@ -117,12 +112,12 @@ public final class OrchestraScreen extends Screen {
         outline(g,142,38,270,27,0x665B4C6C);
         txt(g,searchFocused?"| "+search:(search.isEmpty()?"⌕  Search modules":search),152,47,search.isEmpty()?GREY:WHITE);
         int row=0;
-        for(int i=0;i<4;i++)if(visible(i)){
+        for(Module module:MODULES)if(visible(module)){
             int y=78+row*40;
-            boolean active=selected==i,on=enabled(i);
+            boolean active=selected==module,on=module.enabled();
             if(active)round(g,140,y-5,273,35,5,0xFF292133);
             round(g,150,y+4,10,10,3,on?a:0xFF595262);
-            txt(g,NAMES[i],169,y+3,on?WHITE:GREY);
+            txt(g,module.name(),169,y+3,on?WHITE:GREY);
             txt(g,on?"ON":"OFF",365,y+4,on?a:DIM);
             row++;
         }
@@ -131,14 +126,14 @@ public final class OrchestraScreen extends Screen {
 
         // 3. Selected module settings. Every shown setting is real; future controls are not faked.
         txt(g,"SETTINGS",439,17,WHITE);
-        txt(g,"MODULE / "+NAMES[selected].toUpperCase(),439,39,GREY);
+        txt(g,"MODULE / "+selected.name().toUpperCase(),439,39,GREY);
         rect(g,439,59,147,1,0x665B5068);
         txt(g,"◉  Enabled",439,76,WHITE);
-        boolean on=enabled(selected);
+        boolean on=selected.enabled();
         round(g,552,70,29,15,8,on?a:0xFF514A5B);
         round(g,on?567:554,72,11,11,6,0xFFF8F5FA);
         txt(g,"◈  Category",439,111,GREY);
-        txt(g,GROUP[selected],523,111,WHITE);
+        txt(g,selected.category(),523,111,WHITE);
         rect(g,439,132,147,1,0x554F455A);
         txt(g,"ACCENT COLOR",439,148,DIM);
         int[] colors={0xFF9B68FF,0xFFB36BFF,0xFFE06BFF};
@@ -155,7 +150,7 @@ public final class OrchestraScreen extends Screen {
         txt(g,"X "+OrchestraConfig.hudX+"   Y "+OrchestraConfig.hudY,439,267,GREY);
         rect(g,439,283,147,1,0x554F455A);
         txt(g,"DESCRIPTION",439,297,DIM);
-        String[] words=wrap(DESC[selected],25);
+        String[] words=wrap(selected.description(),25);
         for(int i=0;i<words.length&&i<3;i++)txt(g,words[i],439,314+i*13,GREY);
 
         // 4. HUD preview. Drag the chip to move the real HUD anchor.
@@ -195,13 +190,13 @@ public final class OrchestraScreen extends Screen {
         x=lx(x);y=ly(y);
         if(hit(x,y,142,38,270,27)){searchFocused=true;return true;}
         searchFocused=false;
-        for(int i=0;i<FILTERS.length;i++)if(hit(x,y,9,52+i*34,111,28)){category=i;return true;}
+        for(int i=0;i<5;i++)if(hit(x,y,9,52+i*34,111,28)){category=i;return true;}
         int row=0;
-        for(int i=0;i<4;i++)if(visible(i)){
-            if(hit(x,y,140,73+row*40,273,35)){selected=i;return true;}
+        for(Module module:MODULES)if(visible(module)){
+            if(hit(x,y,140,73+row*40,273,35)){selected=module;return true;}
             row++;
         }
-        if(hit(x,y,548,66,37,23)){toggle(selected);return true;}
+        if(hit(x,y,548,66,37,23)){selected.toggle();OrchestraConfig.save();return true;}
         for(int i=0;i<3;i++)if(hit(x,y,439+i*49,169,39,23)){OrchestraConfig.accent=i;OrchestraConfig.save();return true;}
         if(hit(x,y,439,230,147,25)){OrchestraConfig.hudX=12;OrchestraConfig.hudY=12;OrchestraConfig.save();return true;}
         if(hit(x,y,612,57,137,281)){int hx=hudPreviewX(),hy=hudPreviewY();if(hit(x,y,hx,hy,100,27)){draggingHud=true;dragOffsetX=x-hx;dragOffsetY=y-hy;}return true;}
