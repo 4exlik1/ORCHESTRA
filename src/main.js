@@ -2,9 +2,9 @@ const { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } = require("ele
 const path = require("node:path");
 const fs = require("node:fs");
 const { autoUpdater } = require("electron-updater");
+const APP_VERSION = require("../package.json").version;
 
 const VERSION_MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
-const TARGET_MINECRAFT_VERSION = "1.21.11";
 const GAME_ROOT = () => path.join(app.getPath("appData"), ".orchestra");
 const MODS_DIR = () => path.join(GAME_ROOT(), "mods");
 const MOD_ARCHIVE_DIR = () => path.join(GAME_ROOT(), "versions-archive");
@@ -71,6 +71,8 @@ function createWindow() {
   mainWindow.on("closed", () => { mainWindow = null; });
 }
 
+ipcMain.on("app:version", event => { event.returnValue = app.getVersion(); });
+
 ipcMain.handle("minecraft:list-versions", async (_event, forceRefresh = false) => {
   const cacheIsFresh = manifestCache && Date.now() - manifestFetchedAt < 10 * 60 * 1000;
   if (cacheIsFresh && !forceRefresh) return { ok: true, ...manifestCache, cached: true };
@@ -125,7 +127,7 @@ ipcMain.handle("account:logout", async () => {
 
 async function fetchModrinthJson(url) {
   const response = await fetch(url, {
-    headers: { "User-Agent": "ORCHESTRA/0.2.7 (https://github.com/4exlik1/ORCHESTRA)" },
+    headers: { "User-Agent": `ORCHESTRA/${APP_VERSION} (https://github.com/4exlik1/ORCHESTRA)` },
     signal: AbortSignal.timeout(25000)
   });
   if (!response.ok) {
@@ -282,73 +284,6 @@ ipcMain.handle("mods:open-archive", async () => {
   return result ? { ok: false, message: result } : { ok: true, path: MOD_ARCHIVE_DIR() };
 });
 
-function archivePreviousOrchestraMods(keepName = null) {
-  fs.mkdirSync(MOD_ARCHIVE_DIR(), { recursive: true });
-  const sourceDir = MODS_DIR();
-  if (!fs.existsSync(sourceDir)) return 0;
-  const previous = fs.readdirSync(sourceDir).filter(name =>
-    /^ORCHESTRA-Fabric-1\\.21\\.11-.*\\.jar$/i.test(name) && name !== keepName
-  );
-  for (const name of previous) {
-    const source = path.join(sourceDir, name);
-    let archivedName = `${Date.now()}-${name}`;
-    let suffix = 1;
-    while (fs.existsSync(path.join(MOD_ARCHIVE_DIR(), archivedName))) {
-      archivedName = `${Date.now()}-${suffix++}-${name}`;
-    }
-    fs.renameSync(source, path.join(MOD_ARCHIVE_DIR(), archivedName));
-  }
-  return previous.length;
-}
-async function ensureOrchestraClientMod() {
-  fs.mkdirSync(MODS_DIR(), { recursive: true });
-  const installed = fs.readdirSync(MODS_DIR()).filter(name =>
-    /^ORCHESTRA-Fabric-1\.21\.11-\d+\.\d+\.\d+\.jar$/i.test(name)
-  );
-  const response = await fetch("https://api.github.com/repos/4exlik1/ORCHESTRA/releases/latest", {
-    headers: { "Accept": "application/vnd.github+json", "User-Agent": "ORCHESTRA-Launcher/0.2.1" },
-    signal: AbortSignal.timeout(20000)
-  });
-  if (!response.ok) {
-    if (installed.length) {
-      archivePreviousOrchestraMods(installed[0]);
-      return { updated: false, version: installed[0] };
-    }
-    throw new Error("Не удалось проверить обновление ORCHESTRA Client. Проверь интернет и повтори запуск.");
-  }
-  const release = await response.json();
-  // Deliberately accept only the runtime JAR. The old loose pattern also matched
-  // *-sources.jar, which contains source files but no loadable .class files.
-  const asset = (release.assets || []).find(item =>
-    /^ORCHESTRA-Fabric-1\.21\.11-\d+\.\d+\.\d+\.jar$/i.test(item.name)
-  );
-  if (!asset) {
-    if (installed.length) {
-      archivePreviousOrchestraMods(installed[0]);
-      return { updated: false, version: installed[0] };
-    }
-    throw new Error("В последнем GitHub Release не найден исполняемый Fabric JAR ORCHESTRA.");
-  }
-  const currentName = installed.find(name => name === asset.name);
-  if (currentName) {
-    archivePreviousOrchestraMods(currentName);
-    return { updated: false, version: currentName };
-  }
-  sendGameStatus("preparing", "Найдена новая версия ORCHESTRA Client. Скачиваем…", 0);
-  const digest = typeof asset.digest === "string" && asset.digest.startsWith("sha256:") ? asset.digest.slice(7) : null;
-  await downloadModFile(asset.browser_download_url, asset.name, digest, "sha256");
-  // Move older ORCHESTRA JARs (including accidental sources JARs) out of mods
-  // so Fabric cannot load them. They remain available in versions-archive.
-  archivePreviousOrchestraMods(asset.name);
-  return { updated: true, version: asset.name };
-}
-async function ensureFabricApiMod() {
-  const hasApi = fs.existsSync(MODS_DIR()) && fs.readdirSync(MODS_DIR()).some(name => /^fabric-api-.*1\.21\.11.*\.jar$/i.test(name));
-  if (hasApi) return;
-  const versions = await fetchModrinthJson("https://api.modrinth.com/v2/project/P7dR8mSH/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22" + TARGET_MINECRAFT_VERSION + "%22%5D");
-  if (!versions[0]) throw new Error("Совместимая Fabric API для Minecraft 1.21.11 не найдена.");
-  await installModrinthVersion(versions[0].id);
-}
 function profileRootName(version, loader) {
   return `orchestra-${version}-${loader}`.replace(/[^0-9A-Za-z._-]/g, "_");
 }
@@ -385,7 +320,7 @@ function ensureProfileOrchestraClientMod(version, loader, modsDir) {
   // The current in-game client is built specifically for Minecraft 1.21.1.
   // Never inject it into Vanilla or into a different Minecraft version.
   if (loader !== "fabric" || version !== "1.21.1") return;
-  const filename = "ORCHESTRA-Fabric-1.21.1-0.2.7.jar";
+  const filename = `ORCHESTRA-Fabric-1.21.1-${APP_VERSION}.jar`;
   const bundledJar = path.join(__dirname, "assets", filename);
   if (!fs.existsSync(bundledJar)) {
     throw new Error("В этой сборке лаунчера нет внутриигрового GUI для Minecraft 1.21.1. Обнови ORCHESTRA до сборки с Fabric Client.");
