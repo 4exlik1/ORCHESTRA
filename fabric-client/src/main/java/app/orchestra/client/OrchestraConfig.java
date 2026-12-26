@@ -30,7 +30,9 @@ public final class OrchestraConfig {
     public static boolean noNauseaOverlay = true;
     public static float targetMarkerThickness = 1.5f;
     public static float targetMarkerSpeed = 1.0f;
-    public static float targetMarkerOpacity = 0.75f;
+    public static float targetMarkerOpacity = 0.9f;
+    public static float targetMarkerSize = 1.5f;
+    public static String targetMarkerStyle = "Double Ring";
 
     /** Legacy group anchor retained to migrate existing configurations. */
     public static int hudX = 12;
@@ -108,6 +110,8 @@ public final class OrchestraConfig {
             targetMarkerThickness = thickness(data.targetMarkerThickness);
             targetMarkerSpeed = speed(data.targetMarkerSpeed);
             targetMarkerOpacity = opacity(data.targetMarkerOpacity);
+            targetMarkerSize = markerSize(data.targetMarkerSize);
+            targetMarkerStyle = markerStyle(data.targetMarkerStyle);
             hudX = clamp(data.hudX, 0, 5000);
             hudY = clamp(data.hudY, 0, 5000);
             accent = clamp(data.accent, 0, 2);
@@ -248,6 +252,15 @@ public final class OrchestraConfig {
         return Float.isFinite(value) ? Math.max(0.5f, Math.min(3.0f, value)) : 1.5f;
     }
 
+    private static float markerSize(float value) {
+        return Float.isFinite(value) ? Math.max(0.75f, Math.min(2.5f, value)) : 1.5f;
+    }
+
+    private static String markerStyle(String value) {
+        return "Ring".equals(value) || "Star".equals(value) || "Double Ring".equals(value)
+                ? value : "Double Ring";
+    }
+
     private static float speed(float value) {
         return Float.isFinite(value) ? Math.max(0.25f, Math.min(2.5f, value)) : 1.0f;
     }
@@ -291,6 +304,8 @@ public final class OrchestraConfig {
         float targetMarkerThickness = OrchestraConfig.targetMarkerThickness;
         float targetMarkerSpeed = OrchestraConfig.targetMarkerSpeed;
         float targetMarkerOpacity = OrchestraConfig.targetMarkerOpacity;
+        float targetMarkerSize = OrchestraConfig.targetMarkerSize;
+        String targetMarkerStyle = OrchestraConfig.targetMarkerStyle;
 
         int hudX = OrchestraConfig.hudX;
         int hudY = OrchestraConfig.hudY;

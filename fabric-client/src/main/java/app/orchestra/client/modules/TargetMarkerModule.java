@@ -56,6 +56,16 @@ public final class TargetMarkerModule extends Module {
                 () -> OrchestraConfig.targetMarkerOpacity,
                 value -> OrchestraConfig.targetMarkerOpacity = value
         ));
+        addSetting(ModuleSetting.slider(
+                "Size", 0.75, 2.5,
+                () -> OrchestraConfig.targetMarkerSize,
+                value -> OrchestraConfig.targetMarkerSize = value
+        ));
+        addSetting(ModuleSetting.mode(
+                "Style", java.util.List.of("Ring", "Double Ring", "Star"),
+                () -> OrchestraConfig.targetMarkerStyle,
+                value -> OrchestraConfig.targetMarkerStyle = value
+        ));
     }
 
     public static void onAttack(Entity entity) {
@@ -110,8 +120,8 @@ public final class TargetMarkerModule extends Module {
         float speed = OrchestraConfig.targetMarkerSpeed;
         double period = 2_000_000_000.0 / Math.max(0.25f, speed);
         double phase = (now % (long) period) / period * Math.PI * 2.0;
-        float bob = (float) Math.sin(phase) * 0.16f;
-        float radius = Math.max(0.25f, target.getBbWidth() * 0.5f + 0.12f);
+        float bob = (float) Math.sin(phase) * 0.22f;
+        float radius = Math.max(0.30f, target.getBbWidth() * 0.5f + 0.12f) * OrchestraConfig.targetMarkerSize;
         float baseY = (float) (y - camera.y) + 0.10f;
         float alpha = Mth.clamp(fade * OrchestraConfig.targetMarkerOpacity, 0.0f, 1.0f);
         int color = OrchestraConfig.accentColor();
@@ -127,6 +137,13 @@ public final class TargetMarkerModule extends Module {
 
             // The vanilla line render type keeps depth testing enabled, so blocks occlude the marker.
             int layers = Math.max(1, Math.min(3, (int) Math.ceil(OrchestraConfig.targetMarkerThickness)));
+            if ("Star".equals(OrchestraConfig.targetMarkerStyle)) {
+                drawStar(lines, pose, radius * 1.12f, baseY + bob + 0.025f,
+                        red, green, blue, Math.round(alpha * 255.0f));
+            } else if ("Double Ring".equals(OrchestraConfig.targetMarkerStyle)) {
+                drawRing(lines, pose, radius * 1.24f, baseY + bob + 0.035f,
+                        red, green, blue, Math.round(alpha * 190.0f));
+            }
             for (int layer = 0; layer < layers; layer++) {
                 float offset = (layer - (layers - 1) * 0.5f) * 0.012f;
                 float ringRadius = radius + offset;
@@ -163,6 +180,22 @@ public final class TargetMarkerModule extends Module {
         }
         return client.player.distanceToSqr(target) <= 64.0
                 && client.player.hasLineOfSight(target);
+    }
+
+    private static void drawStar(
+            VertexConsumer lines, PoseStack.Pose pose, float radius, float y,
+            int red, int green, int blue, int alpha
+    ) {
+        for (int i = 0; i < 8; i++) {
+            double a0 = i * Math.PI / 4.0;
+            double a1 = (i + 1) * Math.PI / 4.0;
+            float r0 = (i % 2 == 0) ? radius : radius * 0.48f;
+            float r1 = ((i + 1) % 2 == 0) ? radius : radius * 0.48f;
+            drawSegment(lines, pose,
+                    (float) Math.cos(a0) * r0, y, (float) Math.sin(a0) * r0,
+                    (float) Math.cos(a1) * r1, y, (float) Math.sin(a1) * r1,
+                    red, green, blue, alpha);
+        }
     }
 
     private static void drawRing(
