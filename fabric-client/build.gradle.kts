@@ -1,89 +1,76 @@
-import org.gradle.api.tasks.compile.JavaCompile
-import org.gradle.jvm.toolchain.JavaLanguageVersion
-import java.util.zip.ZipFile
-
 plugins {
-    id("dev.kikugie.loom-back-compat")
+    id("fabric-loom") version "1.14-SNAPSHOT"
     id("maven-publish")
 }
 
-val launcherPackage = groovy.json.JsonSlurper().parse(rootProject.file("../package.json")) as Map<*, *>
-version = launcherPackage["version"] as String
-group = sc.properties["mod.group"]
-base.archivesName.set("${sc.properties["mod.archives_name"]}-${sc.current.version}")
-
-val minecraftVersion = sc.current.version
-val javaVersion = if (sc.current.parsed >= "26.1") 25 else 21
-val runtimeJarTask = if (sc.current.parsed >= "26.1") "jar" else "remapJar"
+group = "app.orchestra"
+version = "1.0.0"
+base {
+    archivesName.set("ORCHESTRA-Fabric-1.21.11")
+}
 
 repositories {
     mavenCentral()
+    maven("https://maven.fabricmc.net/")
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:${sc.current.version}")
-    if (sc.current.parsed < "26.1") {
-        loomx.applyMojangMappings()
-    }
-
-    modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
+    minecraft("com.mojang:minecraft:1.21.11")
+    mappings(loom.officialMojangMappings())
+    modImplementation("net.fabricmc:fabric-loader:0.18.1")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:0.141.7+1.21.11")
     modImplementation(include("org.mozilla:rhino:1.7.15")!!)
+    annotationProcessor("net.fabricmc:sponge-mixin:0.16.5+mixin.0.8.7")
 }
 
-if (sc.current.parsed < "26.1") {
-    loom {
-        mixin {
-            useLegacyMixinAp = true
-            defaultRefmapName = "orchestra-refmap.json"
+loom {
+    runs {
+        named("client") {
+            client()
+            name("ORCHESTRA Minecraft 1.21.11")
+            runDir("run")
         }
     }
-}
-
-tasks.processResources {
-    val metadata = mapOf(
-        "version" to project.version.toString(),
-        "minecraft" to sc.properties["mod.mc_compat"],
-        "loader" to sc.properties["mod.loader_min"],
-        "java" to javaVersion.toString()
-    )
-    inputs.properties(metadata)
-    filesMatching("fabric.mod.json") { expand(metadata) }
-    filesMatching("orchestra.mixins.json") {
-        expand(mapOf("java" to "JAVA_$javaVersion"))
+    mixin {
+        defaultRefmapName.set("orchestra-refmap.json")
     }
 }
 
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(javaVersion))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
     withSourcesJar()
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.release.set(javaVersion)
+    options.release.set(21)
+    options.compilerArgs.add("-AoutRefMapFile=${layout.buildDirectory.file("classes/java/main/orchestra-refmap.json").get().asFile}")
 }
 
-tasks.register("verifyClientJar") {
-    dependsOn(tasks.named(runtimeJarTask))
-    doLast {
-        val archiveTask = tasks.named(runtimeJarTask).get()
-        val archive = archiveTask.outputs.files.singleFile
-        if (!archive.isFile) {
-            throw GradleException("ORCHESTRA runtime JAR was not produced: $archive")
-        }
-        ZipFile(archive).use { zip ->
-            val requiredEntries = mutableListOf("app/orchestra/client/mixin/TitleScreenMixin.class")
-            if (sc.current.parsed < "26.1") requiredEntries.add("orchestra-refmap.json")
-            requiredEntries.forEach { entry ->
-                if (zip.getEntry(entry) == null) {
-                    throw GradleException("ORCHESTRA runtime JAR is missing $entry")
-                }
-            }
-        }
-        println("Verified ORCHESTRA runtime JAR for Minecraft $minecraftVersion")
+tasks.processResources {
+    inputs.property("version", project.version)
+    filesMatching("fabric.mod.json") {
+        expand(
+            "version" to project.version,
+            "loader" to "0.18.1",
+            "minecraft" to "1.21.11",
+            "java" to "21"
+        )
+    }
+    filesMatching("orchestra.mixins.json") {
+        expand("java" to "JAVA_21")
     }
 }
 
-tasks.named("build") {
-    finalizedBy("verifyClientJar")
+tasks.jar {
+    from("LICENSE") {
+        rename { "${it}_${base.archivesName.get()}" }
+    }
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("mavenJava") {
+            from(components["java"])
+        }
+    }
 }
