@@ -33,6 +33,7 @@ public final class OrchestraClient implements ClientModInitializer {
             return InteractionResult.PASS;
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            app.orchestra.client.modules.CpsModule.tick(client);
             while (openMenu.consumeClick()) {
                 Minecraft mc = Minecraft.getInstance();
                 mc.setScreen(mc.screen instanceof OrchestraScreen ? null : new OrchestraScreen());
