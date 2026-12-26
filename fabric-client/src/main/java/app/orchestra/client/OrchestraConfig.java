@@ -29,6 +29,10 @@ public final class OrchestraConfig {
     public static boolean noPortalOverlay = true;
     public static boolean noNauseaOverlay = true;
     public static boolean noPumpkinOverlay = true;
+    public static boolean betterMinecraft = false;
+    public static boolean betterMinecraftZoom = true;
+    public static boolean betterMinecraftSmoothZoom = true;
+    public static float betterMinecraftZoomStrength = 4.0f;
     public static float targetMarkerThickness = 1.5f;
     public static float targetMarkerSpeed = 1.0f;
     public static float targetMarkerOpacity = 0.9f;
@@ -109,6 +113,10 @@ public final class OrchestraConfig {
             noPortalOverlay = data.noPortalOverlay;
             noNauseaOverlay = data.noNauseaOverlay;
             noPumpkinOverlay = data.noPumpkinOverlay;
+            betterMinecraft = data.betterMinecraft;
+            betterMinecraftZoom = data.betterMinecraftZoom;
+            betterMinecraftSmoothZoom = data.betterMinecraftSmoothZoom;
+            betterMinecraftZoomStrength = zoomStrength(data.betterMinecraftZoomStrength);
             targetMarkerThickness = thickness(data.targetMarkerThickness);
             targetMarkerSpeed = speed(data.targetMarkerSpeed);
             targetMarkerOpacity = opacity(data.targetMarkerOpacity);
@@ -267,6 +275,10 @@ public final class OrchestraConfig {
         return Float.isFinite(value) ? Math.max(0.25f, Math.min(2.5f, value)) : 1.0f;
     }
 
+    private static float zoomStrength(float value) {
+        return Float.isFinite(value) ? Math.max(2.0f, Math.min(8.0f, value)) : 4.0f;
+    }
+
     private static float opacity(float value) {
         return Float.isFinite(value) ? Math.max(0.1f, Math.min(1.0f, value)) : 0.82f;
     }
@@ -304,6 +316,10 @@ public final class OrchestraConfig {
         boolean noPortalOverlay = OrchestraConfig.noPortalOverlay;
         boolean noNauseaOverlay = OrchestraConfig.noNauseaOverlay;
         boolean noPumpkinOverlay = OrchestraConfig.noPumpkinOverlay;
+        boolean betterMinecraft = OrchestraConfig.betterMinecraft;
+        boolean betterMinecraftZoom = OrchestraConfig.betterMinecraftZoom;
+        boolean betterMinecraftSmoothZoom = OrchestraConfig.betterMinecraftSmoothZoom;
+        float betterMinecraftZoomStrength = OrchestraConfig.betterMinecraftZoomStrength;
         float targetMarkerThickness = OrchestraConfig.targetMarkerThickness;
         float targetMarkerSpeed = OrchestraConfig.targetMarkerSpeed;
         float targetMarkerOpacity = OrchestraConfig.targetMarkerOpacity;

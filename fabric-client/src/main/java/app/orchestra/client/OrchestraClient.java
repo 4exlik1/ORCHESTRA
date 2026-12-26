@@ -10,15 +10,21 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import app.orchestra.client.modules.BetterMinecraftModule;
 import org.lwjgl.glfw.GLFW;
 public final class OrchestraClient implements ClientModInitializer {
     private static KeyMapping openMenu;
+    private static KeyMapping zoomKey;
     @Override
     public void onInitializeClient() {
         OrchestraConfig.load();
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
         "key.orchestra.open_menu", InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_RIGHT_SHIFT, "key.categories.misc"
+        ));
+        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.orchestra.zoom", InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_C, "key.categories.misc"
         ));
         AttackEntityCallback.EVENT.register((player, world, hand, target, hitResult) -> {
             Minecraft mc = Minecraft.getInstance();
@@ -34,6 +40,7 @@ public final class OrchestraClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             app.orchestra.client.modules.CpsModule.tick(client);
+            BetterMinecraftModule.tickZoom(client, zoomKey.isDown());
             while (openMenu.consumeClick()) {
                 Minecraft mc = Minecraft.getInstance();
                 mc.setScreen(mc.screen instanceof OrchestraScreen ? null : new OrchestraScreen());

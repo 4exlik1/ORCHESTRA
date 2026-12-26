@@ -3,6 +3,7 @@ package app.orchestra.client;
 import app.orchestra.client.modules.CoordinatesModule;
 import app.orchestra.client.modules.CpsModule;
 import app.orchestra.client.modules.ArmorHudModule;
+import app.orchestra.client.modules.BetterMinecraftModule;
 import app.orchestra.client.modules.FpsCounterModule;
 import app.orchestra.client.modules.KeystrokesModule;
 import app.orchestra.client.modules.PotionHudModule;
@@ -31,6 +32,7 @@ public final class ModuleManager {
             new ArmorHudModule(),
             new PotionHudModule(),
             new NoRenderModule(),
+            new BetterMinecraftModule(),
             new TargetHudModule(),
             new TargetMarkerModule()
     );
