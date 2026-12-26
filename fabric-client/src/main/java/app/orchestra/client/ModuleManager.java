@@ -5,6 +5,7 @@ import app.orchestra.client.modules.CpsModule;
 import app.orchestra.client.modules.ArmorHudModule;
 import app.orchestra.client.modules.FpsCounterModule;
 import app.orchestra.client.modules.KeystrokesModule;
+import app.orchestra.client.modules.PotionHudModule;
 import app.orchestra.client.modules.SprintStatusModule;
 import app.orchestra.client.modules.TargetHudModule;
 import app.orchestra.client.modules.TargetMarkerModule;
@@ -27,6 +28,7 @@ public final class ModuleManager {
             new KeystrokesModule(),
             new CpsModule(),
             new ArmorHudModule(),
+            new PotionHudModule(),
             new TargetHudModule(),
             new TargetMarkerModule()
     );
