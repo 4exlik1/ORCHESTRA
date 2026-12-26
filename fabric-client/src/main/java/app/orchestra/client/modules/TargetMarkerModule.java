@@ -123,20 +123,13 @@ public final class TargetMarkerModule extends Module {
             int radius, int thickness, int color
     ) {
         // Eight short segments form a lightweight, antialias-free ring.
-        int inner = Math.max(1, radius - thickness);
-        int outer = radius + thickness;
-        int[][] points = {
-                {0, -radius}, {radius, 0}, {0, radius}, {-radius, 0},
-                {radius * 7 / 10, -radius * 7 / 10},
-                {radius * 7 / 10, radius * 7 / 10},
-                {-radius * 7 / 10, radius * 7 / 10},
-                {-radius * 7 / 10, -radius * 7 / 10}
-        };
-        for (int i = 0; i < points.length; i++) {
-            int x = centerX + points[i][0];
-            int y = centerY + points[i][1];
-            int half = Math.max(1, (outer - inner) / 2);
-            graphics.fill(x - half, y - half, x + half + 1, y + half + 1, color);
+        int dotSize = Math.max(1, thickness);
+        for (int i = 0; i < 48; i++) {
+            double angle = i * (Math.PI * 2.0 / 48.0);
+            int x = centerX + (int) Math.round(Math.cos(angle) * radius);
+            int y = centerY + (int) Math.round(Math.sin(angle) * radius);
+            graphics.fill(x - dotSize / 2, y - dotSize / 2,
+                    x + (dotSize + 1) / 2, y + (dotSize + 1) / 2, color);
         }
     }
 }
