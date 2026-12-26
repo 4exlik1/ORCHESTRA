@@ -31,10 +31,12 @@ dependencies {
     modImplementation(include("org.mozilla:rhino:1.7.15")!!)
 }
 
-loom {
-    mixin {
-        useLegacyMixinAp = true
-        defaultRefmapName = "orchestra-refmap.json"
+if (sc.current.parsed < "26.1") {
+    loom {
+        mixin {
+            useLegacyMixinAp = true
+            defaultRefmapName = "orchestra-refmap.json"
+        }
     }
 }
 
