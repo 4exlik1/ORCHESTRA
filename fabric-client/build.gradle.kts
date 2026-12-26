@@ -62,7 +62,7 @@ tasks.withType<JavaCompile>().configureEach {
 tasks.register("verifyClientJar") {
     dependsOn(tasks.named(runtimeJarTask))
     doLast {
-        val archive = tasks.named<org.gradle.jvm.tasks.Jar>(runtimeJarTask)
+        val archive = tasks.named<org.gradle.api.tasks.bundling.Jar>(runtimeJarTask)
             .get().archiveFile.get().asFile
         ZipFile(archive).use { zip ->
             val requiredEntries = mutableListOf("app/orchestra/client/mixin/TitleScreenMixin.class")
