@@ -300,14 +300,19 @@ async function resolveLoader(version, loader) {
   throw new Error("Этот загрузчик пока не поддерживается.");
 }
 function ensureProfileOrchestraClientMod(version, loader, modsDir) {
-  // The current in-game client is built specifically for Minecraft 1.21.1.
-  // Never inject it into Vanilla or into a different Minecraft version.
-  if (loader !== "fabric" || version !== "1.21.1") return;
-  const filename = `ORCHESTRA-Fabric-1.21.1-${APP_VERSION}.jar`;
-  const bundledJar = path.join(__dirname, "assets", filename);
-  if (!fs.existsSync(bundledJar)) {
-    throw new Error("В этой сборке лаунчера нет внутриигрового GUI для Minecraft 1.21.1. Обнови ORCHESTRA до сборки с Fabric Client.");
+  // The bundled in-game client is built specifically for Minecraft 1.21.11.
+  if (loader !== "fabric") return;
+  if (version !== "1.21.11") {
+    throw new Error("Встроенное меню ORCHESTRA доступно для Minecraft 1.21.11 с загрузчиком Fabric. Выбери версию 1.21.11 и Fabric.");
   }
+  const assetsDir = path.join(__dirname, "assets");
+  const filename = fs.readdirSync(assetsDir).find(name =>
+    /^ORCHESTRA-Fabric-1\.21\.11-.*\.jar$/i.test(name) && !/-sources\.jar$/i.test(name)
+  );
+  if (!filename) {
+    throw new Error("В этой сборке лаунчера отсутствует Fabric-мод ORCHESTRA для Minecraft 1.21.11.");
+  }
+  const bundledJar = path.join(assetsDir, filename);
   fs.mkdirSync(modsDir, { recursive: true });
   // Remove older ORCHESTRA builds from this instance so Fabric cannot load
   // an outdated duplicate alongside the current client.
