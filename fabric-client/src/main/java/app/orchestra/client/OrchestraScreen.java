@@ -22,7 +22,8 @@ public final class OrchestraScreen extends Screen {
     private static final String[] FILTERS={"All modules","Tools","Cosmetics","Interface","Configs"};
     private int selected=0, category=0;
     private String search="";
-    private boolean searchFocused=false;
+    private boolean searchFocused=false, draggingHud=false;
+    private double dragOffsetX,dragOffsetY;
     private float scale=1f;
     private double ox,oy;
 
@@ -58,6 +59,9 @@ public final class OrchestraScreen extends Screen {
     }
     private int countVisible(){int n=0;for(int i=0;i<4;i++)if(visible(i))n++;return n;}
     private int enabledCount(){int n=0;for(int i=0;i<4;i++)if(enabled(i))n++;return n;}
+    private int clamp(int value,int min,int max){return Math.max(min,Math.min(max,value));}
+    private int hudPreviewX(){return clamp(620+(int)(OrchestraConfig.hudX*5.0/Math.max(1,logicalWidth())),620,625);}
+    private int hudPreviewY(){return clamp(83+(int)(OrchestraConfig.hudY*5.0/Math.max(1,logicalHeight())),83,304);}
     private String username(){Minecraft mc=Minecraft.getInstance();return mc.getUser()!=null?mc.getUser().getName():"Player";}
 
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float delta){
@@ -134,43 +138,41 @@ public final class OrchestraScreen extends Screen {
         txt(g,"◈  Category",439,111,GREY);
         txt(g,GROUP[selected],523,111,WHITE);
         rect(g,439,132,147,1,0x554F455A);
-        txt(g,"MODULE OPTIONS",439,148,DIM);
-        txt(g,"Custom mode",439,174,DIM);
-        txt(g,"Not available",439,189,GREY);
-        txt(g,"Scale",439,220,DIM);
-        txt(g,"Default",539,220,GREY);
-        txt(g,"Lifetime",439,248,DIM);
-        txt(g,"Default",539,248,GREY);
-        txt(g,"Description",439,282,DIM);
+        txt(g,"ACCENT COLOR",439,148,DIM);
+        int[] colors={0xFF9B68FF,0xFFB36BFF,0xFFE06BFF};
+        String[] colorNames={"VIOLET","LAVENDER","MAGENTA"};
+        for(int i=0;i<3;i++){
+            int bx=439+i*49;
+            round(g,bx,169,39,23,5,OrchestraConfig.accent==i?0xFF382A49:0xFF211B29);
+            round(g,bx+13,176,13,9,4,colors[i]);
+            if(OrchestraConfig.accent==i)outline(g,bx,169,39,23,0xFFB69AD8);
+        }
+        txt(g,"HUD POSITION",439,211,DIM);
+        round(g,439,230,147,25,5,0xFF282033);
+        txt(g,"RESET POSITION",455,238,WHITE);
+        txt(g,"X "+OrchestraConfig.hudX+"   Y "+OrchestraConfig.hudY,439,267,GREY);
+        rect(g,439,283,147,1,0x554F455A);
+        txt(g,"DESCRIPTION",439,297,DIM);
         String[] words=wrap(DESC[selected],25);
-        for(int i=0;i<words.length&&i<3;i++)txt(g,words[i],439,299+i*13,GREY);
-        txt(g,"More settings: soon",439,359,DIM);
+        for(int i=0;i<words.length&&i<3;i++)txt(g,words[i],439,314+i*13,GREY);
 
-        // 4. Effect preview panel. Stylized avatar silhouette until a live 3D render is wired.
+        // 4. HUD preview. Drag the chip to move the real HUD anchor.
         txt(g,"PREVIEW",614,17,WHITE);
-        txt(g,"LIVE EFFECT",614,37,DIM);
+        txt(g,"DRAG HUD CHIP",614,37,DIM);
         round(g,612,57,137,281,8,0xA91A1522);
         outline(g,612,57,137,281,0x554F456A);
-        // Soft rings and particles.
-        for(int i=0;i<3;i++){
-            int inset=14+i*9;
-            outline(g,612+inset,110+i*8,137-inset*2,142-i*16,0x665F3C87);
-        }
         for(int i=0;i<8;i++){
-            int ax=624+(i*17)%112, ay=91+(i*37)%201;
+            int ax=620+(i*17)%120, ay=67+(i*37)%258;
             round(g,ax,ay,2,2,2,(i%2==0)?a:0xFF76618E);
         }
-        // Minimal full-height player silhouette.
-        round(g,664,91,31,31,15,0xFFE0D9E8);
-        round(g,658,125,43,78,10,0xFF81758F);
-        round(g,650,130,9,65,4,0xFFB7AFC3);
-        round(g,700,130,9,65,4,0xFFB7AFC3);
-        round(g,660,197,17,66,5,0xFFB7AFC3);
-        round(g,682,197,17,66,5,0xFFB7AFC3);
-        txt(g,NAMES[selected].toUpperCase(),621,300,a);
-        txt(g,on?"EFFECT ACTIVE":"EFFECT DISABLED",621,316,on?WHITE:GREY);
-        round(g,621,348,119,23,5,0xFF282033);
-        txt(g,"VISUAL PREVIEW",631,355,GREY);
+        double hudScaleX=5.0/Math.max(1,logicalWidth());
+        double hudScaleY=5.0/Math.max(1,logicalHeight());
+        int chipX=clamp(620+(int)(OrchestraConfig.hudX*hudScaleX),620,617);
+        int chipY=clamp(83+(int)(OrchestraConfig.hudY*hudScaleY),83,304);
+        round(g,chipX,chipY,124,27,6,draggingHud?a:0xFF342744);
+        round(g,chipX,chipY,3,27,1,a);
+        txt(g,"ORCHESTRA HUD",chipX+10,chipY+9,WHITE);
+        txt(g,"X "+OrchestraConfig.hudX+"  Y "+OrchestraConfig.hudY,621,321,GREY);
         super.render(g,mouseX,mouseY,delta);
     }
 
@@ -198,7 +200,25 @@ public final class OrchestraScreen extends Screen {
             row++;
         }
         if(hit(x,y,548,66,37,23)){toggle(selected);return true;}
+        for(int i=0;i<3;i++)if(hit(x,y,439+i*49,169,39,23)){OrchestraConfig.accent=i;OrchestraConfig.save();return true;}
+        if(hit(x,y,439,230,147,25)){OrchestraConfig.hudX=12;OrchestraConfig.hudY=12;OrchestraConfig.save();return true;}
+        if(hit(x,y,612,57,137,281)){int hx=hudPreviewX(),hy=hudPreviewY();if(hit(x,y,hx,hy,124,27)){draggingHud=true;dragOffsetX=x-hx;dragOffsetY=y-hy;}return true;}
         return true;
+    }
+    @Override public boolean mouseDragged(double x,double y,int button,double dragX,double dragY){
+        x=lx(x);y=ly(y);
+        if(draggingHud&&button==0){
+            int chipX=clamp((int)(x-dragOffsetX),620,625);
+            int chipY=clamp((int)(y-dragOffsetY),83,304);
+            OrchestraConfig.hudX=clamp((int)((chipX-620)*Math.max(1,logicalWidth())/5.0),0,5000);
+            OrchestraConfig.hudY=clamp((int)((chipY-83)*Math.max(1,logicalHeight())/5.0),0,5000);
+            return true;
+        }
+        return super.mouseDragged(x,y,button,dragX,dragY);
+    }
+    @Override public boolean mouseReleased(double x,double y,int button){
+        if(button==0&&draggingHud){draggingHud=false;OrchestraConfig.save();return true;}
+        return super.mouseReleased(x,y,button);
     }
     @Override public boolean charTyped(char c,int modifiers){
         if(searchFocused&&!Character.isISOControl(c)&&search.length()<28){search+=c;return true;}
@@ -209,5 +229,5 @@ public final class OrchestraScreen extends Screen {
         if(searchFocused&&key==GLFW.GLFW_KEY_BACKSPACE&&!search.isEmpty()){search=search.substring(0,search.length()-1);return true;}
         return super.keyPressed(key,scan,modifiers);
     }
-    @Override public void onClose(){OrchestraConfig.save();Minecraft.getInstance().setScreen(null);}
+    @Override public void onClose(){draggingHud=false;OrchestraConfig.save();Minecraft.getInstance().setScreen(null);}
 }
