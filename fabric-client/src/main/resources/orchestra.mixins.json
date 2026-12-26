@@ -3,16 +3,12 @@
   "package": "app.orchestra.client.mixin",
   "compatibilityLevel": "${java}",
   "client": [
-    "NoRenderFireMixin",
     "NoRenderCameraMixin",
     "NoRenderPortalMixin",
-    "NoRenderNauseaMixin",
-    "NoRenderPumpkinMixin",
     "ViewModelMixin",
     "MinecraftSessionMixin",
     "AccountMenuMixin",
     "CustomCrosshairMixin",
-    "WorldFogMixin",
     "ShulkerPreviewMixin",
     "ImprovedChatMixin",
     "ZoomFovMixin"
