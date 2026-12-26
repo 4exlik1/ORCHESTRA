@@ -26,8 +26,7 @@ contextBridge.exposeInMainWorld("orchestra", Object.freeze({
     install: options => ipcRenderer.invoke("mods:install", options || {}),
     list: options => ipcRenderer.invoke("mods:list", options || {}),
     remove: options => ipcRenderer.invoke("mods:remove", options || {}),
-    openFolder: options => ipcRenderer.invoke("mods:open-folder", options || {}),
-    openArchive: () => ipcRenderer.invoke("mods:open-archive")
+    openFolder: options => ipcRenderer.invoke("mods:open-folder", options || {})
   }),
   updater: Object.freeze({
     check: () => ipcRenderer.invoke("updater:check"),

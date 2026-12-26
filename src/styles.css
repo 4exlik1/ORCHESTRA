@@ -205,7 +205,6 @@ body:after{opacity:.75;background:radial-gradient(ellipse at 22% 30%,#00cfff16,t
 .installed-mods{display:grid;gap:8px;margin:12px 0 24px;color:#b8adca;font-size:12px}
 .installed-mod-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px}
 .installed-mod-row small{color:#b79cff;font-size:9px;letter-spacing:1px}
-#save-curseforge-key{white-space:nowrap}
 @media(max-width:900px){.mods-toolbar{grid-template-columns:1fr 1fr}.mods-toolbar input{grid-column:span 2}.mods-results{grid-template-columns:1fr}}
 
 
@@ -215,7 +214,6 @@ body:after{opacity:.75;background:radial-gradient(ellipse at 22% 30%,#00cfff16,t
 .profile-copy{min-width:0}
 .profile-copy strong,.profile-copy span,.profile-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profile-copy small{margin-top:4px;color:#a8eaff;font:9px var(--mono);letter-spacing:.15px;opacity:.86}
-#open-version-archive{white-space:nowrap}
 
 /* Discord-inspired player profile popover */
 .profile-wrap{position:relative;margin-top:auto;z-index:20}

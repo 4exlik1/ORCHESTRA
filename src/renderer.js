@@ -36,7 +36,6 @@ function showPage(name) {
   if (name === "modrinth") { loadModrinth(); loadInstalledMods(); }
 }
 navButtons.forEach(button => button.addEventListener("click", () => showPage(button.dataset.page)));
-document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.page)));
 
 if (loaderSelect) {
   loaderSelect.value = selectedLoader;
@@ -462,19 +461,6 @@ document.getElementById("reset-settings").addEventListener("click",() => {
   }
   applyVisualSettings();
 });
-const archiveButton = document.getElementById("open-version-archive");
-const archiveStatus = document.getElementById("version-archive-status");
-if (archiveButton && window.orchestra?.mods) {
-  archiveButton.addEventListener("click", async () => {
-    archiveButton.disabled = true;
-    if (archiveStatus) archiveStatus.textContent = "Открываем архив прошлых версий…";
-    const result = await window.orchestra.mods.openArchive();
-    if (archiveStatus) archiveStatus.textContent = result.ok
-      ? "Папка архива открыта. Старые JAR можно удалить вручную."
-      : (result.message || "Не удалось открыть папку архива.");
-    archiveButton.disabled = false;
-  });
-}
 const updateStatus = document.getElementById("update-status");
 const updateButton = document.getElementById("check-updates");
 if (updateButton && window.orchestra?.updater) {

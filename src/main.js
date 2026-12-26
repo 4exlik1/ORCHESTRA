@@ -7,9 +7,6 @@ const APP_VERSION = require("../package.json").version;
 const VERSION_MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 const GAME_ROOT = () => path.join(app.getPath("appData"), ".orchestra");
 const MODS_DIR = () => path.join(GAME_ROOT(), "mods");
-const MOD_ARCHIVE_DIR = () => path.join(GAME_ROOT(), "versions-archive");
-const curseForgeKeyFile = () => path.join(app.getPath("userData"), "curseforge-key.bin");
-let curseForgeApiKey = null;
 let manifestCache = null;
 let manifestFetchedAt = 0;
 let mainWindow = null;
@@ -48,15 +45,6 @@ function saveAccount(value) {
 function clearAccount() {
   account = null;
   try { fs.rmSync(accountFile(), { force: true }); } catch {}
-}
-function loadCurseForgeKey() {
-  try { if (safeStorage.isEncryptionAvailable() && fs.existsSync(curseForgeKeyFile())) return safeStorage.decryptString(fs.readFileSync(curseForgeKeyFile())); } catch {}
-  return null;
-}
-function saveCurseForgeKey(value) {
-  if (!safeStorage.isEncryptionAvailable()) throw new Error("Защищённое хранилище Windows недоступно.");
-  fs.writeFileSync(curseForgeKeyFile(), safeStorage.encryptString(value));
-  curseForgeApiKey = value;
 }
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -278,11 +266,6 @@ ipcMain.handle("mods:open-folder", async (_event, request = {}) => {
     return result ? { ok: false, message: result } : { ok: true };
   } catch (error) { return { ok: false, message: error.message }; }
 });
-ipcMain.handle("mods:open-archive", async () => {
-  fs.mkdirSync(MOD_ARCHIVE_DIR(), { recursive: true });
-  const result = await shell.openPath(MOD_ARCHIVE_DIR());
-  return result ? { ok: false, message: result } : { ok: true, path: MOD_ARCHIVE_DIR() };
-});
 
 function profileRootName(version, loader) {
   return `orchestra-${version}-${loader}`.replace(/[^0-9A-Za-z._-]/g, "_");
@@ -467,7 +450,6 @@ function setupUpdater() {
 
 app.whenReady().then(() => {
   account = loadSavedAccount();
-  curseForgeApiKey = loadCurseForgeKey();
   createWindow();
   setupUpdater();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
