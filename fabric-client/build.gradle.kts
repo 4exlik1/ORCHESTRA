@@ -26,9 +26,16 @@ dependencies {
         loomx.applyMojangMappings()
     }
 
-    modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
-    modImplementation(include("org.mozilla:rhino:1.7.15")!!)
+    if (sc.current.parsed >= "26.1") {
+        // Minecraft 26.1+ is unobfuscated and uses standard Java dependency configurations.
+        implementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
+        implementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
+        include(implementation("org.mozilla:rhino:1.7.15")!!)
+    } else {
+        modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
+        modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
+        modImplementation(include("org.mozilla:rhino:1.7.15")!!)
+    }
 }
 
 if (sc.current.parsed < "26.1") {
