@@ -35,7 +35,7 @@ jobs:
           gradle-version: "9.9.1"
       - name: Build bundled Fabric client
         working-directory: fabric-client
-        run: gradle :1.21.1:build --no-daemon
+        run: gradle build --no-daemon
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -43,9 +43,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path src/assets | Out-Null
-          $appVersion = node -p "require('./package.json').version"
-          $jarName = "ORCHESTRA-Fabric-1.21.1-$appVersion.jar"
-          Copy-Item "fabric-client/versions/1.21.1/build/libs/$jarName" "src/assets/$jarName"
+          $jar = Get-ChildItem "fabric-client/build/libs/*.jar" | Where-Object { $_.Name -notlike "*-sources.jar" } | Select-Object -First 1
+          if (-not $jar) { throw "Fabric 1.21.11 JAR was not produced" }
+          Copy-Item $jar.FullName "src/assets/$($jar.Name)"
       - name: Install dependencies
         run: npm install
       - name: Build installer
