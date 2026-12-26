@@ -15,6 +15,7 @@ import org.mozilla.javascript.BaseFunction;
 import org.mozilla.javascript.Context;
 import org.mozilla.javascript.ContextFactory;
 import org.mozilla.javascript.Function;
+import org.mozilla.javascript.EvaluatorException;
 import org.mozilla.javascript.NativeObject;
 import org.mozilla.javascript.Script;
 import org.mozilla.javascript.Scriptable;
@@ -182,6 +183,66 @@ public final class ScriptManager {
         } finally {
             entry.api.graphics = null;
         }
+    }
+
+    public static List<String> scriptFiles() {
+        Path directory = scriptDirectory();
+        try {
+            Files.createDirectories(directory);
+            try (var stream = Files.list(directory)) {
+                return stream.filter(path -> path.getFileName().toString().matches("[A-Za-z0-9_-]{1,32}\\.js"))
+                        .map(path -> path.getFileName().toString()).sorted().limit(MAX_SCRIPTS).toList();
+            }
+        } catch (IOException exception) {
+            return List.of();
+        }
+    }
+
+    public static String readSource(String fileName) {
+        if (fileName == null || !fileName.matches("[A-Za-z0-9_-]{1,32}\\.js")) {
+            return "";
+        }
+        try {
+            Path file = scriptDirectory().resolve(fileName);
+            if (!Files.exists(file) || Files.size(file) > MAX_SCRIPT_BYTES) {
+                return "";
+            }
+            return Files.readString(file);
+        } catch (IOException exception) {
+            return "";
+        }
+    }
+
+    public static String saveSource(String fileName, String source) {
+        if (fileName == null || !fileName.matches("[A-Za-z0-9_-]{1,32}\\.js")) {
+            return "Имя файла: латиница, цифры, _ или -; максимум 32 символа.";
+        }
+        if (source == null || source.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAX_SCRIPT_BYTES) {
+            return "Скрипт превышает лимит 64 КБ.";
+        }
+        try {
+            Path directory = scriptDirectory();
+            Files.createDirectories(directory);
+            Path file = directory.resolve(fileName);
+            if (!Files.exists(file) && scriptFiles().size() >= MAX_SCRIPTS) {
+                return "Достигнут лимит в 32 скрипта.";
+            }
+            Files.writeString(file, source);
+            ModuleManager.reloadScripts();
+            ScriptEntry loaded = SCRIPTS.get(fileName.toLowerCase(java.util.Locale.ROOT));
+            if (loaded == null) {
+                return "Файл сохранён, но скрипт не загрузился. Проверь функцию render(hud) и синтаксис.";
+            }
+            setEnabled(loaded.id, true);
+            return "Сохранено и запущено: " + fileName;
+        } catch (Exception exception) {
+            return "Ошибка: " + exception.getMessage();
+        }
+    }
+
+    private static Path scriptDirectory() {
+        return Minecraft.getInstance().gameDirectory.toPath()
+                .resolve("config").resolve("orchestra").resolve("scripts");
     }
 
     private static Path enabledFile() {
