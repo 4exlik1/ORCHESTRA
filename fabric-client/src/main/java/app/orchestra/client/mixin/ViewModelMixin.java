@@ -56,7 +56,7 @@ public abstract class ViewModelMixin {
     private void orchestra$restoreViewModelPose(
             AbstractClientPlayer player, float partialTick, float pitch,
             InteractionHand hand, float swingProgress, ItemStack stack,
-            float equipProgress, PoseStack poseStack, MultiBufferSource buffer,
+            float equipProgress, PoseStack poseStack, SubmitNodeCollector buffer,
             int packedLight, CallbackInfo ci
     ) {
         if (OrchestraConfig.betterMinecraft && OrchestraConfig.betterMinecraftViewModel) {
