@@ -29,13 +29,13 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "9.2.0"
+          gradle-version: "9.9.1"
       - name: Build bundled Fabric client
         working-directory: fabric-client
-        run: gradle build
+        run: gradle :1.21.1:build --no-daemon
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -45,7 +45,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path src/assets | Out-Null
           $appVersion = node -p "require('./package.json').version"
           $jarName = "ORCHESTRA-Fabric-1.21.1-$appVersion.jar"
-          Copy-Item "fabric-client/build/libs/$jarName" "src/assets/$jarName"
+          Copy-Item "fabric-client/1.21.1/build/libs/$jarName" "src/assets/$jarName"
       - name: Install dependencies
         run: npm install
       - name: Build installer
