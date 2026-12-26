@@ -26,6 +26,8 @@ jobs:
         include:
           - minecraft: "1.21.1"
             gradle_jvm: "25"
+          - minecraft: "1.21.11"
+            gradle_jvm: "25"
           - minecraft: "26.4.1"
             gradle_jvm: "25"
     steps:
