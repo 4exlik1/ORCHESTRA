@@ -8,7 +8,9 @@
     "NoRenderPortalMixin",
     "NoRenderNauseaMixin",
     "NoRenderPumpkinMixin",
-    "ViewModelMixin"
+    "ViewModelMixin",
+    "MinecraftSessionMixin",
+    "AccountMenuMixin"
   ],
   "injectors": {
     "defaultRequire": 1
