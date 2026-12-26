@@ -29,6 +29,10 @@ public final class OrchestraConfig {
     public static boolean noPortalOverlay = true;
     public static boolean noNauseaOverlay = true;
     public static boolean noPumpkinOverlay = true;
+    public static boolean hitParticles = false;
+    public static float hitParticlesSize = 1.0f;
+    public static float hitParticlesLifetime = 650.0f;
+    public static boolean hitParticlesCriticalOnly = false;
     public static boolean trails = false;
     public static float trailsLength = 12.0f;
     public static float trailsOpacity = 0.8f;
@@ -127,6 +131,10 @@ public final class OrchestraConfig {
             noPortalOverlay = data.noPortalOverlay;
             noNauseaOverlay = data.noNauseaOverlay;
             noPumpkinOverlay = data.noPumpkinOverlay;
+            hitParticles = data.hitParticles;
+            hitParticlesSize = bounded(data.hitParticlesSize, 0.5f, 2.5f, 1.0f);
+            hitParticlesLifetime = bounded(data.hitParticlesLifetime, 250.0f, 1500.0f, 650.0f);
+            hitParticlesCriticalOnly = data.hitParticlesCriticalOnly;
             trails = data.trails;
             trailsLength = bounded(data.trailsLength, 4.0f, 20.0f, 12.0f);
             trailsOpacity = opacity(data.trailsOpacity);
@@ -356,6 +364,10 @@ public final class OrchestraConfig {
         boolean noPortalOverlay = OrchestraConfig.noPortalOverlay;
         boolean noNauseaOverlay = OrchestraConfig.noNauseaOverlay;
         boolean noPumpkinOverlay = OrchestraConfig.noPumpkinOverlay;
+        boolean hitParticles = OrchestraConfig.hitParticles;
+        float hitParticlesSize = OrchestraConfig.hitParticlesSize;
+        float hitParticlesLifetime = OrchestraConfig.hitParticlesLifetime;
+        boolean hitParticlesCriticalOnly = OrchestraConfig.hitParticlesCriticalOnly;
         boolean trails = OrchestraConfig.trails;
         float trailsLength = OrchestraConfig.trailsLength;
         float trailsOpacity = OrchestraConfig.trailsOpacity;

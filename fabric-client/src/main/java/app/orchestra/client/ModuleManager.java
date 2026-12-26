@@ -7,6 +7,7 @@ import app.orchestra.client.modules.BetterMinecraftModule;
 import app.orchestra.client.modules.FpsCounterModule;
 import app.orchestra.client.modules.KeystrokesModule;
 import app.orchestra.client.modules.JumpCirclesModule;
+import app.orchestra.client.modules.HitParticlesModule;
 import app.orchestra.client.modules.PotionHudModule;
 import app.orchestra.client.modules.NoRenderModule;
 import app.orchestra.client.modules.SprintStatusModule;
@@ -36,6 +37,7 @@ public final class ModuleManager {
             new NoRenderModule(),
             new JumpCirclesModule(),
             new TrailsModule(),
+            new HitParticlesModule(),
             new BetterMinecraftModule(),
             new TargetHudModule(),
             new TargetMarkerModule()

@@ -33,6 +33,7 @@ public final class OrchestraClient implements ClientModInitializer {
                 if (OrchestraConfig.targetHud) {
                     app.orchestra.client.modules.TargetHudModule.onAttack(target);
                 }
+                app.orchestra.client.modules.HitParticlesModule.onAttack(player, target);
                 if (OrchestraConfig.targetMarker) {
                     app.orchestra.client.modules.TargetMarkerModule.onAttack(target);
                 }
@@ -54,6 +55,7 @@ public final class OrchestraClient implements ClientModInitializer {
             app.orchestra.client.modules.TargetMarkerModule.renderWorld(context);
             app.orchestra.client.modules.JumpCirclesModule.renderWorld(context);
             app.orchestra.client.modules.TrailsModule.renderWorld(context);
+            app.orchestra.client.modules.HitParticlesModule.renderWorld(context);
         });
     }
     private static void renderHud(GuiGraphics graphics) {
