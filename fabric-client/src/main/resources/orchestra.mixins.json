@@ -10,7 +10,8 @@
     "NoRenderPumpkinMixin",
     "ViewModelMixin",
     "MinecraftSessionMixin",
-    "AccountMenuMixin"
+    "AccountMenuMixin",
+    "CustomCrosshairMixin"
   ],
   "injectors": {
     "defaultRequire": 1

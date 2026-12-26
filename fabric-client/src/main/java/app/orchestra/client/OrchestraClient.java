@@ -62,6 +62,7 @@ public final class OrchestraClient implements ClientModInitializer {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
         drawHud(graphics, false);
+        app.orchestra.client.modules.CustomCrosshairModule.render(graphics, mc);
     }
     static void renderHudForEditor(GuiGraphics graphics) {
         drawHud(graphics, true);

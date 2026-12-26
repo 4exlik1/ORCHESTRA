@@ -29,6 +29,11 @@ public final class OrchestraConfig {
     public static boolean noPortalOverlay = true;
     public static boolean noNauseaOverlay = true;
     public static boolean noPumpkinOverlay = true;
+    public static boolean customCrosshair = false;
+    public static float crosshairSize = 6.0f;
+    public static float crosshairGap = 3.0f;
+    public static float crosshairThickness = 2.0f;
+    public static String crosshairStyle = "Classic";
     public static boolean hitParticles = false;
     public static float hitParticlesSize = 1.0f;
     public static float hitParticlesLifetime = 650.0f;
@@ -131,6 +136,11 @@ public final class OrchestraConfig {
             noPortalOverlay = data.noPortalOverlay;
             noNauseaOverlay = data.noNauseaOverlay;
             noPumpkinOverlay = data.noPumpkinOverlay;
+            customCrosshair = data.customCrosshair;
+            crosshairSize = bounded(data.crosshairSize, 3.0f, 12.0f, 6.0f);
+            crosshairGap = bounded(data.crosshairGap, 1.0f, 8.0f, 3.0f);
+            crosshairThickness = bounded(data.crosshairThickness, 1.0f, 4.0f, 2.0f);
+            crosshairStyle = crosshairStyle(data.crosshairStyle);
             hitParticles = data.hitParticles;
             hitParticlesSize = bounded(data.hitParticlesSize, 0.5f, 2.5f, 1.0f);
             hitParticlesLifetime = bounded(data.hitParticlesLifetime, 250.0f, 1500.0f, 650.0f);
@@ -311,6 +321,10 @@ public final class OrchestraConfig {
         return Float.isFinite(value) ? Math.max(0.25f, Math.min(2.5f, value)) : 1.0f;
     }
 
+    private static String crosshairStyle(String value) {
+        return "Dot".equals(value) || "Circle".equals(value) ? value : "Classic";
+    }
+
     private static float bounded(float value, float min, float max, float fallback) {
         return Float.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
     }
@@ -364,6 +378,11 @@ public final class OrchestraConfig {
         boolean noPortalOverlay = OrchestraConfig.noPortalOverlay;
         boolean noNauseaOverlay = OrchestraConfig.noNauseaOverlay;
         boolean noPumpkinOverlay = OrchestraConfig.noPumpkinOverlay;
+        boolean customCrosshair = OrchestraConfig.customCrosshair;
+        float crosshairSize = OrchestraConfig.crosshairSize;
+        float crosshairGap = OrchestraConfig.crosshairGap;
+        float crosshairThickness = OrchestraConfig.crosshairThickness;
+        String crosshairStyle = OrchestraConfig.crosshairStyle;
         boolean hitParticles = OrchestraConfig.hitParticles;
         float hitParticlesSize = OrchestraConfig.hitParticlesSize;
         float hitParticlesLifetime = OrchestraConfig.hitParticlesLifetime;
