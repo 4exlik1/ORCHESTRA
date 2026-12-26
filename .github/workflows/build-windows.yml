@@ -45,7 +45,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path src/assets | Out-Null
           $appVersion = node -p "require('./package.json').version"
           $jarName = "ORCHESTRA-Fabric-1.21.1-$appVersion.jar"
-          Copy-Item "fabric-client/1.21.1/build/libs/$jarName" "src/assets/$jarName"
+          Copy-Item "fabric-client/versions/1.21.1/build/libs/$jarName" "src/assets/$jarName"
       - name: Install dependencies
         run: npm install
       - name: Build installer
