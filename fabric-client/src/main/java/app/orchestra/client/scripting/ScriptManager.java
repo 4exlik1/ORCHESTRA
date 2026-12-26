@@ -25,7 +25,7 @@ import org.mozilla.javascript.Undefined;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
-/** Restricted Rhino runtime: scripts can draw HUD shapes and text only. */
+/** Sandboxed Rhino runtime with lifecycle callbacks and a bounded HUD drawing API. */
 public final class ScriptManager {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final int MAX_SCRIPTS = 32;
@@ -124,6 +124,31 @@ public final class ScriptManager {
                     return Undefined.instance;
                 }
             });
+            putFunction(scope, hud, "outline", new BaseFunction() {
+                @Override
+                public Object call(Context cx, Scriptable callScope, Scriptable thisObject, Object[] args) {
+                    if (args.length >= 5) api.outline((int) Context.toNumber(args[0]), (int) Context.toNumber(args[1]),
+                            (int) Context.toNumber(args[2]), (int) Context.toNumber(args[3]), (int) Context.toNumber(args[4]));
+                    return Undefined.instance;
+                }
+            });
+            putFunction(scope, hud, "bar", new BaseFunction() {
+                @Override
+                public Object call(Context cx, Scriptable callScope, Scriptable thisObject, Object[] args) {
+                    if (args.length >= 6) api.bar((int) Context.toNumber(args[0]), (int) Context.toNumber(args[1]),
+                            (int) Context.toNumber(args[2]), (int) Context.toNumber(args[3]),
+                            Context.toNumber(args[4]), (int) Context.toNumber(args[5]));
+                    return Undefined.instance;
+                }
+            });
+            putFunction(scope, hud, "centerText", new BaseFunction() {
+                @Override
+                public Object call(Context cx, Scriptable callScope, Scriptable thisObject, Object[] args) {
+                    if (args.length >= 4) api.centerText(Context.toString(args[0]), (int) Context.toNumber(args[1]),
+                            (int) Context.toNumber(args[2]), (int) Context.toNumber(args[3]));
+                    return Undefined.instance;
+                }
+            });
             putFunction(scope, hud, "rect", new BaseFunction() {
                 @Override
                 public Object call(Context cx, Scriptable callScope,
@@ -138,14 +163,28 @@ public final class ScriptManager {
                     return Undefined.instance;
                 }
             });
+            putFunction(scope, hud, "width", new BaseFunction() {
+                @Override
+                public Object call(Context cx, Scriptable callScope, Scriptable thisObject, Object[] args) {
+                    return Minecraft.getInstance().getWindow().getGuiScaledWidth();
+                }
+            });
+            putFunction(scope, hud, "height", new BaseFunction() {
+                @Override
+                public Object call(Context cx, Scriptable callScope, Scriptable thisObject, Object[] args) {
+                    return Minecraft.getInstance().getWindow().getGuiScaledHeight();
+                }
+            });
             ScriptableObject.putProperty(scope, "hud", hud);
             Script script = context.compileString(source, file.getFileName().toString(), 1, null);
             script.exec(context, scope);
             Object render = ScriptableObject.getProperty(scope, "render");
-            if (!(render instanceof Function function)) {
+            if (!(render instanceof Function renderFunction)) {
                 throw new EvaluatorException("Script must define function render(hud)");
             }
-            return new ScriptEntry(id, moduleDisplayName, scope, function, api);
+            Object tick = ScriptableObject.getProperty(scope, "onTick");
+            Function tickFunction = tick instanceof Function function ? function : null;
+            return new ScriptEntry(id, moduleDisplayName, scope, renderFunction, tickFunction, api);
         });
     }
 
@@ -163,6 +202,23 @@ public final class ScriptManager {
     public static void setEnabled(String id, boolean enabled) {
         ENABLED.put(id, enabled);
         saveEnabled();
+    }
+
+    public static void tick(Minecraft client) {
+        if (client == null || client.player == null) return;
+        for (ScriptEntry entry : SCRIPTS.values()) {
+            if (!isEnabled(entry.id) || entry.onTick == null) continue;
+            try {
+                SAFE_FACTORY.call(context -> {
+                    entry.onTick.call(context, entry.scope, entry.scope, new Object[0]);
+                    return null;
+                });
+            } catch (Exception | ScriptExecutionLimitError exception) {
+                setEnabled(entry.id, false);
+                System.err.println("[ORCHESTRA] Script disabled after tick error: "
+                        + entry.id + " — " + exception.getMessage());
+            }
+        }
     }
 
     public static void render(String id, GuiGraphics graphics, Minecraft client) {
@@ -284,7 +340,7 @@ public final class ScriptManager {
     }
 
     private record ScriptEntry(String id, String name, Scriptable scope,
-                               Function render, HudApi api) {
+                               Function render, Function onTick, HudApi api) {
     }
 
     private static final class HudApi {
@@ -310,6 +366,30 @@ public final class ScriptManager {
                     clamp(y, -2048, 2048) + safeHeight, color);
         }
 
+        void outline(int x, int y, int width, int height, int color) {
+            if (graphics == null) return;
+            int w = clamp(width, 0, 512), h = clamp(height, 0, 512);
+            int sx = clamp(x, -2048, 2048), sy = clamp(y, -2048, 2048);
+            graphics.fill(sx, sy, sx + w, sy + 1, color);
+            graphics.fill(sx, sy + h - 1, sx + w, sy + h, color);
+            graphics.fill(sx, sy, sx + 1, sy + h, color);
+            graphics.fill(sx + w - 1, sy, sx + w, sy + h, color);
+        }
+
+        void bar(int x, int y, int width, int height, double progress, int color) {
+            if (graphics == null) return;
+            int w = clamp(width, 0, 512), h = clamp(height, 1, 64);
+            rect(x, y, w, h, 0x66000000);
+            rect(x, y, (int) Math.round(w * Math.max(0.0, Math.min(1.0, progress))), h, color);
+        }
+
+        void centerText(String text, int centerX, int y, int color) {
+            if (graphics == null || text == null) return;
+            String safe = text.length() > 256 ? text.substring(0, 256) : text;
+            int x = centerX - Minecraft.getInstance().font.width(safe) / 2;
+            text(safe, x, y, color);
+        }
+
         private static int clamp(int value, int min, int max) {
             return Math.max(min, Math.min(max, value));
         }
@@ -319,7 +399,7 @@ public final class ScriptManager {
         ScriptModule(ScriptEntry entry) {
             super(
                     "Script: " + entry.name,
-                    "Restricted JavaScript HUD script. Only text and rectangle drawing are available.",
+                    "Sandboxed JavaScript script with tick events and HUD drawing tools.",
                     "Tools",
                     () -> ScriptManager.isEnabled(entry.id),
                     value -> ScriptManager.setEnabled(entry.id, value),
