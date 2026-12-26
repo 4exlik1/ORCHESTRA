@@ -7,7 +7,7 @@ plugins {
     id("maven-publish")
 }
 
-val launcherPackage = groovy.json.JsonSlurper().parse(file("../package.json")) as Map<*, *>
+val launcherPackage = groovy.json.JsonSlurper().parse(rootProject.file("../package.json")) as Map<*, *>
 version = launcherPackage["version"] as String
 group = sc.properties["mod.group"]
 base.archivesName.set("${sc.properties["mod.archives_name"]}-${sc.current.version}")
