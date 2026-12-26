@@ -10,11 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-//? if >=1.21.11 {
 import net.minecraft.resources.Identifier;
-//?} else {
-import net.minecraft.resources.ResourceLocation;
-//?}
 
 import java.util.Locale;
 
