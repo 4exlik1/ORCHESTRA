@@ -21,8 +21,13 @@ const progressDetail = document.getElementById("launch-detail");
 const progressPercent = document.getElementById("launch-percent");
 const progressBar = document.getElementById("launch-progress-bar");
 let allVersions = [];
-let selectedVersion = localStorage.getItem("orchestra.minecraftVersion") || "1.21.1";
-let selectedLoader = localStorage.getItem("orchestra.minecraftLoader") || "vanilla";
+const storedMinecraftVersion = localStorage.getItem("orchestra.minecraftVersion");
+const storedMinecraftLoader = localStorage.getItem("orchestra.minecraftLoader");
+let selectedVersion = storedMinecraftVersion === "1.21.1" ? "1.21.11" : (storedMinecraftVersion || "1.21.11");
+let selectedLoader = storedMinecraftLoader === "vanilla" && storedMinecraftVersion === "1.21.1"
+  ? "fabric" : (storedMinecraftLoader || "fabric");
+localStorage.setItem("orchestra.minecraftVersion", selectedVersion);
+localStorage.setItem("orchestra.minecraftLoader", selectedLoader);
 let connected = false;
 let launching = false;
 let gameRunning = false;
