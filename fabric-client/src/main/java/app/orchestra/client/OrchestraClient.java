@@ -32,6 +32,32 @@ public final class OrchestraClient implements ClientModInitializer {
     private static void renderHud(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
+        drawHud(graphics, false);
+    }
+
+    static void renderHudForEditor(GuiGraphics graphics) {
+        drawHud(graphics, true);
+    }
+
+    static int[] hudBounds(Minecraft mc, boolean editorPreview) {
+        int maxWidth=0, lines=0, lastHeight=0;
+        if (OrchestraConfig.watermark) { maxWidth=Math.max(maxWidth,132); lines++; lastHeight=22; }
+        if (OrchestraConfig.coordinates && mc.player!=null) {
+            String text=String.format("X %d   Y %d   Z %d",mc.player.getBlockX(),mc.player.getBlockY(),mc.player.getBlockZ());
+            maxWidth=Math.max(maxWidth,mc.font.width(text)+16); lines++; lastHeight=20;
+        }
+        if (OrchestraConfig.fps) {
+            String text="FPS  "+mc.getFps(); maxWidth=Math.max(maxWidth,mc.font.width(text)+16); lines++; lastHeight=20;
+        }
+        if (OrchestraConfig.sprintStatus && (editorPreview || (mc.player!=null && mc.player.isSprinting()))) {
+            String text="SPRINT  ACTIVE"; maxWidth=Math.max(maxWidth,mc.font.width(text)+16); lines++; lastHeight=20;
+        }
+        return new int[]{maxWidth,lines==0?0:(lines-1)*25+lastHeight};
+    }
+
+    private static void drawHud(GuiGraphics graphics, boolean editorPreview) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
         int x=OrchestraConfig.hudX, y=OrchestraConfig.hudY, accent=OrchestraConfig.accentColor(), line=0;
         if (OrchestraConfig.watermark) {
             panel(graphics,x,y,132,22,accent);
@@ -48,7 +74,7 @@ public final class OrchestraClient implements ClientModInitializer {
             String s="FPS  "+mc.getFps(); panel(graphics,x,y+line*25,mc.font.width(s)+16,20,accent);
             graphics.drawString(mc.font,s,x+8,y+line*25+6,0xFFE9E2F2,false); line++;
         }
-        if (OrchestraConfig.sprintStatus && mc.player.isSprinting()) {
+        if (OrchestraConfig.sprintStatus && (editorPreview || mc.player.isSprinting())) {
             String s="SPRINT  ACTIVE"; panel(graphics,x,y+line*25,mc.font.width(s)+16,20,accent);
             graphics.drawString(mc.font,s,x+8,y+line*25+6,0xFFE9E2F2,false);
         }

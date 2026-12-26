@@ -25,8 +25,7 @@ public final class OrchestraScreen extends Screen {
     private Module selected=MODULES.get(0);
     private int category=0;
     private String search="";
-    private boolean searchFocused=false, draggingHud=false;
-    private double dragOffsetX,dragOffsetY;
+    private boolean searchFocused=false;
     private float scale=1f;
     private double ox,oy;
 
@@ -56,9 +55,6 @@ public final class OrchestraScreen extends Screen {
         return category==0;
     }
     private int enabledCount(){int count=0;for(Module module:MODULES)if(module.enabled())count++;return count;}
-    private int clamp(int value,int min,int max){return Math.max(min,Math.min(max,value));}
-    private int hudPreviewX(){return clamp(620+(int)(OrchestraConfig.hudX*21.0/Math.max(1,logicalWidth())),620,641);}
-    private int hudPreviewY(){return clamp(83+(int)(OrchestraConfig.hudY*221.0/Math.max(1,logicalHeight())),83,304);}
     private String username(){Minecraft mc=Minecraft.getInstance();return mc.getUser()!=null?mc.getUser().getName():"Player";}
 
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float delta){
@@ -146,30 +142,30 @@ public final class OrchestraScreen extends Screen {
         }
         txt(g,"HUD POSITION",439,211,DIM);
         round(g,439,230,147,25,5,0xFF282033);
-        txt(g,"RESET POSITION",455,238,WHITE);
-        txt(g,"X "+OrchestraConfig.hudX+"   Y "+OrchestraConfig.hudY,439,267,GREY);
-        rect(g,439,283,147,1,0x554F455A);
-        txt(g,"DESCRIPTION",439,297,DIM);
+        txt(g,"OPEN HUD EDITOR",451,238,WHITE);
+        round(g,439,261,147,23,5,0xFF211B29);
+        txt(g,"RESET POSITION",455,267,GREY);
+        txt(g,"X "+OrchestraConfig.hudX+"   Y "+OrchestraConfig.hudY,439,296,GREY);
+        rect(g,439,311,147,1,0x554F455A);
+        txt(g,"DESCRIPTION",439,323,DIM);
         String[] words=wrap(selected.description(),25);
-        for(int i=0;i<words.length&&i<3;i++)txt(g,words[i],439,314+i*13,GREY);
+        for(int i=0;i<words.length&&i<3;i++)txt(g,words[i],439,340+i*13,GREY);
 
-        // 4. HUD preview. Drag the chip to move the real HUD anchor.
-        txt(g,"PREVIEW",614,17,WHITE);
-        txt(g,"DRAG HUD CHIP",614,37,DIM);
+        // 4. Full-screen editor instructions. The old mini-preview drag control is removed.
+        txt(g,"HUD EDITOR",614,17,WHITE);
+        txt(g,"FULL-SCREEN MODE",614,37,DIM);
         round(g,612,57,137,281,8,0xA91A1522);
         outline(g,612,57,137,281,0x554F456A);
-        for(int i=0;i<8;i++){
-            int ax=620+(i*17)%120, ay=67+(i*37)%258;
-            round(g,ax,ay,2,2,2,(i%2==0)?a:0xFF76618E);
-        }
-        double hudScaleX=21.0/Math.max(1,logicalWidth());
-        double hudScaleY=221.0/Math.max(1,logicalHeight());
-        int chipX=clamp(620+(int)(OrchestraConfig.hudX*hudScaleX),620,641);
-        int chipY=clamp(83+(int)(OrchestraConfig.hudY*hudScaleY),83,304);
-        round(g,chipX,chipY,100,27,6,draggingHud?a:0xFF342744);
-        round(g,chipX,chipY,3,27,1,a);
-        txt(g,"ORCHESTRA",chipX+10,chipY+9,WHITE);
-        txt(g,"X "+OrchestraConfig.hudX+"  Y "+OrchestraConfig.hudY,621,321,GREY);
+        txt(g,"MOVE HUD",625,82,a);
+        txt(g,"Drag the real HUD",625,105,WHITE);
+        txt(g,"directly over the",625,120,GREY);
+        txt(g,"game world.",625,135,GREY);
+        rect(g,625,158,109,1,0x554F455A);
+        txt(g,"POSITION",625,177,DIM);
+        txt(g,"X  "+OrchestraConfig.hudX,625,197,WHITE);
+        txt(g,"Y  "+OrchestraConfig.hudY,625,215,WHITE);
+        rect(g,625,239,109,1,0x554F455A);
+        txt(g,"ESC  BACK",625,259,GREY);
         super.render(g,mouseX,mouseY,delta);
     }
 
@@ -198,24 +194,9 @@ public final class OrchestraScreen extends Screen {
         }
         if(hit(x,y,548,66,37,23)){selected.toggle();OrchestraConfig.save();return true;}
         for(int i=0;i<3;i++)if(hit(x,y,439+i*49,169,39,23)){OrchestraConfig.accent=i;OrchestraConfig.save();return true;}
-        if(hit(x,y,439,230,147,25)){OrchestraConfig.hudX=12;OrchestraConfig.hudY=12;OrchestraConfig.save();return true;}
-        if(hit(x,y,612,57,137,281)){int hx=hudPreviewX(),hy=hudPreviewY();if(hit(x,y,hx,hy,100,27)){draggingHud=true;dragOffsetX=x-hx;dragOffsetY=y-hy;}return true;}
+        if(hit(x,y,439,230,147,25)){Minecraft.getInstance().setScreen(new HudEditorScreen(this));return true;}
+        if(hit(x,y,439,261,147,23)){OrchestraConfig.hudX=12;OrchestraConfig.hudY=12;OrchestraConfig.save();return true;}
         return true;
-    }
-    @Override public boolean mouseDragged(double x,double y,int button,double dragX,double dragY){
-        x=lx(x);y=ly(y);
-        if(draggingHud&&button==0){
-            int chipX=clamp((int)(x-dragOffsetX),620,641);
-            int chipY=clamp((int)(y-dragOffsetY),83,304);
-            OrchestraConfig.hudX=clamp((int)((chipX-620)*Math.max(1,logicalWidth())/21.0),0,5000);
-            OrchestraConfig.hudY=clamp((int)((chipY-83)*Math.max(1,logicalHeight())/221.0),0,5000);
-            return true;
-        }
-        return super.mouseDragged(x,y,button,dragX,dragY);
-    }
-    @Override public boolean mouseReleased(double x,double y,int button){
-        if(button==0&&draggingHud){draggingHud=false;OrchestraConfig.save();return true;}
-        return super.mouseReleased(x,y,button);
     }
     @Override public boolean charTyped(char c,int modifiers){
         if(searchFocused&&!Character.isISOControl(c)&&search.length()<28){search+=c;return true;}
@@ -226,5 +207,5 @@ public final class OrchestraScreen extends Screen {
         if(searchFocused&&key==GLFW.GLFW_KEY_BACKSPACE&&!search.isEmpty()){search=search.substring(0,search.length()-1);return true;}
         return super.keyPressed(key,scan,modifiers);
     }
-    @Override public void onClose(){draggingHud=false;OrchestraConfig.save();Minecraft.getInstance().setScreen(null);}
+    @Override public void onClose(){OrchestraConfig.save();Minecraft.getInstance().setScreen(null);}
 }
