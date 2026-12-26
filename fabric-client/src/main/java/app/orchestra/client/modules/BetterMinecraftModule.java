@@ -122,8 +122,20 @@ public final class BetterMinecraftModule extends Module {
                 client.options.fov().set(Math.round(targetFov));
             }
         } else if (zoomActive) {
-            client.options.fov().set(originalFov);
-            zoomActive = false;
+            if (OrchestraConfig.betterMinecraftSmoothZoom && client.player != null) {
+                animatedFov += (originalFov - animatedFov) * 0.35f;
+                if (Math.abs(originalFov - animatedFov) < 0.5f) {
+                    animatedFov = originalFov;
+                    client.options.fov().set(originalFov);
+                    zoomActive = false;
+                } else {
+                    client.options.fov().set(Math.round(animatedFov));
+                }
+            } else {
+                client.options.fov().set(originalFov);
+                animatedFov = originalFov;
+                zoomActive = false;
+            }
         }
     }
 }
