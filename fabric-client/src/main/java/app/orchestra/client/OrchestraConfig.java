@@ -17,6 +17,7 @@ public final class OrchestraConfig {
     public static boolean coordinates = true;
     public static boolean fps = true;
     public static boolean sprintStatus = true;
+    public static boolean targetHud = true;
 
     /** Legacy group anchor retained to migrate existing configurations. */
     public static int hudX = 12;
@@ -31,16 +32,20 @@ public final class OrchestraConfig {
     public static int fpsY = 64;
     public static int sprintX = 12;
     public static int sprintY = 89;
+    public static int targetHudX = 12;
+    public static int targetHudY = 114;
 
     public static float watermarkScale = 1.0f;
     public static float coordinatesScale = 1.0f;
     public static float fpsScale = 1.0f;
     public static float sprintScale = 1.0f;
+    public static float targetHudScale = 1.0f;
 
     public static float watermarkOpacity = 0.82f;
     public static float coordinatesOpacity = 0.82f;
     public static float fpsOpacity = 0.82f;
     public static float sprintOpacity = 0.82f;
+    public static float targetHudOpacity = 0.82f;
 
     private OrchestraConfig() {
     }
@@ -60,6 +65,7 @@ public final class OrchestraConfig {
             coordinates = data.coordinates;
             fps = data.fps;
             sprintStatus = data.sprintStatus;
+            targetHud = data.targetHud;
             hudX = clamp(data.hudX, 0, 5000);
             hudY = clamp(data.hudY, 0, 5000);
             accent = clamp(data.accent, 0, 2);
@@ -68,11 +74,13 @@ public final class OrchestraConfig {
             coordinatesScale = scale(data.coordinatesScale);
             fpsScale = scale(data.fpsScale);
             sprintScale = scale(data.sprintScale);
+            targetHudScale = scale(data.targetHudScale);
 
             watermarkOpacity = opacity(data.watermarkOpacity);
             coordinatesOpacity = opacity(data.coordinatesOpacity);
             fpsOpacity = opacity(data.fpsOpacity);
             sprintOpacity = opacity(data.sprintOpacity);
+            targetHudOpacity = opacity(data.targetHudOpacity);
 
             // Migrate the old shared, vertically stacked HUD position.
             int migratedCoordinatesY = hudY + Math.round(22 * watermarkScale) + 5;
@@ -87,6 +95,8 @@ public final class OrchestraConfig {
             fpsY = position(data.fpsY, migratedFpsY);
             sprintX = position(data.sprintX, hudX);
             sprintY = position(data.sprintY, migratedSprintY);
+            targetHudX = position(data.targetHudX, 12);
+            targetHudY = position(data.targetHudY, 114);
         } catch (Exception ignored) {
         }
     }
@@ -97,6 +107,7 @@ public final class OrchestraConfig {
             case "Coordinates" -> coordinatesX;
             case "FPS Counter" -> fpsX;
             case "Sprint Status" -> sprintX;
+            case "Target HUD" -> targetHudX;
             default -> 0;
         };
     }
@@ -107,6 +118,7 @@ public final class OrchestraConfig {
             case "Coordinates" -> coordinatesY;
             case "FPS Counter" -> fpsY;
             case "Sprint Status" -> sprintY;
+            case "Target HUD" -> targetHudY;
             default -> 0;
         };
     }
@@ -128,6 +140,10 @@ public final class OrchestraConfig {
             case "Sprint Status" -> {
                 sprintX = x;
                 sprintY = y;
+            }
+            case "Target HUD" -> {
+                targetHudX = x;
+                targetHudY = y;
             }
             default -> {
             }
@@ -171,6 +187,7 @@ public final class OrchestraConfig {
         boolean coordinates = OrchestraConfig.coordinates;
         boolean fps = OrchestraConfig.fps;
         boolean sprintStatus = OrchestraConfig.sprintStatus;
+        boolean targetHud = OrchestraConfig.targetHud;
 
         int hudX = OrchestraConfig.hudX;
         int hudY = OrchestraConfig.hudY;
@@ -185,16 +202,20 @@ public final class OrchestraConfig {
         Integer fpsY;
         Integer sprintX;
         Integer sprintY;
+        Integer targetHudX;
+        Integer targetHudY;
 
         float watermarkScale = OrchestraConfig.watermarkScale;
         float coordinatesScale = OrchestraConfig.coordinatesScale;
         float fpsScale = OrchestraConfig.fpsScale;
         float sprintScale = OrchestraConfig.sprintScale;
+        float targetHudScale = OrchestraConfig.targetHudScale;
 
         float watermarkOpacity = OrchestraConfig.watermarkOpacity;
         float coordinatesOpacity = OrchestraConfig.coordinatesOpacity;
         float fpsOpacity = OrchestraConfig.fpsOpacity;
         float sprintOpacity = OrchestraConfig.sprintOpacity;
+        float targetHudOpacity = OrchestraConfig.targetHudOpacity;
 
         Data() {
         }
@@ -208,6 +229,8 @@ public final class OrchestraConfig {
             fpsY = OrchestraConfig.fpsY;
             sprintX = OrchestraConfig.sprintX;
             sprintY = OrchestraConfig.sprintY;
+            targetHudX = OrchestraConfig.targetHudX;
+            targetHudY = OrchestraConfig.targetHudY;
         }
     }
 }

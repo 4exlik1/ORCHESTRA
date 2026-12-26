@@ -2,6 +2,8 @@ package app.orchestra.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.world.InteractionResult;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.KeyMapping;
@@ -17,6 +19,13 @@ public final class OrchestraClient implements ClientModInitializer {
         "key.orchestra.open_menu", InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_RIGHT_SHIFT, "key.categories.misc"
         ));
+        AttackEntityCallback.EVENT.register((player, world, hand, target, hitResult) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (world.isClientSide && player == mc.player && OrchestraConfig.targetHud) {
+                app.orchestra.client.modules.TargetHudModule.onAttack(target);
+            }
+            return InteractionResult.PASS;
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.consumeClick()) {
                 Minecraft mc = Minecraft.getInstance();
