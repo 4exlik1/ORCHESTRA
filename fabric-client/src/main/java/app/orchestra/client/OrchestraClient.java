@@ -40,6 +40,7 @@ public final class OrchestraClient implements ClientModInitializer {
             return InteractionResult.PASS;
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            app.orchestra.client.scripting.ScriptManager.tick(client);
             app.orchestra.client.modules.CpsModule.tick(client);
             app.orchestra.client.modules.JumpCirclesModule.tick(client);
             app.orchestra.client.modules.TrailsModule.tick(client);
