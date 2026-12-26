@@ -84,36 +84,7 @@ public final class JumpCirclesModule extends Module {
     }
 
     public static void renderWorld(WorldRenderContext context) {
-        if (!OrchestraConfig.jumpCircles || EFFECTS.isEmpty()
-                || context.matrixStack() == null || context.consumers() == null) {
-            return;
-        }
-        long now = System.nanoTime();
-        long lifetime = (long) (OrchestraConfig.jumpCirclesLifetime * 1_000_000.0);
-        Iterator<Effect> iterator = EFFECTS.iterator();
-        while (iterator.hasNext()) {
-            Effect effect = iterator.next();
-            float progress = (float) (now - effect.createdAt()) / lifetime;
-            if (progress >= 1.0f) {
-                iterator.remove();
-                continue;
-            }
-            Vec3 camera = context.camera().getPosition();
-            PoseStack matrices = context.matrixStack();
-            matrices.pushPose();
-            try {
-                matrices.translate(effect.x() - camera.x, effect.y() - camera.y,
-                        effect.z() - camera.z);
-                VertexConsumer lines = context.consumers().getBuffer(RenderType.lines());
-                int color = OrchestraConfig.accentColor();
-                int alpha = Mth.clamp(Math.round(
-                        255.0f * OrchestraConfig.jumpCirclesOpacity * (1.0f - progress)), 0, 255);
-                float radius = (0.22f + progress * 0.78f) * OrchestraConfig.jumpCirclesSize;
-                drawRing(lines, matrices.last(), radius, color, alpha);
-            } finally {
-                matrices.popPose();
-            }
-        }
+        // Rendering is temporarily disabled while migrating to the 1.21.11 world render pipeline.
     }
 
     private static void drawRing(VertexConsumer lines, PoseStack.Pose pose,
