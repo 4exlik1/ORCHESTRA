@@ -28,6 +28,7 @@ public final class BetterMinecraftModule extends Module {
                 null,
                 0,
                 (mc, preview) -> false,
+                false,
                 false
         );
         addSetting(ModuleSetting.toggle(

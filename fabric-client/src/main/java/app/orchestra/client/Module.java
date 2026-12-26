@@ -25,6 +25,9 @@ public class Module {
         this(n,d,c,sr,sw,scale,scaleSet,opacity,opacitySet,renderer,width,height,visibility,true);
     }
     protected Module(String n,String d,String c,Supplier<Boolean> sr,Consumer<Boolean> sw,Supplier<Float> scale,Consumer<Float> scaleSet,Supplier<Float> opacity,Consumer<Float> opacitySet,HudRenderer renderer,ToIntFunction<Minecraft> width,int height,BiPredicate<Minecraft,Boolean> visibility,boolean hudSettings) {
+        this(n,d,c,sr,sw,scale,scaleSet,opacity,opacitySet,renderer,width,height,visibility,hudSettings,true);
+    }
+    protected Module(String n,String d,String c,Supplier<Boolean> sr,Consumer<Boolean> sw,Supplier<Float> scale,Consumer<Float> scaleSet,Supplier<Float> opacity,Consumer<Float> opacitySet,HudRenderer renderer,ToIntFunction<Minecraft> width,int height,BiPredicate<Minecraft,Boolean> visibility,boolean hudSettings,boolean accentSetting) {
         name=n;
         description=d;
         category=c;
@@ -41,7 +44,9 @@ public class Module {
             settings.add(ModuleSetting.slider("Scale",.5,2,scaleReader,scaleSet));
             settings.add(ModuleSetting.slider("Background",.1,1,opacityReader,opacitySet));
         }
-        settings.add(ModuleSetting.color("Accent",()->OrchestraConfig.accent,v->OrchestraConfig.accent=v));
+        if (accentSetting) {
+            settings.add(ModuleSetting.color("Accent",()->OrchestraConfig.accent,v->OrchestraConfig.accent=v));
+        }
     }
     protected final void addSetting(ModuleSetting setting) {
         settings.add(setting);
