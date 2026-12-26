@@ -9,7 +9,7 @@ function subscribe(channel, callback) {
 
 contextBridge.exposeInMainWorld("orchestra", Object.freeze({
   appName: "ORCHESTRA",
-  version: "0.2.6",
+  version: ipcRenderer.sendSync("app:version"),
   minecraft: Object.freeze({
     listVersions: forceRefresh => ipcRenderer.invoke("minecraft:list-versions", Boolean(forceRefresh)),
     launch: (version, loader = "vanilla") => ipcRenderer.invoke("minecraft:launch", { version, loader }),
