@@ -36,6 +36,8 @@ public final class OrchestraScreen extends Screen {
     }
     private double lx(double x){return (x-ox)/scale;}
     private double ly(double y){return (y-oy)/scale;}
+    private int logicalWidth(){return Math.max(1,Math.round(width/scale));}
+    private int logicalHeight(){return Math.max(1,Math.round(height/scale));}
     private int px(int x){return (int)Math.round(ox+x*scale);}
     private int py(int y){return (int)Math.round(oy+y*scale);}
     private int ps(int n){return Math.max(1,(int)Math.round(n*scale));}
@@ -60,8 +62,8 @@ public final class OrchestraScreen extends Screen {
     private int countVisible(){int n=0;for(int i=0;i<4;i++)if(visible(i))n++;return n;}
     private int enabledCount(){int n=0;for(int i=0;i<4;i++)if(enabled(i))n++;return n;}
     private int clamp(int value,int min,int max){return Math.max(min,Math.min(max,value));}
-    private int hudPreviewX(){return clamp(620+(int)(OrchestraConfig.hudX*5.0/Math.max(1,logicalWidth())),620,625);}
-    private int hudPreviewY(){return clamp(83+(int)(OrchestraConfig.hudY*5.0/Math.max(1,logicalHeight())),83,304);}
+    private int hudPreviewX(){return clamp(620+(int)(OrchestraConfig.hudX*21.0/Math.max(1,logicalWidth())),620,641);}
+    private int hudPreviewY(){return clamp(83+(int)(OrchestraConfig.hudY*221.0/Math.max(1,logicalHeight())),83,304);}
     private String username(){Minecraft mc=Minecraft.getInstance();return mc.getUser()!=null?mc.getUser().getName():"Player";}
 
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float delta){
@@ -165,13 +167,13 @@ public final class OrchestraScreen extends Screen {
             int ax=620+(i*17)%120, ay=67+(i*37)%258;
             round(g,ax,ay,2,2,2,(i%2==0)?a:0xFF76618E);
         }
-        double hudScaleX=5.0/Math.max(1,logicalWidth());
-        double hudScaleY=5.0/Math.max(1,logicalHeight());
-        int chipX=clamp(620+(int)(OrchestraConfig.hudX*hudScaleX),620,617);
+        double hudScaleX=21.0/Math.max(1,logicalWidth());
+        double hudScaleY=221.0/Math.max(1,logicalHeight());
+        int chipX=clamp(620+(int)(OrchestraConfig.hudX*hudScaleX),620,641);
         int chipY=clamp(83+(int)(OrchestraConfig.hudY*hudScaleY),83,304);
-        round(g,chipX,chipY,124,27,6,draggingHud?a:0xFF342744);
+        round(g,chipX,chipY,100,27,6,draggingHud?a:0xFF342744);
         round(g,chipX,chipY,3,27,1,a);
-        txt(g,"ORCHESTRA HUD",chipX+10,chipY+9,WHITE);
+        txt(g,"ORCHESTRA",chipX+10,chipY+9,WHITE);
         txt(g,"X "+OrchestraConfig.hudX+"  Y "+OrchestraConfig.hudY,621,321,GREY);
         super.render(g,mouseX,mouseY,delta);
     }
@@ -202,16 +204,16 @@ public final class OrchestraScreen extends Screen {
         if(hit(x,y,548,66,37,23)){toggle(selected);return true;}
         for(int i=0;i<3;i++)if(hit(x,y,439+i*49,169,39,23)){OrchestraConfig.accent=i;OrchestraConfig.save();return true;}
         if(hit(x,y,439,230,147,25)){OrchestraConfig.hudX=12;OrchestraConfig.hudY=12;OrchestraConfig.save();return true;}
-        if(hit(x,y,612,57,137,281)){int hx=hudPreviewX(),hy=hudPreviewY();if(hit(x,y,hx,hy,124,27)){draggingHud=true;dragOffsetX=x-hx;dragOffsetY=y-hy;}return true;}
+        if(hit(x,y,612,57,137,281)){int hx=hudPreviewX(),hy=hudPreviewY();if(hit(x,y,hx,hy,100,27)){draggingHud=true;dragOffsetX=x-hx;dragOffsetY=y-hy;}return true;}
         return true;
     }
     @Override public boolean mouseDragged(double x,double y,int button,double dragX,double dragY){
         x=lx(x);y=ly(y);
         if(draggingHud&&button==0){
-            int chipX=clamp((int)(x-dragOffsetX),620,625);
+            int chipX=clamp((int)(x-dragOffsetX),620,641);
             int chipY=clamp((int)(y-dragOffsetY),83,304);
-            OrchestraConfig.hudX=clamp((int)((chipX-620)*Math.max(1,logicalWidth())/5.0),0,5000);
-            OrchestraConfig.hudY=clamp((int)((chipY-83)*Math.max(1,logicalHeight())/5.0),0,5000);
+            OrchestraConfig.hudX=clamp((int)((chipX-620)*Math.max(1,logicalWidth())/21.0),0,5000);
+            OrchestraConfig.hudY=clamp((int)((chipY-83)*Math.max(1,logicalHeight())/221.0),0,5000);
             return true;
         }
         return super.mouseDragged(x,y,button,dragX,dragY);
