@@ -103,6 +103,7 @@ public final class ScriptManager {
         if (!display.isBlank()) {
             display = Character.toUpperCase(display.charAt(0)) + display.substring(1);
         }
+        final String moduleDisplayName = display;
         return (ScriptEntry) SAFE_FACTORY.call(context -> {
             ScriptableObject scope = context.initSafeStandardObjects();
             HudApi api = new HudApi();
@@ -143,7 +144,7 @@ public final class ScriptManager {
             if (!(render instanceof Function function)) {
                 throw new EvaluatorException("Script must define function render(hud)");
             }
-            return new ScriptEntry(id, display, scope, function, api);
+            return new ScriptEntry(id, moduleDisplayName, scope, function, api);
         });
     }
 
