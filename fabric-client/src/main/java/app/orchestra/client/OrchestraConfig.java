@@ -29,6 +29,8 @@ public final class OrchestraConfig {
     public static boolean noPortalOverlay = true;
     public static boolean noNauseaOverlay = true;
     public static boolean noPumpkinOverlay = true;
+    public static boolean worldTweaks = false;
+    public static String worldFogStyle = "Violet";
     public static boolean customCrosshair = false;
     public static float crosshairSize = 6.0f;
     public static float crosshairGap = 3.0f;
@@ -136,6 +138,8 @@ public final class OrchestraConfig {
             noPortalOverlay = data.noPortalOverlay;
             noNauseaOverlay = data.noNauseaOverlay;
             noPumpkinOverlay = data.noPumpkinOverlay;
+            worldTweaks = data.worldTweaks;
+            worldFogStyle = fogStyle(data.worldFogStyle);
             customCrosshair = data.customCrosshair;
             crosshairSize = bounded(data.crosshairSize, 3.0f, 12.0f, 6.0f);
             crosshairGap = bounded(data.crosshairGap, 1.0f, 8.0f, 3.0f);
@@ -321,6 +325,11 @@ public final class OrchestraConfig {
         return Float.isFinite(value) ? Math.max(0.25f, Math.min(2.5f, value)) : 1.0f;
     }
 
+    private static String fogStyle(String value) {
+        return "Blue".equals(value) || "Rose".equals(value) || "Mint".equals(value)
+                ? value : "Violet";
+    }
+
     private static String crosshairStyle(String value) {
         return "Dot".equals(value) || "Circle".equals(value) ? value : "Classic";
     }
@@ -378,6 +387,8 @@ public final class OrchestraConfig {
         boolean noPortalOverlay = OrchestraConfig.noPortalOverlay;
         boolean noNauseaOverlay = OrchestraConfig.noNauseaOverlay;
         boolean noPumpkinOverlay = OrchestraConfig.noPumpkinOverlay;
+        boolean worldTweaks = OrchestraConfig.worldTweaks;
+        String worldFogStyle = OrchestraConfig.worldFogStyle;
         boolean customCrosshair = OrchestraConfig.customCrosshair;
         float crosshairSize = OrchestraConfig.crosshairSize;
         float crosshairGap = OrchestraConfig.crosshairGap;

@@ -9,6 +9,7 @@ import app.orchestra.client.modules.KeystrokesModule;
 import app.orchestra.client.modules.JumpCirclesModule;
 import app.orchestra.client.modules.HitParticlesModule;
 import app.orchestra.client.modules.CustomCrosshairModule;
+import app.orchestra.client.modules.WorldTweaksModule;
 import app.orchestra.client.modules.PotionHudModule;
 import app.orchestra.client.modules.NoRenderModule;
 import app.orchestra.client.modules.SprintStatusModule;
@@ -40,6 +41,7 @@ public final class ModuleManager {
             new TrailsModule(),
             new HitParticlesModule(),
             new CustomCrosshairModule(),
+            new WorldTweaksModule(),
             new BetterMinecraftModule(),
             new TargetHudModule(),
             new TargetMarkerModule()

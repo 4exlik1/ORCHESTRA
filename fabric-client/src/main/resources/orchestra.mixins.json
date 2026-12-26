@@ -11,7 +11,8 @@
     "ViewModelMixin",
     "MinecraftSessionMixin",
     "AccountMenuMixin",
-    "CustomCrosshairMixin"
+    "CustomCrosshairMixin",
+    "WorldFogMixin"
   ],
   "injectors": {
     "defaultRequire": 1
