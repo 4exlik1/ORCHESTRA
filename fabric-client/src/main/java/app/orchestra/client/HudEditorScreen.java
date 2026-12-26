@@ -1,116 +1,189 @@
 package app.orchestra.client;
 
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
-/** Full-screen, pixel-accurate editor for the live HUD group. */
+/** Full-screen editor for independently positioned HUD modules. */
 public final class HudEditorScreen extends Screen {
     private final Screen parent;
-    private boolean dragging;
-    private double dragOffsetX,dragOffsetY;
+    private Module draggingModule;
+    private Module selectedModule;
+    private double dragOffsetX;
+    private double dragOffsetY;
 
     public HudEditorScreen(Screen parent) {
         super(Component.literal("ORCHESTRA HUD EDITOR"));
-        this.parent=parent;
+        this.parent = parent;
     }
 
-    @Override protected void init() {
-        clampPosition();
-    }
-
-    private int[] bounds() {
-        return OrchestraClient.hudBounds(Minecraft.getInstance(),true);
-    }
-
-    private void clampPosition() {
-        int[] size=bounds();
-        OrchestraConfig.hudX=clamp(OrchestraConfig.hudX,0,Math.max(0,width-size[0]));
-        OrchestraConfig.hudY=clamp(OrchestraConfig.hudY,0,Math.max(0,height-size[1]));
+    @Override
+    protected void init() {
+        selectedModule = ModuleManager.modules().isEmpty() ? null : ModuleManager.modules().get(0);
+        ModuleManager.hudElements(Minecraft.getInstance(), true);
         OrchestraConfig.save();
     }
 
-    private int clamp(int value,int min,int max) {
-        return Math.max(min,Math.min(max,value));
-    }
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        graphics.fill(0, 0, width, height, 0x9906040B);
+        graphics.fill(12, 12, 210, 39, 0xD91B1723);
+        graphics.drawString(font, "ORCHESTRA  /  HUD EDITOR", 22, 22, 0xFFF4F0F8, false);
+        graphics.fill(width - 104, 12, width - 12, 39, 0xD91B1723);
+        graphics.drawString(font, "DONE  [ESC]", width - 94, 22, 0xFFBFA6E8, false);
 
-    @Override public void render(GuiGraphics graphics,int mouseX,int mouseY,float delta) {
-        graphics.fill(0,0,width,height,0x9906040B);
-        graphics.fill(12,12,210,39,0xD91B1723);
-        graphics.drawString(font,"ORCHESTRA  /  HUD EDITOR",22,22,0xFFF4F0F8,false);
-        graphics.fill(width-104,12,width-12,39,0xD91B1723);
-        graphics.drawString(font,"DONE  [ESC]",width-94,22,0xFFBFA6E8,false);
+        OrchestraClient.renderHudForEditor(graphics);
+        List<ModuleManager.HudElement> elements =
+                ModuleManager.hudElements(Minecraft.getInstance(), true);
 
-        int[] size=bounds();
-        if(size[0]>0&&size[1]>0) {
-            OrchestraClient.renderHudForEditor(graphics);
-            int x=OrchestraConfig.hudX,y=OrchestraConfig.hudY;
-            int accent=OrchestraConfig.accentColor();
-            graphics.fill(x,y,x+size[0],y+2,accent);
-            graphics.fill(x,y+size[1]-2,x+size[0],y+size[1],accent);
-            graphics.fill(x,y,x+2,y+size[1],accent);
-            graphics.fill(x+size[0]-2,y,x+size[0],y+size[1],accent);
-            graphics.drawString(font,"DRAG TO MOVE",x,y>18?y-12:y+size[1]+4,0xFFE9DDF7,false);
+        if (elements.isEmpty()) {
+            graphics.drawString(
+                    font,
+                    "Enable at least one HUD module to position it.",
+                    22,
+                    56,
+                    0xFFE9DDF7,
+                    false
+            );
         } else {
-            graphics.drawString(font,"Enable at least one HUD module to position it.",22,56,0xFFE9DDF7,false);
+            for (ModuleManager.HudElement element : elements) {
+                int x = element.x();
+                int y = element.y();
+                int elementWidth = element.width();
+                int elementHeight = element.height();
+                int accent = element.module() == selectedModule
+                        ? 0xFFE0C4FF
+                        : OrchestraConfig.accentColor();
+
+                graphics.fill(x, y, x + elementWidth, y + 2, accent);
+                graphics.fill(
+                        x,
+                        y + elementHeight - 2,
+                        x + elementWidth,
+                        y + elementHeight,
+                        accent
+                );
+                graphics.fill(x, y, x + 2, y + elementHeight, accent);
+                graphics.fill(
+                        x + elementWidth - 2,
+                        y,
+                        x + elementWidth,
+                        y + elementHeight,
+                        accent
+                );
+
+                int labelY = y > 14 ? y - 12 : y + elementHeight + 3;
+                graphics.drawString(
+                        font,
+                        element.module().name(),
+                        x,
+                        labelY,
+                        0xFFE9DDF7,
+                        false
+                );
+            }
         }
-        graphics.drawString(font,"Position: X "+OrchestraConfig.hudX+"  Y "+OrchestraConfig.hudY+"   •   Drag movement is 1:1",22,height-24,0xFFB8AFBF,false);
-        super.render(graphics,mouseX,mouseY,delta);
+
+        String positionText = selectedModule == null
+                ? "Select a HUD element"
+                : selectedModule.name() + "  ·  X "
+                        + OrchestraConfig.hudX(selectedModule.name())
+                        + "  Y " + OrchestraConfig.hudY(selectedModule.name());
+        graphics.drawString(
+                font,
+                positionText + "   ·   Drag elements independently",
+                22,
+                height - 24,
+                0xFFB8AFBF,
+                false
+        );
+        super.render(graphics, mouseX, mouseY, delta);
     }
 
-    @Override public boolean mouseClicked(double mouseX,double mouseY,int button) {
-        if(button!=0)return super.mouseClicked(mouseX,mouseY,button);
-        if(mouseX>=width-104&&mouseX<=width-12&&mouseY>=12&&mouseY<=39) {
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) {
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+
+        if (mouseX >= width - 104 && mouseX <= width - 12
+                && mouseY >= 12 && mouseY <= 39) {
             closeToParent();
             return true;
         }
-        int[] size=bounds();
-        int x=OrchestraConfig.hudX,y=OrchestraConfig.hudY;
-        if(size[0]>0&&size[1]>0&&mouseX>=x&&mouseX<=x+size[0]&&mouseY>=y&&mouseY<=y+size[1]) {
-            dragging=true;
-            dragOffsetX=mouseX-x;
-            dragOffsetY=mouseY-y;
-            return true;
+
+        List<ModuleManager.HudElement> elements =
+                ModuleManager.hudElements(Minecraft.getInstance(), true);
+        for (int index = elements.size() - 1; index >= 0; index--) {
+            ModuleManager.HudElement element = elements.get(index);
+            if (mouseX >= element.x()
+                    && mouseX <= element.x() + element.width()
+                    && mouseY >= element.y()
+                    && mouseY <= element.y() + element.height()) {
+                selectedModule = element.module();
+                draggingModule = element.module();
+                dragOffsetX = mouseX - element.x();
+                dragOffsetY = mouseY - element.y();
+                return true;
+            }
         }
+
         return true;
     }
 
-    @Override public boolean mouseDragged(double mouseX,double mouseY,int button,double dragX,double dragY) {
-        if(dragging&&button==0) {
-            int[] size=bounds();
-            OrchestraConfig.hudX=clamp((int)Math.round(mouseX-dragOffsetX),0,Math.max(0,width-size[0]));
-            OrchestraConfig.hudY=clamp((int)Math.round(mouseY-dragOffsetY),0,Math.max(0,height-size[1]));
+    @Override
+    public boolean mouseDragged(
+            double mouseX,
+            double mouseY,
+            int button,
+            double dragX,
+            double dragY
+    ) {
+        if (draggingModule != null && button == 0) {
+            ModuleManager.moveHudElement(
+                    draggingModule,
+                    Minecraft.getInstance(),
+                    (int) Math.round(mouseX - dragOffsetX),
+                    (int) Math.round(mouseY - dragOffsetY),
+                    true
+            );
             return true;
         }
-        return super.mouseDragged(mouseX,mouseY,button,dragX,dragY);
+
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
-    @Override public boolean mouseReleased(double mouseX,double mouseY,int button) {
-        if(button==0&&dragging) {
-            dragging=false;
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && draggingModule != null) {
+            draggingModule = null;
             OrchestraConfig.save();
             return true;
         }
-        return super.mouseReleased(mouseX,mouseY,button);
+
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     private void closeToParent() {
-        dragging=false;
+        draggingModule = null;
         OrchestraConfig.save();
         Minecraft.getInstance().setScreen(parent);
     }
 
-    @Override public boolean keyPressed(int key,int scanCode,int modifiers) {
-        if(key==GLFW.GLFW_KEY_ESCAPE) {
+    @Override
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if (key == GLFW.GLFW_KEY_ESCAPE) {
             closeToParent();
             return true;
         }
-        return super.keyPressed(key,scanCode,modifiers);
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
-    @Override public void onClose() {
+    @Override
+    public void onClose() {
         closeToParent();
     }
 }

@@ -386,15 +386,14 @@ public final class OrchestraScreen extends Screen {
 
         round(g, SETTINGS_LEFT + 154, 313, 134, 29, 7, PANEL);
         txt(g, "RESET HUD POS", SETTINGS_LEFT + 166, 323, GREY);
-        registerHit(SETTINGS_LEFT + 154, 313, 134, 29, () -> {
-            OrchestraConfig.hudX = 12;
-            OrchestraConfig.hudY = 12;
-            OrchestraConfig.save();
-        });
+        registerHit(SETTINGS_LEFT + 154, 313, 134, 29, ModuleManager::resetHudPositions);
 
         txt(g, "HUD POSITION", SETTINGS_LEFT + 7, 359, DIM);
-        txt(g, "X " + OrchestraConfig.hudX + "    Y " + OrchestraConfig.hudY,
-                SETTINGS_LEFT + 105, 359, GREY);
+        if (selected != null) {
+            txt(g, "X " + OrchestraConfig.hudX(selected.name()) + "    Y "
+                    + OrchestraConfig.hudY(selected.name()),
+                    SETTINGS_LEFT + 105, 359, GREY);
+        }
     }
 
     @Override

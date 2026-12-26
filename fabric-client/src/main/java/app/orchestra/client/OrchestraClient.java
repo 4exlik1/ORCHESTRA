@@ -33,9 +33,6 @@ public final class OrchestraClient implements ClientModInitializer {
     static void renderHudForEditor(GuiGraphics graphics) {
         drawHud(graphics, true);
     }
-    static int[] hudBounds(Minecraft mc, boolean editorPreview) {
-        return ModuleManager.hudBounds(mc, editorPreview);
-    }
     private static void drawHud(GuiGraphics graphics, boolean editorPreview) {
         ModuleManager.renderHud(graphics, Minecraft.getInstance(), editorPreview);
     }

@@ -1,68 +1,213 @@
 package app.orchestra.client;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import net.minecraft.client.Minecraft;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import net.minecraft.client.Minecraft;
+
 public final class OrchestraConfig {
-    private static final Gson GSON=new GsonBuilder().setPrettyPrinting().create();
-    private static final Path FILE=Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("orchestra-client.json");
-    public static boolean watermark=true,coordinates=true,fps=true,sprintStatus=true;
-    public static int hudX=12,hudY=12,accent=0;
-    public static float watermarkScale=1f,coordinatesScale=1f,fpsScale=1f,sprintScale=1f;
-    public static float watermarkOpacity=.82f,coordinatesOpacity=.82f,fpsOpacity=.82f,sprintOpacity=.82f;
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path FILE = Minecraft.getInstance().gameDirectory.toPath()
+            .resolve("config")
+            .resolve("orchestra-client.json");
+
+    public static boolean watermark = true;
+    public static boolean coordinates = true;
+    public static boolean fps = true;
+    public static boolean sprintStatus = true;
+
+    /** Legacy group anchor retained to migrate existing configurations. */
+    public static int hudX = 12;
+    public static int hudY = 12;
+    public static int accent = 0;
+
+    public static int watermarkX = 12;
+    public static int watermarkY = 12;
+    public static int coordinatesX = 12;
+    public static int coordinatesY = 39;
+    public static int fpsX = 12;
+    public static int fpsY = 64;
+    public static int sprintX = 12;
+    public static int sprintY = 89;
+
+    public static float watermarkScale = 1.0f;
+    public static float coordinatesScale = 1.0f;
+    public static float fpsScale = 1.0f;
+    public static float sprintScale = 1.0f;
+
+    public static float watermarkOpacity = 0.82f;
+    public static float coordinatesOpacity = 0.82f;
+    public static float fpsOpacity = 0.82f;
+    public static float sprintOpacity = 0.82f;
+
     private OrchestraConfig() {
     }
+
     public static void load() {
         try {
-            if(!Files.exists(FILE))return;
-            Data d=GSON.fromJson(Files.readString(FILE),Data.class);
-            if(d==null)return;
-            watermark=d.watermark;
-            coordinates=d.coordinates;
-            fps=d.fps;
-            sprintStatus=d.sprintStatus;
-            hudX=Math.max(0,Math.min(5000,d.hudX));
-            hudY=Math.max(0,Math.min(5000,d.hudY));
-            accent=Math.max(0,Math.min(2,d.accent));
-            watermarkScale=scale(d.watermarkScale);
-            coordinatesScale=scale(d.coordinatesScale);
-            fpsScale=scale(d.fpsScale);
-            sprintScale=scale(d.sprintScale);
-            watermarkOpacity=opacity(d.watermarkOpacity);
-            coordinatesOpacity=opacity(d.coordinatesOpacity);
-            fpsOpacity=opacity(d.fpsOpacity);
-            sprintOpacity=opacity(d.sprintOpacity);
+            if (!Files.exists(FILE)) {
+                return;
+            }
+
+            Data data = GSON.fromJson(Files.readString(FILE), Data.class);
+            if (data == null) {
+                return;
+            }
+
+            watermark = data.watermark;
+            coordinates = data.coordinates;
+            fps = data.fps;
+            sprintStatus = data.sprintStatus;
+            hudX = clamp(data.hudX, 0, 5000);
+            hudY = clamp(data.hudY, 0, 5000);
+            accent = clamp(data.accent, 0, 2);
+
+            watermarkScale = scale(data.watermarkScale);
+            coordinatesScale = scale(data.coordinatesScale);
+            fpsScale = scale(data.fpsScale);
+            sprintScale = scale(data.sprintScale);
+
+            watermarkOpacity = opacity(data.watermarkOpacity);
+            coordinatesOpacity = opacity(data.coordinatesOpacity);
+            fpsOpacity = opacity(data.fpsOpacity);
+            sprintOpacity = opacity(data.sprintOpacity);
+
+            // Migrate the old shared, vertically stacked HUD position.
+            int migratedCoordinatesY = hudY + Math.round(22 * watermarkScale) + 5;
+            int migratedFpsY = migratedCoordinatesY + Math.round(20 * coordinatesScale) + 5;
+            int migratedSprintY = migratedFpsY + Math.round(20 * fpsScale) + 5;
+
+            watermarkX = position(data.watermarkX, hudX);
+            watermarkY = position(data.watermarkY, hudY);
+            coordinatesX = position(data.coordinatesX, hudX);
+            coordinatesY = position(data.coordinatesY, migratedCoordinatesY);
+            fpsX = position(data.fpsX, hudX);
+            fpsY = position(data.fpsY, migratedFpsY);
+            sprintX = position(data.sprintX, hudX);
+            sprintY = position(data.sprintY, migratedSprintY);
+        } catch (Exception ignored) {
         }
-        catch(Exception ignored) {
+    }
+
+    public static int hudX(String moduleName) {
+        return switch (moduleName) {
+            case "Watermark" -> watermarkX;
+            case "Coordinates" -> coordinatesX;
+            case "FPS Counter" -> fpsX;
+            case "Sprint Status" -> sprintX;
+            default -> 0;
+        };
+    }
+
+    public static int hudY(String moduleName) {
+        return switch (moduleName) {
+            case "Watermark" -> watermarkY;
+            case "Coordinates" -> coordinatesY;
+            case "FPS Counter" -> fpsY;
+            case "Sprint Status" -> sprintY;
+            default -> 0;
+        };
+    }
+
+    public static void setHudPosition(String moduleName, int x, int y) {
+        switch (moduleName) {
+            case "Watermark" -> {
+                watermarkX = x;
+                watermarkY = y;
+            }
+            case "Coordinates" -> {
+                coordinatesX = x;
+                coordinatesY = y;
+            }
+            case "FPS Counter" -> {
+                fpsX = x;
+                fpsY = y;
+            }
+            case "Sprint Status" -> {
+                sprintX = x;
+                sprintY = y;
+            }
+            default -> {
+            }
         }
     }
-    private static float scale(float v) {
-        return Float.isFinite(v)?Math.max(.5f,Math.min(2f,v)):1f;
+
+    private static int position(Integer value, int fallback) {
+        return clamp(value == null ? fallback : value, 0, 5000);
     }
-    private static float opacity(float v) {
-        return Float.isFinite(v)?Math.max(.1f,Math.min(1f,v)):.82f;
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
+
+    private static float scale(float value) {
+        return Float.isFinite(value) ? Math.max(0.5f, Math.min(2.0f, value)) : 1.0f;
+    }
+
+    private static float opacity(float value) {
+        return Float.isFinite(value) ? Math.max(0.1f, Math.min(1.0f, value)) : 0.82f;
+    }
+
     public static void save() {
         try {
             Files.createDirectories(FILE.getParent());
-            Files.writeString(FILE,GSON.toJson(new Data()));
-        }
-        catch(IOException ignored) {
+            Files.writeString(FILE, GSON.toJson(new Data(true)));
+        } catch (IOException ignored) {
         }
     }
+
     public static int accentColor() {
-        return switch(accent) {
-            case 1->0xFFB36BFF;
-            case 2->0xFFE06BFF;
-            default->0xFF9B68FF;
+        return switch (accent) {
+            case 1 -> 0xFFB36BFF;
+            case 2 -> 0xFFE06BFF;
+            default -> 0xFF9B68FF;
         };
     }
+
     private static final class Data {
-        boolean watermark=OrchestraConfig.watermark,coordinates=OrchestraConfig.coordinates,fps=OrchestraConfig.fps,sprintStatus=OrchestraConfig.sprintStatus;
-        int hudX=OrchestraConfig.hudX,hudY=OrchestraConfig.hudY,accent=OrchestraConfig.accent;
-        float watermarkScale=OrchestraConfig.watermarkScale,coordinatesScale=OrchestraConfig.coordinatesScale,fpsScale=OrchestraConfig.fpsScale,sprintScale=OrchestraConfig.sprintScale;
-        float watermarkOpacity=OrchestraConfig.watermarkOpacity,coordinatesOpacity=OrchestraConfig.coordinatesOpacity,fpsOpacity=OrchestraConfig.fpsOpacity,sprintOpacity=OrchestraConfig.sprintOpacity;
+        boolean watermark = OrchestraConfig.watermark;
+        boolean coordinates = OrchestraConfig.coordinates;
+        boolean fps = OrchestraConfig.fps;
+        boolean sprintStatus = OrchestraConfig.sprintStatus;
+
+        int hudX = OrchestraConfig.hudX;
+        int hudY = OrchestraConfig.hudY;
+        int accent = OrchestraConfig.accent;
+
+        // Null during deserialization means the file predates independent HUD positions.
+        Integer watermarkX;
+        Integer watermarkY;
+        Integer coordinatesX;
+        Integer coordinatesY;
+        Integer fpsX;
+        Integer fpsY;
+        Integer sprintX;
+        Integer sprintY;
+
+        float watermarkScale = OrchestraConfig.watermarkScale;
+        float coordinatesScale = OrchestraConfig.coordinatesScale;
+        float fpsScale = OrchestraConfig.fpsScale;
+        float sprintScale = OrchestraConfig.sprintScale;
+
+        float watermarkOpacity = OrchestraConfig.watermarkOpacity;
+        float coordinatesOpacity = OrchestraConfig.coordinatesOpacity;
+        float fpsOpacity = OrchestraConfig.fpsOpacity;
+        float sprintOpacity = OrchestraConfig.sprintOpacity;
+
+        Data() {
+        }
+
+        Data(boolean snapshot) {
+            watermarkX = OrchestraConfig.watermarkX;
+            watermarkY = OrchestraConfig.watermarkY;
+            coordinatesX = OrchestraConfig.coordinatesX;
+            coordinatesY = OrchestraConfig.coordinatesY;
+            fpsX = OrchestraConfig.fpsX;
+            fpsY = OrchestraConfig.fpsY;
+            sprintX = OrchestraConfig.sprintX;
+            sprintY = OrchestraConfig.sprintY;
+        }
     }
 }

@@ -1,37 +1,122 @@
 package app.orchestra.client;
-import app.orchestra.client.Module;
-import app.orchestra.client.modules.*;
+
+import app.orchestra.client.modules.CoordinatesModule;
+import app.orchestra.client.modules.FpsCounterModule;
+import app.orchestra.client.modules.SprintStatusModule;
+import app.orchestra.client.modules.WatermarkModule;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import java.util.List;
-/** Single registry used by ClickGUI and the HUD render event. */
+
+/** Single registry used by ClickGUI and the HUD renderer/editor. */
 public final class ModuleManager {
-    private static final List<Module> MODULES=List.of(new WatermarkModule(),new CoordinatesModule(),new FpsCounterModule(),new SprintStatusModule());
+    public record HudElement(Module module, int x, int y, int width, int height) {
+    }
+
+    private static final List<Module> MODULES = List.of(
+            new WatermarkModule(),
+            new CoordinatesModule(),
+            new FpsCounterModule(),
+            new SprintStatusModule()
+    );
+
     private ModuleManager() {
     }
+
     public static List<Module> modules() {
         return MODULES;
     }
-    public static int[] hudBounds(Minecraft mc,boolean preview) {
-        int width=0,height=0;
-        boolean first=true;
-        for(Module m:MODULES)if(m.shouldRenderHud(mc,preview)) {
-            width=Math.max(width,m.hudWidth(mc));
-            height+=(first?0:5)+m.hudHeight();
-            first=false;
+
+    public static List<HudElement> hudElements(Minecraft client, boolean preview) {
+        if (client == null) {
+            return List.of();
         }
-        return new int[] {
-        width,height};
+
+        int screenWidth = client.getWindow().getGuiScaledWidth();
+        int screenHeight = client.getWindow().getGuiScaledHeight();
+        List<HudElement> elements = new ArrayList<>();
+
+        for (Module module : MODULES) {
+            if (!module.shouldRenderHud(client, preview)) {
+                continue;
+            }
+
+            int elementWidth = module.hudWidth(client);
+            int elementHeight = module.hudHeight();
+            int x = clamp(
+                    OrchestraConfig.hudX(module.name()),
+                    0,
+                    Math.max(0, screenWidth - elementWidth)
+            );
+            int y = clamp(
+                    OrchestraConfig.hudY(module.name()),
+                    0,
+                    Math.max(0, screenHeight - elementHeight)
+            );
+
+            if (x != OrchestraConfig.hudX(module.name())
+                    || y != OrchestraConfig.hudY(module.name())) {
+                OrchestraConfig.setHudPosition(module.name(), x, y);
+            }
+
+            elements.add(new HudElement(module, x, y, elementWidth, elementHeight));
+        }
+
+        return List.copyOf(elements);
     }
-    public static void renderHud(GuiGraphics g,Minecraft mc,boolean preview) {
-        if(mc.player==null)return;
-        int x=OrchestraConfig.hudX,y=OrchestraConfig.hudY,a=OrchestraConfig.accentColor();
-        boolean first=true;
-        for(Module m:MODULES)if(m.shouldRenderHud(mc,preview)) {
-            if(!first)y+=5;
-            m.renderHud(g,mc,x,y,a,preview);
-            y+=m.hudHeight();
-            first=false;
+
+    public static void moveHudElement(
+            Module module,
+            Minecraft client,
+            int x,
+            int y,
+            boolean preview
+    ) {
+        if (module == null || client == null || !module.shouldRenderHud(client, preview)) {
+            return;
         }
+
+        int screenWidth = client.getWindow().getGuiScaledWidth();
+        int screenHeight = client.getWindow().getGuiScaledHeight();
+        int maxX = Math.max(0, screenWidth - module.hudWidth(client));
+        int maxY = Math.max(0, screenHeight - module.hudHeight());
+
+        OrchestraConfig.setHudPosition(
+                module.name(),
+                clamp(x, 0, maxX),
+                clamp(y, 0, maxY)
+        );
+    }
+
+    public static void resetHudPositions() {
+        int y = 12;
+        for (Module module : MODULES) {
+            OrchestraConfig.setHudPosition(module.name(), 12, y);
+            y += module.hudHeight() + 5;
+        }
+        OrchestraConfig.save();
+    }
+
+    public static void renderHud(GuiGraphics graphics, Minecraft client, boolean preview) {
+        if (client.player == null && !preview) {
+            return;
+        }
+
+        int accent = OrchestraConfig.accentColor();
+        for (HudElement element : hudElements(client, preview)) {
+            element.module().renderHud(
+                    graphics,
+                    client,
+                    element.x(),
+                    element.y(),
+                    accent,
+                    preview
+            );
+        }
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
 }
