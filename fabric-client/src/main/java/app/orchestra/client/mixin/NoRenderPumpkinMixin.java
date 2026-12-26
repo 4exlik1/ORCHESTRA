@@ -3,7 +3,11 @@ package app.orchestra.client.mixin;
 import app.orchestra.client.OrchestraConfig;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
+//? if >=1.21.11 {
+import net.minecraft.resources.Identifier;
+//?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,7 +22,15 @@ abstract class NoRenderPumpkinMixin {
     )
     private void orchestra$hidePumpkinOverlay(
             GuiGraphics graphics,
+            //? if >=1.21.11 {
+            Identifier texture,
+//?} else {
+            //? if >=1.21.11 {
+            Identifier texture,
+//?} else {
             ResourceLocation texture,
+//?}
+//?}
             float alpha,
             CallbackInfo ci
     ) {
