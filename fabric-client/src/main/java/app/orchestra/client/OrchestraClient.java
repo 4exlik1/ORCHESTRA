@@ -22,7 +22,7 @@ public final class OrchestraClient implements ClientModInitializer {
         ModuleManager.loadScripts();
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
         "key.orchestra.open_menu", InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_RIGHT_SHIFT, "key.categories.misc"
+        GLFW.GLFW_KEY_RIGHT_SHIFT, KeyMapping.Category.MISC
         ));
         zoomKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.orchestra.zoom", InputConstants.Type.KEYSYM,
@@ -30,14 +30,11 @@ public final class OrchestraClient implements ClientModInitializer {
         ));
         AttackEntityCallback.EVENT.register((player, world, hand, target, hitResult) -> {
             Minecraft mc = Minecraft.getInstance();
-            if (world.isClientSide && player == mc.player) {
+            if (world.isClientSide() && player == mc.player) {
                 if (OrchestraConfig.targetHud) {
                     app.orchestra.client.modules.TargetHudModule.onAttack(target);
                 }
                 app.orchestra.client.modules.HitParticlesModule.onAttack(player, target);
-                if (OrchestraConfig.targetMarker) {
-                    app.orchestra.client.modules.TargetMarkerModule.onAttack(target);
-                }
             }
             return InteractionResult.PASS;
         });
