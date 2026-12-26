@@ -38,6 +38,7 @@ public final class OrchestraScreen extends Screen {
     private double oy;
     private int moduleScroll;
     private int settingsScroll;
+    private final long openedAtNanos = System.nanoTime();
 
     private record Hit(int x, int y, int w, int h, Runnable action) {}
 
@@ -193,6 +194,13 @@ public final class OrchestraScreen extends Screen {
         renderSettings(g, accent);
 
         g.pose().popPose();
+
+        float openProgress = Math.max(0.0f, Math.min(1.0f,
+                (System.nanoTime() - openedAtNanos) / 220_000_000.0f));
+        int overlayAlpha = Math.round((1.0f - openProgress) * 150.0f);
+        if (overlayAlpha > 0) {
+            g.fill(0, 0, width, height, (overlayAlpha << 24) | 0x000000);
+        }
     }
 
     private void renderSidebar(GuiGraphics g, int accent) {
