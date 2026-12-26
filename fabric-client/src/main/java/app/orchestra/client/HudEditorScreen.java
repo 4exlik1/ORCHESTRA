@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
@@ -34,6 +35,31 @@ public final class HudEditorScreen extends Screen {
         graphics.drawString(font, "ORCHESTRA  /  HUD EDITOR", 22, 22, 0xFFF4F0F8, false);
         graphics.fill(width - 104, 12, width - 12, 39, 0xD91B1723);
         graphics.drawString(font, "DONE  [ESC]", width - 94, 22, 0xFFBFA6E8, false);
+
+        Minecraft client = Minecraft.getInstance();
+        if (client.player != null) {
+            int previewLeft = width - 150;
+            int previewTop = 48;
+            int previewRight = width - 12;
+            int previewBottom = Math.min(height - 54, previewTop + 190);
+            graphics.fill(previewLeft, previewTop, previewRight, previewBottom, 0xB91B1723);
+            graphics.fill(previewLeft, previewTop, previewRight, previewTop + 2,
+                    OrchestraConfig.accentColor());
+            graphics.drawString(font, "PLAYER PREVIEW", previewLeft + 10,
+                    previewTop + 9, 0xFFE9DDF7, false);
+            InventoryScreen.renderEntityInInventoryFollowsMouse(
+                    graphics,
+                    previewLeft + 12,
+                    previewTop + 26,
+                    previewRight - 12,
+                    previewBottom - 8,
+                    38,
+                    0.0f,
+                    mouseX,
+                    mouseY,
+                    client.player
+            );
+        }
 
         OrchestraClient.renderHudForEditor(graphics);
         List<ModuleManager.HudElement> elements =
