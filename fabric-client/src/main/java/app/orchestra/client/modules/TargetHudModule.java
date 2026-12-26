@@ -84,6 +84,14 @@ public final class TargetHudModule extends Module {
         long elapsed = Math.max(1L, Math.min(100L, now - lastFrameAt));
         lastFrameAt = now;
 
+        if (!preview && target != null && target.isInvisible()) {
+            target = null;
+            active = false;
+            visibility = 0.0f;
+            displayedHealth = 0.0f;
+            fadeOutAt = 0L;
+            return;
+        }
         boolean valid = !preview && isValid(mc, now);
         if (!preview) {
             if (!valid) {

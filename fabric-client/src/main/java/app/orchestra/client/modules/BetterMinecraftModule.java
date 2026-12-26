@@ -9,8 +9,7 @@ import java.util.List;
 /** Standalone collection of additional client-side quality-of-life features. */
 public final class BetterMinecraftModule extends Module {
     private static boolean zoomActive;
-    private static int originalFov;
-    private static float animatedFov;
+    private static float animatedZoom = 1.0f;
     private static boolean zoomToggled;
 
     public BetterMinecraftModule() {
@@ -96,12 +95,13 @@ public final class BetterMinecraftModule extends Module {
         ));
     }
 
-    /** Applies a temporary FOV change while the configured zoom key is held. */
+    /** Updates zoom animation state; the actual FOV is modified by ZoomFovMixin. */
     public static void tickZoom(Minecraft client, boolean keyPressed, boolean keyDown) {
         if (keyPressed && "Toggle".equals(OrchestraConfig.betterMinecraftZoomMode)) {
             zoomToggled = !zoomToggled;
         }
-        if (!OrchestraConfig.betterMinecraft || !OrchestraConfig.betterMinecraftZoom) {
+        if (!OrchestraConfig.betterMinecraft || !OrchestraConfig.betterMinecraftZoom
+                || client.player == null) {
             zoomToggled = false;
         }
         boolean keyRequestsZoom = "Toggle".equals(OrchestraConfig.betterMinecraftZoomMode)
@@ -110,43 +110,23 @@ public final class BetterMinecraftModule extends Module {
                 && OrchestraConfig.betterMinecraftZoom
                 && keyRequestsZoom
                 && client.player != null;
-
-        if (shouldZoom) {
-            if (!zoomActive) {
-                originalFov = client.options.fov().get();
-                animatedFov = originalFov;
-                zoomActive = true;
+        float target = shouldZoom
+                ? 1.0f / Math.max(2.0f, Math.min(8.0f, OrchestraConfig.betterMinecraftZoomStrength))
+                : 1.0f;
+        if (OrchestraConfig.betterMinecraftSmoothZoom) {
+            animatedZoom += (target - animatedZoom) * 0.35f;
+            if (Math.abs(target - animatedZoom) < 0.0025f) {
+                animatedZoom = target;
             }
-
-            float targetFov = Math.max(
-                    10.0f,
-                    originalFov / OrchestraConfig.betterMinecraftZoomStrength
-            );
-            if (OrchestraConfig.betterMinecraftSmoothZoom) {
-                animatedFov += (targetFov - animatedFov) * 0.35f;
-                if (Math.abs(targetFov - animatedFov) < 0.5f) {
-                    animatedFov = targetFov;
-                }
-                client.options.fov().set(Math.round(animatedFov));
-            } else {
-                animatedFov = targetFov;
-                client.options.fov().set(Math.round(targetFov));
-            }
-        } else if (zoomActive) {
-            if (OrchestraConfig.betterMinecraftSmoothZoom && client.player != null) {
-                animatedFov += (originalFov - animatedFov) * 0.35f;
-                if (Math.abs(originalFov - animatedFov) < 0.5f) {
-                    animatedFov = originalFov;
-                    client.options.fov().set(originalFov);
-                    zoomActive = false;
-                } else {
-                    client.options.fov().set(Math.round(animatedFov));
-                }
-            } else {
-                client.options.fov().set(originalFov);
-                animatedFov = originalFov;
-                zoomActive = false;
-            }
+        } else {
+            animatedZoom = target;
         }
     }
+
+    public static float zoomMultiplier() {
+        return OrchestraConfig.betterMinecraft && OrchestraConfig.betterMinecraftZoom
+                ? Math.max(0.125f, Math.min(1.0f, animatedZoom))
+                : 1.0f;
+    }
+
 }

@@ -14,7 +14,6 @@ import java.util.Map;
 import org.mozilla.javascript.BaseFunction;
 import org.mozilla.javascript.Context;
 import org.mozilla.javascript.ContextFactory;
-import org.mozilla.javascript.EvaluatorException;
 import org.mozilla.javascript.Function;
 import org.mozilla.javascript.NativeObject;
 import org.mozilla.javascript.Script;
@@ -44,7 +43,7 @@ public final class ScriptManager {
 
         @Override
         protected void observeInstructionCount(Context context, int instructionCount) {
-            throw new EvaluatorException("ORCHESTRA script instruction limit exceeded");
+            throw new Error("ORCHESTRA script instruction limit exceeded");
         }
     };
 

@@ -14,7 +14,8 @@
     "CustomCrosshairMixin",
     "WorldFogMixin",
     "ShulkerPreviewMixin",
-    "ImprovedChatMixin"
+    "ImprovedChatMixin",
+    "ZoomFovMixin"
   ],
   "injectors": {
     "defaultRequire": 1

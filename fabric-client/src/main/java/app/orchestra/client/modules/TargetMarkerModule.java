@@ -92,6 +92,13 @@ public final class TargetMarkerModule extends Module {
             return;
         }
 
+        if (target != null && target.isInvisible()) {
+            target = null;
+            fade = 0.0f;
+            lastFrameNanos = 0L;
+            return;
+        }
+
         long now = System.nanoTime();
         long elapsed = lastFrameNanos == 0L
                 ? 0L
