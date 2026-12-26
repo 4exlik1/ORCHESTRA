@@ -8,7 +8,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
-import org.joml.Matrix3x2f;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -175,7 +174,7 @@ public final class OrchestraScreen extends Screen {
         g.fill(0, 0, width, height, 0x7706040B);
         g.pose().pushMatrix();
         g.pose().translate((float) ox, (float) oy);
-        g.pose().scale(new Matrix3x2f().scaling(scale, scale));
+        g.pose().scale(scale);
 
         // Main floating panel and subtle accent edge.
         round(g, 0, 0, W, H, 12, BG);
