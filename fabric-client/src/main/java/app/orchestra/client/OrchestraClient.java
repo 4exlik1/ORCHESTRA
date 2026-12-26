@@ -6,11 +6,7 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.world.InteractionResult;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-//? if >=1.21.11 {
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
-//?} else {
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-//?}
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
