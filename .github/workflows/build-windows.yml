@@ -28,6 +28,9 @@ jobs:
       - name: Build bundled Fabric client
         working-directory: fabric-client
         run: gradle build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Bundle Fabric client into launcher
         shell: pwsh
         run: |
@@ -35,9 +38,6 @@ jobs:
           $appVersion = node -p "require('./package.json').version"
           $jarName = "ORCHESTRA-Fabric-1.21.1-$appVersion.jar"
           Copy-Item "fabric-client/build/libs/$jarName" "src/assets/$jarName"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
       - name: Install dependencies
         run: npm install
       - name: Build installer
