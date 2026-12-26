@@ -245,15 +245,12 @@ public final class OrchestraScreen extends Screen {
             });
         }
 
-        rect(g, 14, 286, 101, 1, 0x554F455A);
-        txt(g, "PROFILE", 15, 301, DIM);
-        round(g, 15, 321, 29, 29, 15, 0xFF392B4B);
-        String name = username();
-        txt(g, name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT),
-                25, 331, WHITE);
-        txt(g, name, 51, 324, WHITE);
-        txt(g, "CLIENT ACTIVE", 51, 339, 0xFFB69AD8);
-        txt(g, "1.21.1  /  FABRIC", 15, 374, DIM);
+        rect(g, 14, 286, 101, 1, 0x554F5968);
+        txt(g, "WORKSPACE", 15, 301, DIM);
+        round(g, 15, 318, 101, 39, 8, PANEL);
+        txt(g, "ACTIVE MODULES", 23, 326, GREY);
+        txt(g, enabledCount() + " RUNNING", 23, 342, accent);
+        txt(g, "1.21.11  /  FABRIC", 15, 374, DIM);
     }
 
     private void renderModuleLibrary(GuiGraphics g, int accent, int mouseX, int mouseY) {
