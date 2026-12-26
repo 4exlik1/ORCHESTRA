@@ -34,6 +34,7 @@ public final class OrchestraClient implements ClientModInitializer {
                 if (OrchestraConfig.targetHud) {
                     app.orchestra.client.modules.TargetHudModule.onAttack(target);
                 }
+                app.orchestra.client.modules.TargetMarkerModule.onAttack(target);
                 app.orchestra.client.modules.HitParticlesModule.onAttack(player, target);
             }
             return InteractionResult.PASS;
@@ -60,7 +61,8 @@ public final class OrchestraClient implements ClientModInitializer {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
         drawHud(graphics, false);
-        app.orchestra.client.modules.CustomCrosshairModule.render(graphics, mc);\n        app.orchestra.client.modules.TargetMarkerModule.renderHud(graphics, mc);
+        app.orchestra.client.modules.CustomCrosshairModule.render(graphics, mc);
+        app.orchestra.client.modules.TargetMarkerModule.renderHud(graphics, mc);
     }
     static void renderHudForEditor(GuiGraphics graphics) {
         drawHud(graphics, true);
