@@ -27,6 +27,7 @@ public final class OrchestraConfig {
     public static boolean noFireOverlay = true;
     public static boolean noCameraShake = true;
     public static boolean noPortalOverlay = true;
+    public static boolean noNauseaOverlay = true;
     public static float targetMarkerThickness = 1.5f;
     public static float targetMarkerSpeed = 1.0f;
     public static float targetMarkerOpacity = 0.75f;
@@ -103,6 +104,7 @@ public final class OrchestraConfig {
             noFireOverlay = data.noFireOverlay;
             noCameraShake = data.noCameraShake;
             noPortalOverlay = data.noPortalOverlay;
+            noNauseaOverlay = data.noNauseaOverlay;
             targetMarkerThickness = thickness(data.targetMarkerThickness);
             targetMarkerSpeed = speed(data.targetMarkerSpeed);
             targetMarkerOpacity = opacity(data.targetMarkerOpacity);
@@ -285,6 +287,7 @@ public final class OrchestraConfig {
         boolean noFireOverlay = OrchestraConfig.noFireOverlay;
         boolean noCameraShake = OrchestraConfig.noCameraShake;
         boolean noPortalOverlay = OrchestraConfig.noPortalOverlay;
+        boolean noNauseaOverlay = OrchestraConfig.noNauseaOverlay;
         float targetMarkerThickness = OrchestraConfig.targetMarkerThickness;
         float targetMarkerSpeed = OrchestraConfig.targetMarkerSpeed;
         float targetMarkerOpacity = OrchestraConfig.targetMarkerOpacity;

@@ -38,5 +38,10 @@ public final class NoRenderModule extends Module {
                 () -> OrchestraConfig.noPortalOverlay,
                 value -> OrchestraConfig.noPortalOverlay = value
         ));
+        addSetting(ModuleSetting.toggle(
+                "Nausea Overlay",
+                () -> OrchestraConfig.noNauseaOverlay,
+                value -> OrchestraConfig.noNauseaOverlay = value
+        ));
     }
 }

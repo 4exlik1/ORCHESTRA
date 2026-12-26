@@ -5,7 +5,8 @@
   "client": [
     "NoRenderFireMixin",
     "NoRenderCameraMixin",
-    "NoRenderPortalMixin"
+    "NoRenderPortalMixin",
+    "NoRenderNauseaMixin"
   ],
   "injectors": {
     "defaultRequire": 1
