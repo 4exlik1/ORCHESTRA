@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    name: Minecraft 1.21.11 (Gradle JVM 21)
+    name: Minecraft 1.21.11 (Java 21)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,14 +28,14 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "9.9.1"
+          gradle-version: "9.2.1"
       - name: Build Fabric mod
         working-directory: fabric-client
-        run: gradle :1.21.11:build --no-daemon
-      - name: Upload versioned Fabric JAR
+        run: gradle build --no-daemon
+      - name: Upload Fabric JAR
         uses: actions/upload-artifact@v4
         with:
           name: ORCHESTRA-Fabric-1.21.11
-          path: fabric-client/versions/1.21.11/build/libs/*.jar
+          path: fabric-client/build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
