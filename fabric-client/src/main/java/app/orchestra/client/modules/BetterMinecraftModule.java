@@ -73,6 +73,16 @@ public final class BetterMinecraftModule extends Module {
                 () -> OrchestraConfig.betterMinecraftViewModelZ,
                 value -> OrchestraConfig.betterMinecraftViewModelZ = value
         ));
+        addSetting(ModuleSetting.toggle(
+                "Smooth Swing",
+                () -> OrchestraConfig.betterMinecraftSmoothSwing,
+                value -> OrchestraConfig.betterMinecraftSmoothSwing = value
+        ));
+        addSetting(ModuleSetting.toggle(
+                "Smooth Equip Animation",
+                () -> OrchestraConfig.betterMinecraftSmoothEquip,
+                value -> OrchestraConfig.betterMinecraftSmoothEquip = value
+        ));
     }
 
     /** Applies a temporary FOV change while the configured zoom key is held. */

@@ -38,6 +38,8 @@ public final class OrchestraConfig {
     public static float betterMinecraftViewModelX = 0.0f;
     public static float betterMinecraftViewModelY = 0.0f;
     public static float betterMinecraftViewModelZ = 0.0f;
+    public static boolean betterMinecraftSmoothSwing = false;
+    public static boolean betterMinecraftSmoothEquip = false;
     public static float targetMarkerThickness = 1.5f;
     public static float targetMarkerSpeed = 1.0f;
     public static float targetMarkerOpacity = 0.9f;
@@ -127,6 +129,8 @@ public final class OrchestraConfig {
             betterMinecraftViewModelX = viewModelOffset(data.betterMinecraftViewModelX);
             betterMinecraftViewModelY = viewModelOffset(data.betterMinecraftViewModelY);
             betterMinecraftViewModelZ = viewModelOffset(data.betterMinecraftViewModelZ);
+            betterMinecraftSmoothSwing = data.betterMinecraftSmoothSwing;
+            betterMinecraftSmoothEquip = data.betterMinecraftSmoothEquip;
             targetMarkerThickness = thickness(data.targetMarkerThickness);
             targetMarkerSpeed = speed(data.targetMarkerSpeed);
             targetMarkerOpacity = opacity(data.targetMarkerOpacity);
@@ -343,6 +347,8 @@ public final class OrchestraConfig {
         float betterMinecraftViewModelX = OrchestraConfig.betterMinecraftViewModelX;
         float betterMinecraftViewModelY = OrchestraConfig.betterMinecraftViewModelY;
         float betterMinecraftViewModelZ = OrchestraConfig.betterMinecraftViewModelZ;
+        boolean betterMinecraftSmoothSwing = OrchestraConfig.betterMinecraftSmoothSwing;
+        boolean betterMinecraftSmoothEquip = OrchestraConfig.betterMinecraftSmoothEquip;
         float targetMarkerThickness = OrchestraConfig.targetMarkerThickness;
         float targetMarkerSpeed = OrchestraConfig.targetMarkerSpeed;
         float targetMarkerOpacity = OrchestraConfig.targetMarkerOpacity;
