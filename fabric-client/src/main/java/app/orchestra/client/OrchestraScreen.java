@@ -66,7 +66,8 @@ public final class OrchestraScreen extends Screen {
         int a=accent();
         g.fill(0,0,width,height,0x7706040B);
         // Floating identity capsule.
-        int capsuleY=(int)(oy<12?4:-18);\n        round(g,286,capsuleY,188,25,12,0xE91A1522);
+        int capsuleY=(int)(oy<12?4:-18);
+        round(g,286,capsuleY,188,25,12,0xE91A1522);
         outline(g,286,capsuleY,188,25,0x805B496B);
         round(g,299,capsuleY+8,7,7,4,a);
         txt(g,"ORCHESTRA",312,capsuleY+6,WHITE);
