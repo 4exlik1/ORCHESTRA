@@ -40,7 +40,7 @@ public final class OrchestraClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             app.orchestra.client.modules.CpsModule.tick(client);
-            BetterMinecraftModule.tickZoom(client, zoomKey.isDown());
+            BetterMinecraftModule.tickZoom(client, zoomKey.consumeClick(), zoomKey.isDown());
             while (openMenu.consumeClick()) {
                 Minecraft mc = Minecraft.getInstance();
                 mc.setScreen(mc.screen instanceof OrchestraScreen ? null : new OrchestraScreen());

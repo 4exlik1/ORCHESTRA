@@ -4,12 +4,14 @@ import app.orchestra.client.Module;
 import app.orchestra.client.ModuleSetting;
 import app.orchestra.client.OrchestraConfig;
 import net.minecraft.client.Minecraft;
+import java.util.List;
 
 /** Standalone collection of additional client-side quality-of-life features. */
 public final class BetterMinecraftModule extends Module {
     private static boolean zoomActive;
     private static int originalFov;
     private static float animatedFov;
+    private static boolean zoomToggled;
 
     public BetterMinecraftModule() {
         super(
@@ -38,6 +40,14 @@ public final class BetterMinecraftModule extends Module {
                 () -> OrchestraConfig.betterMinecraftSmoothZoom,
                 value -> OrchestraConfig.betterMinecraftSmoothZoom = value
         ));
+        addSetting(ModuleSetting.mode(
+                "Zoom Mode", List.of("Hold", "Toggle"),
+                () -> OrchestraConfig.betterMinecraftZoomMode,
+                value -> {
+                    OrchestraConfig.betterMinecraftZoomMode = value;
+                    zoomToggled = false;
+                }
+        ));
         addSetting(ModuleSetting.slider(
                 "Zoom Strength", 2.0, 8.0,
                 () -> OrchestraConfig.betterMinecraftZoomStrength,
@@ -46,10 +56,18 @@ public final class BetterMinecraftModule extends Module {
     }
 
     /** Applies a temporary FOV change while the configured zoom key is held. */
-    public static void tickZoom(Minecraft client, boolean keyDown) {
+    public static void tickZoom(Minecraft client, boolean keyPressed, boolean keyDown) {
+        if (keyPressed && "Toggle".equals(OrchestraConfig.betterMinecraftZoomMode)) {
+            zoomToggled = !zoomToggled;
+        }
+        if (!OrchestraConfig.betterMinecraft || !OrchestraConfig.betterMinecraftZoom) {
+            zoomToggled = false;
+        }
+        boolean keyRequestsZoom = "Toggle".equals(OrchestraConfig.betterMinecraftZoomMode)
+                ? zoomToggled : keyDown;
         boolean shouldZoom = OrchestraConfig.betterMinecraft
                 && OrchestraConfig.betterMinecraftZoom
-                && keyDown
+                && keyRequestsZoom
                 && client.player != null;
 
         if (shouldZoom) {
