@@ -37,6 +37,7 @@ public final class OrchestraScreen extends Screen {
     private double ox;
     private double oy;
     private int moduleScroll;
+    private int settingsScroll;
 
     private record Hit(int x, int y, int w, int h, Runnable action) {}
 
@@ -88,6 +89,26 @@ public final class OrchestraScreen extends Screen {
 
     private void registerHit(int x, int y, int w, int h, Runnable action) {
         hits.add(new Hit(x, y, w, h, action));
+    }
+
+    private int settingHeight(ModuleSetting setting) {
+        return switch (setting.type()) {
+            case TOGGLE -> 34;
+            case SLIDER -> 48;
+            case MODE -> 42;
+            case COLOR -> 45;
+        };
+    }
+
+    private int maxSettingsScroll() {
+        if (selected == null) {
+            return 0;
+        }
+        int contentHeight = 0;
+        for (ModuleSetting setting : selected.settings()) {
+            contentHeight += settingHeight(setting);
+        }
+        return Math.max(0, contentHeight - 200);
     }
 
     private void updateSlider(ModuleSetting setting, double x) {
@@ -265,8 +286,12 @@ public final class OrchestraScreen extends Screen {
                 txt(g, enabled ? "ON" : "OFF", CONTENT_RIGHT - 44, y + 16,
                         enabled ? accent : DIM);
 
-                registerHit(CONTENT_LEFT, y, CONTENT_RIGHT - CONTENT_LEFT, 39,
-                        () -> selected = module);
+                registerHit(CONTENT_LEFT, y, CONTENT_RIGHT - CONTENT_LEFT, 39, () -> {
+                    if (selected != module) {
+                        selected = module;
+                        settingsScroll = 0;
+                    }
+                });
             }
             row++;
         }
@@ -294,8 +319,14 @@ public final class OrchestraScreen extends Screen {
         txt(g, selected.name(), SETTINGS_LEFT + 36, 43, WHITE);
         txt(g, selected.category().toUpperCase(Locale.ROOT), SETTINGS_LEFT + 36, 59, DIM);
 
-        int settingY = 94;
+        settingsScroll = Math.min(settingsScroll, maxSettingsScroll());
+        int settingY = 94 - settingsScroll;
         for (ModuleSetting setting : selected.settings()) {
+            int rowHeight = settingHeight(setting);
+            if (settingY < 84 || settingY + rowHeight > 294) {
+                settingY += rowHeight;
+                continue;
+            }
             txt(g, setting.name().toUpperCase(Locale.ROOT), SETTINGS_LEFT + 7,
                     settingY, GREY);
 
@@ -442,6 +473,12 @@ public final class OrchestraScreen extends Screen {
         layout();
         double x = lx(mouseX);
         double y = ly(mouseY);
+
+        if (hit(x, y, SETTINGS_LEFT, 80, SETTINGS_RIGHT - SETTINGS_LEFT, 214)) {
+            settingsScroll = Math.max(0, Math.min(maxSettingsScroll(),
+                    settingsScroll - (int) Math.signum(verticalAmount) * 32));
+            return true;
+        }
 
         if (hit(x, y, CONTENT_LEFT, 75, CONTENT_RIGHT - CONTENT_LEFT, 278)) {
             int count = 0;

@@ -53,6 +53,26 @@ public final class BetterMinecraftModule extends Module {
                 () -> OrchestraConfig.betterMinecraftZoomStrength,
                 value -> OrchestraConfig.betterMinecraftZoomStrength = value
         ));
+        addSetting(ModuleSetting.toggle(
+                "ViewModel",
+                () -> OrchestraConfig.betterMinecraftViewModel,
+                value -> OrchestraConfig.betterMinecraftViewModel = value
+        ));
+        addSetting(ModuleSetting.slider(
+                "ViewModel X", -1.0, 1.0,
+                () -> OrchestraConfig.betterMinecraftViewModelX,
+                value -> OrchestraConfig.betterMinecraftViewModelX = value
+        ));
+        addSetting(ModuleSetting.slider(
+                "ViewModel Y", -1.0, 1.0,
+                () -> OrchestraConfig.betterMinecraftViewModelY,
+                value -> OrchestraConfig.betterMinecraftViewModelY = value
+        ));
+        addSetting(ModuleSetting.slider(
+                "ViewModel Z", -1.0, 1.0,
+                () -> OrchestraConfig.betterMinecraftViewModelZ,
+                value -> OrchestraConfig.betterMinecraftViewModelZ = value
+        ));
     }
 
     /** Applies a temporary FOV change while the configured zoom key is held. */

@@ -34,6 +34,10 @@ public final class OrchestraConfig {
     public static boolean betterMinecraftSmoothZoom = true;
     public static String betterMinecraftZoomMode = "Hold";
     public static float betterMinecraftZoomStrength = 4.0f;
+    public static boolean betterMinecraftViewModel = false;
+    public static float betterMinecraftViewModelX = 0.0f;
+    public static float betterMinecraftViewModelY = 0.0f;
+    public static float betterMinecraftViewModelZ = 0.0f;
     public static float targetMarkerThickness = 1.5f;
     public static float targetMarkerSpeed = 1.0f;
     public static float targetMarkerOpacity = 0.9f;
@@ -119,6 +123,10 @@ public final class OrchestraConfig {
             betterMinecraftSmoothZoom = data.betterMinecraftSmoothZoom;
             betterMinecraftZoomMode = zoomMode(data.betterMinecraftZoomMode);
             betterMinecraftZoomStrength = zoomStrength(data.betterMinecraftZoomStrength);
+            betterMinecraftViewModel = data.betterMinecraftViewModel;
+            betterMinecraftViewModelX = viewModelOffset(data.betterMinecraftViewModelX);
+            betterMinecraftViewModelY = viewModelOffset(data.betterMinecraftViewModelY);
+            betterMinecraftViewModelZ = viewModelOffset(data.betterMinecraftViewModelZ);
             targetMarkerThickness = thickness(data.targetMarkerThickness);
             targetMarkerSpeed = speed(data.targetMarkerSpeed);
             targetMarkerOpacity = opacity(data.targetMarkerOpacity);
@@ -285,6 +293,10 @@ public final class OrchestraConfig {
         return "Toggle".equals(value) ? "Toggle" : "Hold";
     }
 
+    private static float viewModelOffset(float value) {
+        return Float.isFinite(value) ? Math.max(-1.0f, Math.min(1.0f, value)) : 0.0f;
+    }
+
     private static float opacity(float value) {
         return Float.isFinite(value) ? Math.max(0.1f, Math.min(1.0f, value)) : 0.82f;
     }
@@ -327,6 +339,10 @@ public final class OrchestraConfig {
         boolean betterMinecraftSmoothZoom = OrchestraConfig.betterMinecraftSmoothZoom;
         String betterMinecraftZoomMode = OrchestraConfig.betterMinecraftZoomMode;
         float betterMinecraftZoomStrength = OrchestraConfig.betterMinecraftZoomStrength;
+        boolean betterMinecraftViewModel = OrchestraConfig.betterMinecraftViewModel;
+        float betterMinecraftViewModelX = OrchestraConfig.betterMinecraftViewModelX;
+        float betterMinecraftViewModelY = OrchestraConfig.betterMinecraftViewModelY;
+        float betterMinecraftViewModelZ = OrchestraConfig.betterMinecraftViewModelZ;
         float targetMarkerThickness = OrchestraConfig.targetMarkerThickness;
         float targetMarkerSpeed = OrchestraConfig.targetMarkerSpeed;
         float targetMarkerOpacity = OrchestraConfig.targetMarkerOpacity;
