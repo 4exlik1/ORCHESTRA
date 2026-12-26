@@ -32,7 +32,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path src/assets | Out-Null
-          Copy-Item fabric-client/build/libs/ORCHESTRA-Fabric-1.21.1-0.2.7.jar src/assets/ORCHESTRA-Fabric-1.21.1-0.2.7.jar
+          $appVersion = node -p "require('./package.json').version"
+          $jarName = "ORCHESTRA-Fabric-1.21.1-$appVersion.jar"
+          Copy-Item "fabric-client/build/libs/$jarName" "src/assets/$jarName"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
