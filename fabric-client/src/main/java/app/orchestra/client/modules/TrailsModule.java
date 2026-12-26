@@ -75,45 +75,6 @@ public final class TrailsModule extends Module {
     }
 
     public static void renderWorld(WorldRenderContext context) {
-        if (!OrchestraConfig.trails || POINTS.size() < 2
-                || context.matrixStack() == null || context.consumers() == null) {
-            return;
-        }
-        Vec3 camera = context.camera().getPosition();
-        PoseStack matrices = context.matrixStack();
-        matrices.pushPose();
-        try {
-            matrices.translate(-camera.x, -camera.y, -camera.z);
-            PoseStack.Pose pose = matrices.last();
-            VertexConsumer lines = context.consumers().getBuffer(RenderType.lines());
-            int color = OrchestraConfig.accentColor();
-            int red = (color >> 16) & 255;
-            int green = (color >> 8) & 255;
-            int blue = color & 255;
-            Point previous = null;
-            int index = 0;
-            int total = POINTS.size();
-            Iterator<Point> iterator = POINTS.iterator();
-            while (iterator.hasNext()) {
-                Point current = iterator.next();
-                if (previous != null) {
-                    float progress = (float) index / Math.max(1, total - 1);
-                    int alpha = Mth.clamp(Math.round(
-                            255.0f * OrchestraConfig.trailsOpacity * progress), 0, 255);
-                    Vec3 a = previous.position();
-                    Vec3 b = current.position();
-                    lines.addVertex(pose, (float) a.x, (float) a.y, (float) a.z)
-                            .setColor(red, green, blue, alpha)
-                            .setNormal(pose, 0.0f, 1.0f, 0.0f);
-                    lines.addVertex(pose, (float) b.x, (float) b.y, (float) b.z)
-                            .setColor(red, green, blue, alpha)
-                            .setNormal(pose, 0.0f, 1.0f, 0.0f);
-                }
-                previous = current;
-                index++;
-            }
-        } finally {
-            matrices.popPose();
-        }
+        // Rendering is temporarily disabled while migrating to the 1.21.11 world render pipeline.
     }
 }
