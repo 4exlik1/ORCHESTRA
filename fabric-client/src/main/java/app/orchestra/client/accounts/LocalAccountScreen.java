@@ -79,7 +79,9 @@ public final class LocalAccountScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        renderBackground(graphics, mouseX, mouseY, delta);
+        // Avoid Screen.renderBackground(): in 1.21.11 it requests a frame blur,
+        // which may already have been used by another screen in this frame.
+        graphics.fill(0, 0, width, height, 0xC0101010);
         graphics.drawCenteredString(font, title, width / 2, 24, 0xFFE5D4FF);
         graphics.drawCenteredString(font, Component.literal(
                 "Текущий профиль: " + (LocalAccountManager.activeName().isEmpty()
