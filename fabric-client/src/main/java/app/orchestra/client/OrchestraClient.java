@@ -51,7 +51,6 @@ public final class OrchestraClient implements ClientModInitializer {
         });
         HudRenderCallback.EVENT.register((graphics, tickDelta) -> renderHud(graphics));
         WorldRenderEvents.AFTER_ENTITIES.register(context -> {
-            app.orchestra.client.modules.TargetMarkerModule.renderWorld(context);
             app.orchestra.client.modules.JumpCirclesModule.renderWorld(context);
             app.orchestra.client.modules.TrailsModule.renderWorld(context);
             app.orchestra.client.modules.HitParticlesModule.renderWorld(context);
