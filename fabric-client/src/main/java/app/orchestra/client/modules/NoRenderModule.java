@@ -43,5 +43,10 @@ public final class NoRenderModule extends Module {
                 () -> OrchestraConfig.noNauseaOverlay,
                 value -> OrchestraConfig.noNauseaOverlay = value
         ));
+        addSetting(ModuleSetting.toggle(
+                "Pumpkin Overlay",
+                () -> OrchestraConfig.noPumpkinOverlay,
+                value -> OrchestraConfig.noPumpkinOverlay = value
+        ));
     }
 }

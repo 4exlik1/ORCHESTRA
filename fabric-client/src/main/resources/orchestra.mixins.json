@@ -6,7 +6,8 @@
     "NoRenderFireMixin",
     "NoRenderCameraMixin",
     "NoRenderPortalMixin",
-    "NoRenderNauseaMixin"
+    "NoRenderNauseaMixin",
+    "NoRenderPumpkinMixin"
   ],
   "injectors": {
     "defaultRequire": 1
