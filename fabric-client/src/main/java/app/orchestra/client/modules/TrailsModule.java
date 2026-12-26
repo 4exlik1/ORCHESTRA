@@ -8,17 +8,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Iterator;
-//? if >=1.21.11 {
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
-//?} else {
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-//?}
 import net.minecraft.client.Minecraft;
-//? if >=1.21.11 {
 import net.minecraft.client.renderer.rendertype.RenderType;
-//?} else {
-import net.minecraft.client.renderer.RenderType;
-//?}
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
