@@ -9,7 +9,7 @@
     "publish": "electron-builder --win nsis --publish always"
   },
   "devDependencies": {
-    "electron": "35.7.5",
+    "electron": "45.8.2",
     "electron-builder": "^26.0.12"
   },
   "build": {
