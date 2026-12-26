@@ -20,7 +20,6 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:0.18.1")
     modImplementation("net.fabricmc.fabric-api:fabric-api:0.141.7+1.21.11")
     modImplementation(include("org.mozilla:rhino:1.7.15")!!)
-    annotationProcessor("net.fabricmc:sponge-mixin:0.16.5+mixin.0.8.7")
 }
 
 loom {
@@ -31,9 +30,6 @@ loom {
             runDir("run")
         }
     }
-    mixin {
-        defaultRefmapName.set("orchestra-refmap.json")
-    }
 }
 
 java {
@@ -43,7 +39,6 @@ java {
 
 tasks.withType<JavaCompile>().configureEach {
     options.release.set(21)
-    options.compilerArgs.add("-AoutRefMapFile=${layout.buildDirectory.file("classes/java/main/orchestra-refmap.json").get().asFile}")
 }
 
 tasks.processResources {
