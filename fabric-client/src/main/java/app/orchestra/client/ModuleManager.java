@@ -2,6 +2,7 @@ package app.orchestra.client;
 
 import app.orchestra.client.modules.CoordinatesModule;
 import app.orchestra.client.modules.FpsCounterModule;
+import app.orchestra.client.modules.KeystrokesModule;
 import app.orchestra.client.modules.SprintStatusModule;
 import app.orchestra.client.modules.TargetHudModule;
 import app.orchestra.client.modules.TargetMarkerModule;
@@ -21,6 +22,7 @@ public final class ModuleManager {
             new CoordinatesModule(),
             new FpsCounterModule(),
             new SprintStatusModule(),
+            new KeystrokesModule(),
             new TargetHudModule(),
             new TargetMarkerModule()
     );
