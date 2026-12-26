@@ -7,8 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.network.chat.Style;
 import org.lwjgl.glfw.GLFW;
 
 /** ORCHESTRA ClickGUI with a category sidebar, module cards and a settings panel. */
@@ -81,9 +79,7 @@ public final class OrchestraScreen extends Screen {
     }
 
     private void txt(GuiGraphics g, String value, int x, int y, int color) {
-        Component text = Component.literal(value)
-                .setStyle(Style.EMPTY.withFont(ResourceLocation.withDefaultNamespace("uniform")));
-        g.drawString(font, text, x, y, color, false);
+        g.drawString(font, value, x, y, color, false);
     }
 
     private boolean hit(double x, double y, int bx, int by, int bw, int bh) {
