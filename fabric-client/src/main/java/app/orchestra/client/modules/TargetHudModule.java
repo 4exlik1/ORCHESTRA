@@ -165,7 +165,7 @@ public final class TargetHudModule extends Module {
         OrchestraRender.roundedRect(g, x + 8, y + 8, 24, 24, 5,
                 withAlpha(0xFF30263D, fade));
         if (player != null) {
-            ResourceLocation skin = player.getSkin();
+            ResourceLocation skin = player.getSkin().texture();
             g.blit(skin, x + 8, y + 8, 8, 8, 8, 8, 64, 64);
             g.blit(skin, x + 8, y + 8, 40, 8, 8, 8, 64, 64);
         } else {
