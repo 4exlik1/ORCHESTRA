@@ -59,6 +59,7 @@ public final class OrchestraConfig {
     public static boolean betterMinecraftSmoothSwing = false;
     public static boolean betterMinecraftSmoothEquip = false;
     public static boolean betterMinecraftShulkerPreview = false;
+    public static boolean betterMinecraftImprovedChat = false;
     public static float targetMarkerThickness = 1.5f;
     public static float targetMarkerSpeed = 1.0f;
     public static float targetMarkerOpacity = 0.9f;
@@ -169,6 +170,7 @@ public final class OrchestraConfig {
             betterMinecraftSmoothSwing = data.betterMinecraftSmoothSwing;
             betterMinecraftSmoothEquip = data.betterMinecraftSmoothEquip;
             betterMinecraftShulkerPreview = data.betterMinecraftShulkerPreview;
+            betterMinecraftImprovedChat = data.betterMinecraftImprovedChat;
             targetMarkerThickness = thickness(data.targetMarkerThickness);
             targetMarkerSpeed = speed(data.targetMarkerSpeed);
             targetMarkerOpacity = opacity(data.targetMarkerOpacity);
@@ -419,6 +421,7 @@ public final class OrchestraConfig {
         boolean betterMinecraftSmoothSwing = OrchestraConfig.betterMinecraftSmoothSwing;
         boolean betterMinecraftSmoothEquip = OrchestraConfig.betterMinecraftSmoothEquip;
         boolean betterMinecraftShulkerPreview = OrchestraConfig.betterMinecraftShulkerPreview;
+        boolean betterMinecraftImprovedChat = OrchestraConfig.betterMinecraftImprovedChat;
         float targetMarkerThickness = OrchestraConfig.targetMarkerThickness;
         float targetMarkerSpeed = OrchestraConfig.targetMarkerSpeed;
         float targetMarkerOpacity = OrchestraConfig.targetMarkerOpacity;

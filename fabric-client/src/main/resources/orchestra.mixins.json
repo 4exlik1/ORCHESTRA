@@ -13,7 +13,8 @@
     "AccountMenuMixin",
     "CustomCrosshairMixin",
     "WorldFogMixin",
-    "ShulkerPreviewMixin"
+    "ShulkerPreviewMixin",
+    "ImprovedChatMixin"
   ],
   "injectors": {
     "defaultRequire": 1

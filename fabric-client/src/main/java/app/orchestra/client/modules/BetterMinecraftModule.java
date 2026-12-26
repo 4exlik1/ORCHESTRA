@@ -89,6 +89,11 @@ public final class BetterMinecraftModule extends Module {
                 () -> OrchestraConfig.betterMinecraftShulkerPreview,
                 value -> OrchestraConfig.betterMinecraftShulkerPreview = value
         ));
+        addSetting(ModuleSetting.toggle(
+                "Improved Chat",
+                () -> OrchestraConfig.betterMinecraftImprovedChat,
+                value -> OrchestraConfig.betterMinecraftImprovedChat = value
+        ));
     }
 
     /** Applies a temporary FOV change while the configured zoom key is held. */
