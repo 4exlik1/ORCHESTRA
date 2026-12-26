@@ -26,7 +26,7 @@ dependencies {
 
     modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
-    modImplementation(include("org.mozilla:rhino:1.7.15"))
+    modImplementation(include("org.mozilla:rhino:1.7.15")!!)
 }
 
 loom {
