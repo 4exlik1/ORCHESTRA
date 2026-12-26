@@ -1,6 +1,7 @@
 package app.orchestra.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import org.joml.Matrix3x2f;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiPredicate;
@@ -86,10 +87,10 @@ public class Module {
     }
     void renderHud(GuiGraphics g,Minecraft mc,int x,int y,int accent,boolean preview) {
         if(!shouldRenderHud(mc,preview))return;
-        g.pose().pushPose();
-        g.pose().translate(x,y,0.0);
-        g.pose().scale(hudScale(),hudScale(),1f);
+        g.pose().pushMatrix();
+        g.pose().translate((float)x,(float)y);
+        g.pose().scale(new Matrix3x2f().scaling(hudScale(),hudScale()));
         hudRenderer.render(g,mc,0,0,accent,preview);
-        g.pose().popPose();
+        g.pose().popMatrix();
     }
 }
