@@ -52,7 +52,8 @@ public final class OrchestraScreen extends Screen {
     private boolean visible(int i){
         if(!search.isBlank()&&!NAMES[i].toLowerCase().contains(search.toLowerCase()))return false;
         if(category==3)return GROUP[i].equals("Interface");
-        if(category==0||category==1||category==2||category==4)return category==0||category==4;
+        if(category==0)return true;
+        if(category==1||category==2||category==4)return false;
         return true;
     }
     private int countVisible(){int n=0;for(int i=0;i<4;i++)if(visible(i))n++;return n;}
